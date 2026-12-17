@@ -7,6 +7,8 @@
   if (skript && location.protocol === 'https:' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(new URL('sw.js', skript)).catch(() => {});
   }
+  // Dauerspeicher erbitten: Android räumt Spielernamen und Rekorde dann nie von sich aus weg
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* älterer Browser */ }
 
   // ---------- Ein- oder Zwei-Personen-Modus (gilt für Startseite und alle Spiele) ----------
   const hol = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };

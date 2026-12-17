@@ -39,15 +39,16 @@ async function fotoVerkleinern(file, max) {
     return c;
   } finally { URL.revokeObjectURL(url); }
 }
+// Foto im grossen Speicher (IndexedDB), nicht neben den Spielerprofilen – sonst ist der kleine Speicher voll
 function fotoSpeichern(c) {
-  for (const q of [.86, .72, .55]) {
-    try { localStorage.setItem(KFOTO, c.toDataURL('image/jpeg', q)); return true; } catch (e) { /* zu gross: schlechtere Qualität */ }
-  }
-  try { localStorage.removeItem(KFOTO); } catch (e) { }
-  return false;
+  T.db.set(KFOTO, c.toDataURL('image/jpeg', .86)).catch(() => {});
+  return true;
 }
 async function fotoAusSpeicher() {
-  try { const d = localStorage.getItem(KFOTO); if (!d) return; const i = await ladeBild(d); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); foto = c; } catch (e) { foto = null; }
+  try {
+    let d = await T.db.get(KFOTO).catch(() => null);
+    if (!d) d = localStorage.getItem(KFOTO); // ältere Version
+    if (!d) return; const i = await ladeBild(d); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); foto = c; } catch (e) { foto = null; }
 }
 
 // ---------- Startkarte ----------

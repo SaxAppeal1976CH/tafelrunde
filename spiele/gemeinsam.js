@@ -6,10 +6,45 @@ const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Grosser Speicher (IndexedDB) für Fotos und als zweite Kopie der Spielerprofile
+const db = (() => {
+  let offen = null;
+  const auf = () => offen || (offen = new Promise((res, rej) => {
+    const r = indexedDB.open('tafelrunde', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('daten');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (modus, fn) => auf().then(d => new Promise((res, rej) => {
+    const t = d.transaction('daten', modus), q = fn(t.objectStore('daten'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  }));
+  return {get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k))};
+})();
+const SICHER = ['tafelrunde.spieler', 'tafelrunde.rekorde']; // Profile, Elo, Siege, Rekorde: doppelt halten
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } }
+  set(k, v) {
+    const s = JSON.stringify(v), t = Date.now();
+    try { localStorage.setItem(k, s); if (SICHER.includes(k)) localStorage.setItem(k + '.zeit', String(t)); } catch (e) { /* voll: die Kopie im grossen Speicher bleibt */ }
+    if (SICHER.includes(k)) db.set(k, {s, t}).catch(() => {});
+  }
 };
+// Beim Laden: altes Puzzle-Foto aus dem kleinen Speicher umziehen (sonst ist er voll und Namen gehen verloren),
+// fehlende Profile aus der Kopie zurückholen
+(async () => {
+  try {
+    const f = localStorage.getItem('tafelrunde.puzzle.foto');
+    if (f) { await db.set('tafelrunde.puzzle.foto', f); localStorage.removeItem('tafelrunde.puzzle.foto'); }
+  } catch (e) { /* ohne grossen Speicher */ }
+  // der neuere Stand gewinnt
+  for (const k of SICHER) {
+    try {
+      const kopie = await db.get(k), hier = localStorage.getItem(k), th = +(localStorage.getItem(k + '.zeit') || 0);
+      if (kopie && kopie.s && (!hier || kopie.t > th)) { localStorage.setItem(k, kopie.s); localStorage.setItem(k + '.zeit', String(kopie.t)); }
+      else if (hier && (!kopie || th > kopie.t || (!th && kopie.s !== hier))) db.set(k, {s: hier, t: th || Date.now()}).catch(() => {});
+    } catch (e) { /* ohne grossen Speicher */ }
+  }
+})();
 
 // ---------- Holz (gleiche Maserung wie die Kassette) ----------
 function vnoise(seed) {
@@ -391,6 +426,6 @@ function zurSammlung() {
   setTimeout(() => { location.replace('../index.html?state=menu'); }, 380);
 }
 
-window.Tafel = {$, el, esc, clamp, store, holz, rng, vnoise, ton, tonAn, profile, elo, verbuchen, tastatur, spielerWahl, frage, funken,
+window.Tafel = {$, el, esc, clamp, store, db, holz, rng, vnoise, ton, tonAn, profile, elo, verbuchen, tastatur, spielerWahl, frage, funken,
   ueberlagerung, tick, start, zurSammlung, FARBEN, ecken, startTeilen};
 })();
