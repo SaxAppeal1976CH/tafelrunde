@@ -967,7 +967,7 @@ knobs.forEach(k => k.addEventListener('click', () => rotateTo(+k.dataset.r)));
 function modusZeigen() {
   btnModus.classList.toggle('solo', S.solo);
   btnModus.setAttribute('aria-label', S.solo ? 'Ein-Personen-Modus, antippen für zwei Personen' : 'Zwei-Personen-Modus, antippen für eine Person');
-  btnModus.querySelector('.mlab').textContent = S.solo ? 'Eine Person' : 'Zwei Personen';
+  btnModus.querySelector('.mlab').textContent = S.solo ? 'Jetzt: eine Person' : 'Jetzt: zwei Personen';
 }
 btnModus.addEventListener('click', () => {
   sfx.knock();
