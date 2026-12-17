@@ -1,0 +1,41 @@
+/* Tafelrunde · Zukunft – Startseite */
+#welt{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;transition:opacity .22s ease}
+#welt.wechsel{opacity:0}
+.haelfte{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,2.2vmin,26px) clamp(12px,2.6vmin,32px)}
+#welt.duo .haelfte{flex:0 0 50%}
+#welt.duo .haelfte.oben{transform:rotate(180deg)}
+#welt.duo .haelfte.unten,#welt.duo .haelfte:not(.oben){border-top:1px solid rgba(110,210,255,.22);box-shadow:0 -1px 30px rgba(62,160,255,.12)}
+.haelfte header{display:flex;align-items:center;gap:16px;flex:none;margin-bottom:clamp(8px,1.8vmin,18px)}
+.logo{display:flex;flex-direction:column;line-height:1}
+.logo span{font:600 clamp(10px,1.5vmin,14px)/1 "Orbitron",sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#7fa6d6;margin-bottom:6px}
+.logo b{font:800 clamp(24px,4.6vmin,46px)/1 "Orbitron",sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(90deg,#7ef3ff,#9da5ff 45%,#ff8be6);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(80,200,255,.45));animation:puls 6s ease-in-out infinite}
+@keyframes puls{50%{filter:drop-shadow(0 0 22px rgba(190,110,255,.55))}}
+.leiste{margin-left:auto;display:flex;gap:clamp(6px,1.2vmin,12px);flex-wrap:wrap;justify-content:flex-end}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:clamp(58px,8.4vmin,86px);height:clamp(52px,7.6vmin,74px);padding:4px 8px;
+  border-radius:16px;border:1.5px solid rgba(126,232,255,.35);background:rgba(10,20,50,.55);color:#bdf3ff;box-shadow:0 0 16px rgba(62,230,255,.1),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .12s,background .2s}
+.ctl svg{width:clamp(20px,3.2vmin,28px);height:clamp(20px,3.2vmin,28px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ctl span{font:500 clamp(10px,1.4vmin,13px)/1 "Jost",sans-serif;letter-spacing:.02em;color:#9fc2e6;white-space:nowrap}
+.ctl:active{transform:scale(.94);background:rgba(62,230,255,.18)}
+.raster{flex:1;min-height:0;display:grid;justify-content:center;align-content:center}
+.ntile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--tw) * .03);padding:calc(var(--tw) * .06);
+  border-radius:calc(var(--tw) * .1);border:1.5px solid rgba(110,210,255,.28);color:#eaf6ff;overflow:hidden;
+  background:linear-gradient(160deg,rgba(30,46,96,.62),rgba(10,14,40,.78));box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);
+  animation:rein .6s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i) * .035s);transition:transform .15s,border-color .25s,box-shadow .25s}
+.ntile::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(62,230,255,.22) 80%,rgba(200,110,255,.25) 88%,transparent 96%);
+  animation:dreh 7s linear infinite;animation-delay:calc(var(--i) * -.6s);opacity:.7}
+.ntile::after{content:"";position:absolute;inset:1.5px;border-radius:inherit;background:linear-gradient(160deg,rgba(24,36,80,.96),rgba(8,12,34,.98))}
+.ntile>*{position:relative;z-index:1}
+@keyframes dreh{to{transform:rotate(360deg)}}
+@keyframes rein{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.ntile .nsym{width:calc(var(--tw) * .5);height:calc(var(--tw) * .5)}
+.ntile b{font:700 calc(var(--tw) * .085)/1.1 "Orbitron","Jost",sans-serif;letter-spacing:.03em;text-align:center}
+.ntile small{font:500 calc(var(--tw) * .062)/1 "Jost",sans-serif;color:#8fb2d8}
+.ntile:active{transform:scale(.96);border-color:#3ee6ff;box-shadow:0 0 24px rgba(62,230,255,.4)}
+.ntile.bald{filter:saturate(.25) brightness(.62)}
+.ntile.bald::before{display:none}
+.ntile .tag{position:absolute;top:calc(var(--tw) * .05);right:calc(var(--tw) * .05);padding:3px 8px;border-radius:99px;font:700 calc(var(--tw) * .05)/1 "Orbitron",sans-serif;letter-spacing:.12em;
+  text-transform:uppercase;color:#cfe3ff;border:1px solid rgba(200,220,255,.4)}
+body.zuholz{transition:opacity .4s ease,filter .4s ease;filter:sepia(.8) brightness(.7)}
+@media (max-width:700px){.ctl span{display:none}.ctl{min-width:48px;height:48px}.haelfte header{flex-wrap:wrap}}

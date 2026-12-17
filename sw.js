@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = 'ce616aeb6f75';
+const V = '56dd2baff316';
 const DATEIEN = [
 "./",
 "app.js",
@@ -9,10 +9,15 @@ const DATEIEN = [
 "icon-192.png",
 "index.html",
 "manifest.webmanifest",
+"neonart.js",
+"rangliste.js",
 "spiele/backgammon-regeln.js",
 "spiele/backgammon.css",
 "spiele/backgammon.html",
 "spiele/backgammon.js",
+"spiele/bloecke.css",
+"spiele/bloecke.html",
+"spiele/bloecke.js",
 "spiele/brettspiel.css",
 "spiele/carrom-physik.js",
 "spiele/carrom.css",
@@ -52,6 +57,8 @@ const DATEIEN = [
 "spiele/muehle.css",
 "spiele/muehle.html",
 "spiele/muehle.js",
+"spiele/neon.css",
+"spiele/neon.js",
 "spiele/paare.css",
 "spiele/paare.html",
 "spiele/paare.js",
@@ -70,7 +77,10 @@ const DATEIEN = [
 "spiele/wuerfel.js",
 "style.css",
 "tafelrunde.png",
-"vollbild.js"
+"vollbild.js",
+"zukunft.css",
+"zukunft.html",
+"zukunft.js"
 ];
 const C = 'tafelrunde-' + V, F = 'tafelrunde-schrift';
 self.addEventListener('install', e => {

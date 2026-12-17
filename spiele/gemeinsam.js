@@ -96,6 +96,25 @@ function holz(w, h, o) {
 }
 
 // ---------- Tisch: Holz, Lampenlicht und schwebender Staub (ständig leise in Bewegung) ----------
+// Seiten mit <body class="neon"> gehören zum Zukunft-Modus: dunkles Glas mit Lichtraster statt Holz
+const NEON = document.body.classList.contains('neon');
+function neonGrund(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#060a1c'); bg.addColorStop(.5, '#0a0820'); bg.addColorStop(1, '#04101a');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  [[.15, .2, '70,120,255'], [.85, .3, '190,70,255'], [.6, .9, '30,210,230']].forEach(([x, y, f]) => {
+    const r = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, Math.max(w, h) * .55);
+    r.addColorStop(0, `rgba(${f},.16)`); r.addColorStop(1, `rgba(${f},0)`); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  });
+  const s = Math.max(28, Math.min(w, h) / 22);
+  g.strokeStyle = 'rgba(120,200,255,.06)'; g.lineWidth = 1;
+  for (let x = (w / 2) % s; x < w; x += s) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, h); g.stroke(); }
+  for (let y = (h / 2) % s; y < h; y += s) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(w, y + .5); g.stroke(); }
+  g.fillStyle = 'rgba(140,220,255,.16)';
+  for (let x = (w / 2) % s; x < w; x += s) for (let y = (h / 2) % s; y < h; y += s) g.fillRect(x - .5, y - .5, 2, 2);
+  return c;
+}
 const TISCH = {c: null, g: null, w: 0, h: 0, motes: [], bg: null, on: true};
 function tischBauen() {
   const c = TISCH.c = $('#tisch') || document.body.insertBefore(el('canvas'), document.body.firstChild);
@@ -103,7 +122,7 @@ function tischBauen() {
   const W = innerWidth, H = innerHeight;
   if (W === TISCH.w && H === TISCH.h) return;
   TISCH.w = W; TISCH.h = H;
-  TISCH.bg = holz(W, H, {seed: 3, base: '#2a170b', dark: '8,4,2', light: '120,76,40', fx: 1.2, fy: 3.5, amp: .05, amp2: .014, wv: 1.3, bands: 46, fib: 1.15, pores: .0012});
+  TISCH.bg = NEON ? neonGrund(W, H) : holz(W, H, {seed: 3, base: '#2a170b', dark: '8,4,2', light: '120,76,40', fx: 1.2, fy: 3.5, amp: .05, amp2: .014, wv: 1.3, bands: 46, fib: 1.15, pores: .0012});
   const d = Math.min(devicePixelRatio || 1, 1.5);
   c.width = Math.round(W * d); c.height = Math.round(H * d); TISCH.d = d;
   TISCH.g = c.getContext('2d');
@@ -115,16 +134,18 @@ function tischMalen(now) {
   const W = TISCH.w, H = TISCH.h, t = now / 1000;
   g.setTransform(d, 0, 0, d, 0, 0);
   g.drawImage(bg, 0, 0, W, H);
-  // Lampenkegel atmet ganz leicht
+  // Lampenkegel atmet ganz leicht (Zukunft: kühles Leuchten in Türkis und Violett)
   const lx = W * (.5 + .02 * Math.sin(t * .13)), ly = H * (.46 + .02 * Math.cos(t * .11)), R = Math.max(W, H) * .75;
   const l = g.createRadialGradient(lx, ly, 0, lx, ly, R);
-  l.addColorStop(0, `rgba(255,206,140,${(.11 + .015 * Math.sin(t * .7)).toFixed(3)})`); l.addColorStop(.55, 'rgba(255,180,110,.03)'); l.addColorStop(1, 'rgba(0,0,0,.55)');
+  if (NEON) { l.addColorStop(0, `rgba(60,160,255,${(.07 + .012 * Math.sin(t * .7)).toFixed(3)})`); l.addColorStop(.55, 'rgba(150,60,255,.03)'); l.addColorStop(1, 'rgba(0,0,0,.5)'); }
+  else { l.addColorStop(0, `rgba(255,206,140,${(.11 + .015 * Math.sin(t * .7)).toFixed(3)})`); l.addColorStop(.55, 'rgba(255,180,110,.03)'); l.addColorStop(1, 'rgba(0,0,0,.55)'); }
   g.fillStyle = l; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'lighter';
   for (const m of TISCH.motes) {
     const x = ((m.x + Math.sin(t * .05 * m.v + m.p) * .03 + t * .004 * m.v) % 1) * W, y = ((m.y - t * .006 * m.v) % 1 + 1) % 1 * H;
     const a = (.25 + .25 * Math.sin(t * m.v + m.p)) * clamp(1 - Math.hypot(x - lx, y - ly) / R);
-    g.fillStyle = m.gold ? `rgba(255,214,150,${a.toFixed(3)})` : `rgba(200,230,255,${(a * .7).toFixed(3)})`;
+    if (NEON) g.fillStyle = m.gold ? `rgba(90,230,255,${(a * .8).toFixed(3)})` : `rgba(255,110,230,${(a * .6).toFixed(3)})`;
+    else g.fillStyle = m.gold ? `rgba(255,214,150,${a.toFixed(3)})` : `rgba(200,230,255,${(a * .7).toFixed(3)})`;
     g.beginPath(); g.arc(x, y, m.s, 0, 6.283); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
@@ -423,7 +444,7 @@ function zurSammlung() {
   ton.wisch();
   document.body.classList.add('weg');
   // replace: Verlauf bleibt bei 1 Eintrag, damit «Beenden» das Fenster schliessen darf
-  setTimeout(() => { location.replace('../index.html?state=menu'); }, 380);
+  setTimeout(() => { location.replace(NEON ? '../zukunft.html' : '../index.html?state=menu'); }, 380);
 }
 
 window.Tafel = {$, el, esc, clamp, store, db, holz, rng, vnoise, ton, tonAn, profile, elo, verbuchen, tastatur, spielerWahl, frage, funken,

@@ -8,7 +8,7 @@ const root = document.documentElement;
 const ui = $('#ui'), box = $('#box'), rim = $('.rim'), grid = $('#grid'), fit = $('#fit');
 const wood = $('#wood'), fx = $('#fx'), lamp = $('#lamp'), table = $('#table');
 const doorL = $('#doorL'), doorR = $('#doorR'), glow = $('#glow'), plate = $('#plate'), plate2 = $('#plate2'), hint = $('#hint'), hint2 = $('#hint2');
-const btnClose = $('#btnClose'), btnSound = $('#btnSound'), btnExit = $('#btnExit'), btnModus = $('#btnModus'), edges = $('#edges');
+const btnClose = $('#btnClose'), btnSound = $('#btnSound'), btnExit = $('#btnExit'), btnModus = $('#btnModus'), btnZukunft = $('#btnZukunft'), btnRang = $('#btnRang'), edges = $('#edges');
 const TS = window.TafelSeite || {solo: false, seite: 0, setzen() {}};
 const detail = $('#detail'), card = $('#card'), toast = $('#toast');
 const shim = document.getElementById('gShim'), lGold = document.getElementById('lGold'), lac = document.getElementById('gLac'), beam = $('#beam');
@@ -720,14 +720,14 @@ function render(t, c) {
   box.style.setProperty('--prs', (1 + .16 * eOut(clamp(pph))).toFixed(4));
   box.style.setProperty('--pro', pph < 1 ? (.75 * (1 - pph)).toFixed(3) : '0');
   plate.style.opacity = plate2.style.opacity = kc.toFixed(3);
-  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = kc.toFixed(3);
+  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = btnZukunft.style.opacity = btnRang.style.opacity = kc.toFixed(3);
   btnModus.style.opacity = S.table ? kc.toFixed(3) : '0'; // nur am grossen Bildschirm (Tisch) umschaltbar
   const live = S.mode === 'menu';
   const kk = live + '|' + S.det + '|' + S.rot + '|' + S.table + '|' + S.duo + '|' + S.solo;
   if (kk !== lastK) {
     lastK = kk;
     grid.classList.toggle('live', live && S.det < 0);
-    btnClose.classList.toggle('live', live); btnSound.classList.toggle('live', live); btnExit.classList.toggle('live', live); btnModus.classList.toggle('live', live && S.table);
+    btnClose.classList.toggle('live', live); btnSound.classList.toggle('live', live); btnExit.classList.toggle('live', live); btnModus.classList.toggle('live', live && S.table); btnZukunft.classList.toggle('live', live); btnRang.classList.toggle('live', live);
     // allein: nur ein Knopf auf der Gegenseite («Seite wechseln»), sonst zu jeder Tischseite
     knobs.forEach(k => k.classList.toggle('vis', live && S.det < 0 && S.table && !S.duo && (S.solo ? +k.dataset.r === (S.rot + 180) % 360 : +k.dataset.r !== S.rot)));
   }
@@ -957,6 +957,12 @@ $('#btnBack').addEventListener('click', closeDetail);
 $('#btnPlay').addEventListener('click', play);
 btnClose.addEventListener('click', () => { sfx.knock(); closeBox(); });
 btnExit.addEventListener('click', beenden);
+btnRang.addEventListener('click', () => { sfx.knock(); if (window.Rangliste) window.Rangliste.zeigen(S.rot || 0); });
+// Zukunft: moderne Knobelspiele im Neon-Look
+btnZukunft.addEventListener('click', () => {
+  sfx.knock(); document.body.classList.add('zurzukunft');
+  setTimeout(() => location.replace('zukunft.html'), 480);
+});
 btnSound.addEventListener('click', () => {
   S.sound = !S.sound; btnSound.classList.toggle('off', !S.sound);
   try { localStorage.setItem('tafelrunde.ton', S.sound ? '1' : '0'); } catch (e) { /* ohne Speicher */ }

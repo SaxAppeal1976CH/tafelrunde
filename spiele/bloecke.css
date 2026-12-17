@@ -1,0 +1,54 @@
+/* Fallblöcke – Masse kommen aus JS: --c Zelle, --sw Seitenbreite, --k Knopf, --u Schrift */
+#spiel{position:fixed;inset:0;z-index:5;-webkit-user-select:none;user-select:none}
+.feld{position:absolute;display:grid;place-items:center;opacity:0;transition:opacity .4s}
+.feld.an{opacity:1}
+.innen{display:flex;align-items:stretch;gap:calc(var(--c) * .7)}
+.feld.hoch .innen{flex-direction:column;align-items:center;gap:calc(var(--c) * .45)}
+.seite{width:var(--sw);display:flex;flex-direction:column;gap:calc(var(--c) * .4)}
+.feld.hoch .seite{flex-direction:row;align-items:stretch;gap:calc(var(--c) * .3)}
+.feld.hoch .seite.info{height:calc(var(--c) * 3.4)}
+.kasten{padding:calc(var(--u) * .35) calc(var(--u) * .45);border-radius:calc(var(--u) * .32);background:rgba(10,18,46,.62);border:1px solid rgba(110,210,255,.24);min-width:0}
+.feld.hoch .kasten{flex:1;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--c) * .2) calc(var(--c) * .25)}
+.kasten small{display:block;font:600 max(11px,calc(var(--u) * .28))/1 "Orbitron",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7fa6d6;margin-bottom:calc(var(--u) * .22)}
+.kasten b{display:block;font:700 max(16px,calc(var(--u) * .62))/1.1 "Orbitron",sans-serif;color:#eaf6ff;white-space:nowrap}
+.kasten b.gross{font-size:max(19px,calc(var(--u) * .82));background:linear-gradient(90deg,#7ef3ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kasten.kopf{display:flex;align-items:center;gap:10px;padding-right:calc(var(--u) * .25)}
+.feld.hoch .kasten.kopf{flex:none;flex-direction:row;padding:0 6px}
+.name{flex:1;min-width:0;display:flex;align-items:center;gap:calc(var(--u) * .22);font:600 max(15px,calc(var(--u) * .44))/1.1 "Jost",sans-serif;color:#dff3ff}
+.name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name i{width:calc(var(--u) * .42);height:calc(var(--u) * .42);min-width:10px;min-height:10px;border-radius:50%;background:var(--f);box-shadow:0 0 10px var(--f);flex:none}
+.feld.hoch .name{display:none}
+.nx{display:block;width:100%;height:calc(var(--u) * 2.4)}
+.feld.hoch .nx{height:calc(var(--c) * 1.7);width:100%;margin:0 auto}
+.feld.hoch .rh-k{display:none}
+.schacht{position:relative;flex:none;padding:calc(var(--c) * .18);border-radius:calc(var(--c) * .32);background:linear-gradient(180deg,rgba(14,22,52,.88),rgba(5,8,24,.94));
+  border:1.5px solid rgba(110,210,255,.42);box-shadow:0 0 44px rgba(62,160,255,.2),inset 0 0 30px rgba(0,0,0,.55);touch-action:none}
+.schacht canvas{display:block}
+.feld.ko .schacht{border-color:rgba(255,95,150,.65);box-shadow:0 0 44px rgba(255,60,120,.28)}
+.drohung{position:absolute;left:calc(var(--c) * -.46);bottom:calc(var(--c) * .18);width:calc(var(--c) * .24);height:0;border-radius:99px;
+  background:linear-gradient(0deg,#ff3d6e,#ff9a5f);box-shadow:0 0 14px #ff3d6e;transition:height .3s ease;opacity:0}
+.drohung.an{opacity:1}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);font:800 calc(var(--c) * 1.05)/1 "Orbitron",sans-serif;letter-spacing:.05em;white-space:nowrap;
+  pointer-events:none;color:#fff;text-shadow:0 0 16px #3ee6ff,0 0 36px #b86bff;opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.banner.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.aus-text{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--c) * 1.6)/1 "Orbitron",sans-serif;letter-spacing:.1em;color:#ff7fa6;
+  text-shadow:0 0 20px #ff3d6e;opacity:0;transition:opacity .4s;pointer-events:none}
+.feld.ko .aus-text{opacity:1}
+.seite.ts{justify-content:flex-end}
+.feld.hoch .seite.ts{justify-content:center}
+.tasten{display:grid;grid-template-columns:repeat(2,var(--k));gap:calc(var(--c) * .35);justify-content:center}
+.feld.hoch .tasten{grid-template-columns:repeat(5,var(--k));gap:calc(var(--c) * .3)}
+.taste{width:var(--k);height:var(--k);border-radius:calc(var(--k) * .26);border:1.5px solid rgba(126,232,255,.45);background:linear-gradient(160deg,rgba(28,44,96,.82),rgba(10,16,42,.88));
+  color:#bdf3ff;display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 0 16px rgba(62,230,255,.12),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,background .12s}
+.taste svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.taste[data-t="drop"]{color:#ffb0e8;border-color:rgba(255,120,220,.5)}
+.taste.an{background:linear-gradient(160deg,rgba(62,230,255,.45),rgba(150,90,255,.4));color:#fff;transform:scale(.94)}
+.cpu-txt{margin:auto 0 0;text-align:center;font:700 max(15px,calc(var(--u) * .5))/1.3 "Orbitron",sans-serif;color:#9ec3ea;letter-spacing:.06em}
+.cpu-txt small{font:500 max(12px,calc(var(--u) * .34))/1 "Jost",sans-serif;color:#7fa6d6;letter-spacing:.1em;text-transform:uppercase}
+.feld.hoch .cpu-txt{margin:auto}
+/* Ziffern in Jost: die Null von Orbitron ist durchgestrichen */
+.kasten b{font-family:"Jost",sans-serif;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kasten b.gross{font-weight:700}
+.feld.hoch .kasten small{font-size:10px;letter-spacing:.05em;white-space:nowrap}
+/* nebeneinander: linker Spieler gespiegelt, beide Anzeigen in der Mitte, Knöpfe aussen */
+.feld.quer.spiegel .innen{flex-direction:row-reverse}

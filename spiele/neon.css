@@ -1,0 +1,123 @@
+/* Zukunft-Modus: dunkles Glas, Lichtkanten in Türkis und Violett. Wird nach gemeinsam.css geladen und überschreibt den Holz-Look. */
+body.neon{
+  --ink:#e6f2ff;--gold:#7ee8ff;--gold2:#b48cff;
+  --c1:#3ee6ff;--c2:#b86bff;--c3:#ff5fd2;--c4:#ffd25f;--c5:#5fff9e;
+  --glas:linear-gradient(160deg,rgba(28,40,82,.78),rgba(10,14,36,.86));
+  --kante:rgba(110,210,255,.38);
+  --serif:"Orbitron","Jost","Segoe UI",sans-serif;
+  background:#03050e;color:var(--ink)
+}
+.neon .brass{background:linear-gradient(135deg,#3ee6ff,#7d7bff 55%,#c86bff);color:#050818;text-shadow:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 6px 22px rgba(80,160,255,.45),0 0 30px rgba(170,100,255,.25)}
+.neon .ghost{border:1.5px solid rgba(126,232,255,.6);color:#bdf3ff;background:rgba(10,20,50,.45);box-shadow:0 0 14px rgba(62,230,255,.12) inset}
+.neon .knob{background:radial-gradient(circle at 35% 30%,#c9f7ff,#3ee6ff 35%,#2b4bd8 78%,#141a5a);box-shadow:0 0 18px rgba(62,230,255,.45),inset 0 -2px 4px rgba(0,0,0,.4)}
+.neon .knob svg{stroke:#04102a}
+.neon .ovl.on{background:rgba(2,4,14,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.neon .ovlbox{background:var(--glas);border:1px solid var(--kante);border-radius:22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(62,160,255,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+.neon .ovlbox .ttl{font-family:"Orbitron","Jost",sans-serif;letter-spacing:.06em;color:#9ef0ff;text-shadow:0 0 14px rgba(62,230,255,.5)}
+.neon .key{background:linear-gradient(180deg,#1c2a5c,#0e1636);color:#dff6ff;box-shadow:0 3px 0 #050a1e,inset 0 1px 0 rgba(160,220,255,.18)}
+.neon .key:active{background:linear-gradient(180deg,#2c4aa0,#16245a)}
+.neon .key.shift,.neon .key.del{color:#7ee8ff}
+.neon .key.shift.an{background:linear-gradient(135deg,#3ee6ff,#9a6bff);color:#050818}
+.neon .tast .feld{background:rgba(0,4,20,.55);border-color:var(--kante);color:#fff}
+.neon .tast .cur{background:#3ee6ff}
+.neon .pl{background:rgba(10,20,50,.45);border-color:rgba(110,210,255,.22)}
+.neon .pl:active{background:rgba(62,230,255,.14)}
+.neon .pl b{color:#f0f8ff}.neon .pl small{color:#8fb7d8}
+.neon .pl.neu i,.neon .pl.gast i{background:rgba(62,230,255,.08);border-color:rgba(126,232,255,.6);color:#7ee8ff}
+
+/* Startkarte */
+.neon #start{position:fixed;inset:0;z-index:40;display:grid;place-items:center;transition:opacity .4s ease}
+.neon #start.weg{opacity:0;pointer-events:none}
+.neon #start .karte{width:min(94vw,900px);max-height:94vh;overflow:auto;padding:clamp(18px,3.4vmin,40px);border-radius:26px;background:var(--glas);
+  border:1px solid var(--kante);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(62,160,255,.16),inset 0 1px 0 rgba(255,255,255,.12);text-align:center}
+.neon .nkopf{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vmin,24px);margin-bottom:clamp(14px,2.6vmin,26px)}
+.neon .nkopf svg{width:clamp(58px,10vmin,96px);height:clamp(58px,10vmin,96px);overflow:visible}
+.neon .nkopf h1{margin:0;font:800 clamp(26px,5.4vmin,52px)/1 "Orbitron","Jost",sans-serif;letter-spacing:.05em;
+  background:linear-gradient(90deg,#7ef3ff,#b79bff 60%,#ff8be6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(80,200,255,.35))}
+.neon .nkopf p{margin:8px 0 0;font:500 clamp(11px,1.7vmin,15px)/1 "Orbitron","Jost",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#8fb7ff;text-align:left}
+.neon .nblock{margin:clamp(10px,2vmin,18px) 0}
+.neon .nblock>span{display:block;font:600 clamp(11px,1.5vmin,14px)/1 "Orbitron","Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#7fa6d6;margin-bottom:10px}
+.neon .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.neon .chip{min-height:clamp(46px,7vmin,60px);padding:8px clamp(16px,2.6vmin,26px);border-radius:16px;border:1.5px solid rgba(110,210,255,.3);background:rgba(8,16,44,.55);
+  color:#cfe9ff;font:500 clamp(15px,2.1vmin,19px)/1.15 "Jost",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:all .2s}
+.neon .chip small{font-size:.72em;color:#86a8cc}
+.neon .chip.an{border-color:#3ee6ff;background:linear-gradient(160deg,rgba(62,230,255,.22),rgba(150,90,255,.2));color:#fff;box-shadow:0 0 18px rgba(62,230,255,.35),inset 0 0 12px rgba(62,230,255,.15)}
+.neon .chip.an small{color:#c7f6ff}
+.neon .sitze{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.neon .sitz{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;border:1.5px solid rgba(110,210,255,.25);background:rgba(8,16,44,.5);text-align:left;color:#e6f2ff;min-height:72px}
+.neon .sitz i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 "Orbitron",sans-serif;font-style:normal;color:#fff;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),var(--f,#3ee6ff) 45%,rgba(0,0,20,.7));box-shadow:0 0 14px var(--f,#3ee6ff)}
+.neon .sitz b{display:block;font-weight:600;font-size:18px}
+.neon .sitz small{display:block;color:#86a8cc;font-size:13px;margin-top:3px}
+.neon .sitz.leer i{background:none;border:1.5px dashed rgba(126,232,255,.6);box-shadow:none;color:#7ee8ff}
+.neon .sitz em{margin-left:auto;font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7fa6d6}
+.neon .ninfo{color:#9fbde0;font-size:clamp(14px,1.9vmin,17px);line-height:1.45;margin:clamp(10px,2vmin,16px) auto 0;max-width:640px}
+.neon #start .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:clamp(16px,3vmin,28px)}
+.neon .rg-start{border-color:rgba(126,232,255,.6);background:rgba(10,20,50,.6);color:#bdf3ff}
+.neon .rg-start svg{stroke:#7ee8ff}
+
+/* Menü und Bedienleisten */
+.neon .pmenue{background:linear-gradient(160deg,rgba(24,36,80,.96),rgba(8,12,32,.97));border:1px solid var(--kante);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 24px rgba(62,160,255,.2)}
+.neon .pmenue button{border:1px solid rgba(126,232,255,.5);background:rgba(10,20,50,.6);color:#d6f4ff}
+.pmenue{position:fixed;z-index:70;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px}
+.pmenue button{height:48px;padding:0 22px;border-radius:99px;font-weight:500;font-size:16px}
+.nknopf{width:clamp(46px,6.4vmin,60px);height:clamp(46px,6.4vmin,60px);border-radius:16px;border:1.5px solid rgba(126,232,255,.45);background:rgba(10,20,50,.6);
+  color:#bdf3ff;display:grid;place-items:center;padding:0;box-shadow:0 0 14px rgba(62,230,255,.12)}
+.nknopf svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nknopf:active{transform:scale(.94)}
+
+/* Ende */
+.nende{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,4,14,0);transition:background .4s;pointer-events:none}
+.nende.on{background:rgba(2,4,14,.6);pointer-events:auto}
+.nende .karte2{min-width:min(92vw,420px);max-width:94vw;padding:clamp(18px,3.4vmin,36px);border-radius:24px;background:var(--glas);border:1px solid var(--kante);text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 50px rgba(62,160,255,.22);opacity:0;scale:.9;transition:opacity .35s,scale .45s cubic-bezier(.2,1.3,.4,1)}
+.nende.on .karte2{opacity:1;scale:1}
+.nende h2{margin:0 0 6px;font:800 clamp(24px,4.6vmin,44px)/1.1 "Orbitron","Jost",sans-serif;letter-spacing:.04em;
+  background:linear-gradient(90deg,#7ef3ff,#b79bff 60%,#ff8be6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nende p{margin:0 0 16px;color:#9fbde0;font-size:clamp(15px,2vmin,18px)}
+.nende table{margin:0 auto;border-collapse:collapse;font-size:clamp(15px,2.1vmin,19px)}
+.nende td{padding:8px 14px;border-top:1px solid rgba(110,210,255,.18);text-align:left}
+.nende td.w{text-align:right;font:700 1em "Orbitron",sans-serif;color:#7ee8ff}
+.nende .neu{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:.7em;letter-spacing:.1em;background:linear-gradient(90deg,#ffd25f,#ff8be6);color:#1a0a20;font-weight:700}
+.nende .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+
+/* Symbole (neonart.js) */
+.nicon .nl,.nsym .nl{fill:none;stroke:url(#nG);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.nicon .nl.t,.nsym .nl.t{stroke-width:1.6}
+.nicon .nm,.nsym .nm{fill:none;stroke:#ff5fd2;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.nicon .nf,.nsym .nf{fill:#3ee6ff;fill-opacity:.85}
+.nicon .nf2,.nsym .nf2{fill:#ff5fd2;fill-opacity:.85}
+.nicon .nf3,.nsym .nf3{fill:#ffd25f}
+.nicon .nf4,.nsym .nf4{fill:#5fff9e;fill-opacity:.85}
+.nicon .nt,.nsym .nt{fill:#bff6ff;font-family:Orbitron,Jost,sans-serif;font-weight:700}
+.nicon .nt.m,.nsym .nt.m{fill:#ff8be6}.nicon .nt.d,.nsym .nt.d{fill:#06102a}
+.nicon .glow,.nsym .glow{filter:drop-shadow(0 0 3px currentColor)}
+.nicon,.nsym{filter:drop-shadow(0 0 6px rgba(62,230,255,.45))}
+
+/* Drehknopf der Startkarte */
+.neon #start .drehen{background:radial-gradient(circle at 35% 30%,#c9f7ff,#3ee6ff 35%,#2b4bd8 78%,#141a5a);box-shadow:0 0 16px rgba(62,230,255,.45)}
+.neon #start .drehen svg{stroke:#04102a}
+
+/* Regelbuch im Zukunft-Look */
+.neon .rg{background:rgba(2,4,14,.7)}
+.neon .rg-buch{background:linear-gradient(160deg,rgba(24,36,80,.98),rgba(8,12,32,.99));border-color:rgba(110,210,255,.4);color:#e6f2ff;box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 50px rgba(62,160,255,.2)}
+.neon .rg-kopf,.neon .rg-fuss{border-color:rgba(110,210,255,.22)}
+.neon .rg-kopf small{color:#7fa6d6;font-family:Orbitron,Jost,sans-serif}
+.neon .rg-kopf h2,.neon .rg-text h3{font-family:Orbitron,Jost,sans-serif;color:#7ee8ff}
+.neon .rg-zu{border-color:rgba(126,232,255,.5);background:rgba(10,20,50,.6);color:#bdf3ff}
+.neon .rg-tabs{border-color:rgba(110,210,255,.18)}
+.neon .rg-tabs button{color:#9fc2e6}.neon .rg-tabs button i{color:#5f86b8}
+.neon .rg-tabs button.an{background:rgba(62,230,255,.12);border-color:rgba(126,232,255,.5);color:#dff8ff}
+.neon .rg-text b{color:#9ef0ff}.neon .rg-text li::marker{color:#3ee6ff}
+.neon .rg-kn{border-color:rgba(126,232,255,.6);background:rgba(10,20,50,.6);color:#d6f4ff}
+.neon .rg-tab th{color:#7fa6d6;font-family:Orbitron,Jost,sans-serif}
+.neon .rg-tab td{border-color:rgba(110,210,255,.18)}.neon .rg-tab td.rg-n{color:#9ef0ff}
+.neon .rg-pkt i{background:rgba(110,210,255,.25)}.neon .rg-pkt i.an{background:#3ee6ff;box-shadow:0 0 8px #3ee6ff}
+.neon .rg-k{border-color:rgba(126,232,255,.55);background:rgba(10,20,50,.6);color:#d6f4ff}
+.neon .rg-k.gold{background:linear-gradient(135deg,#3ee6ff,#7d7bff 55%,#c86bff);color:#050818;border-color:transparent}
+
+/* Ziffern in Jost (Orbitron-Null ist durchgestrichen) */
+.nende td.w{font-family:"Jost",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.rl.neon .rl-zahlen strong,.rl.neon .rl-sp .rang{font-family:"Jost",sans-serif;font-weight:700}

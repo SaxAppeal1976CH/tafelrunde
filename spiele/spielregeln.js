@@ -325,6 +325,32 @@ puzzle: {titel: 'Puzzle', kapitel: [
     `Zuerst die <b>Ränder und Ecken</b> – dafür gibt es ${knopf('Ränder zuerst')}.`,
     `${knopf('Vorlage')} blendet das Bild schwach auf der Tafel ein.`,
     'Teile nach <b>Farben</b> sortieren: Himmel zu Himmel, Wasser zu Wasser.')}
+]},
+
+bloecke: {titel: 'Fallblöcke', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Von oben fallen <b>Blöcke aus vier Quadraten</b> in den Schacht.',
+    'Füllst du eine <b>Reihe ganz</b>, leuchtet sie auf und verschwindet – das gibt Punkte.',
+    'Das Spiel endet, wenn der Schacht bis oben voll ist.')},
+  {t: 'So steuerst du', h: tab(['Mit dem Finger', 'Was passiert'], [
+    ['Seitlich wischen', 'Block nach links oder rechts schieben'],
+    ['Kurz tippen', 'Block drehen'],
+    ['Langsam nach unten ziehen', 'schneller fallen lassen'],
+    ['Schnell nach unten wischen', 'Block sofort ganz hinunter']]) +
+    `<p class="rg-p">Lieber Knöpfe? Neben dem Schacht: ${knopf('◀')} ${knopf('▶')} schieben, ${knopf('⟳')} drehen, ${knopf('▼')} schneller, ${knopf('⤓')} ganz hinunter.</p>`},
+  {t: 'Punkte und Stufen', h: tab(['Reihen auf einmal', 'Punkte'], [['1', '100 × Stufe'], ['2', '300 × Stufe'], ['3', '500 × Stufe'], ['4 – ein Vierer!', '800 × Stufe']]) +
+    ul('Alle <b>10 Reihen</b> steigt die Stufe – die Blöcke fallen schneller.',
+      'Der <b>Schatten</b> unten zeigt, wo der Block landet.',
+      'Oben im Kasten siehst du den <b>nächsten</b> Block.')},
+  {t: 'Duell zu zweit', h: ul(
+    'Jeder hat seinen eigenen Schacht, beide bekommen die <b>gleichen Blöcke</b>.',
+    'Wer <b>2 oder mehr Reihen</b> auf einmal löscht, schickt dem anderen <b>graue Reihen</b> von unten: 2 → 1, 3 → 2, ein Vierer → 4.',
+    'Der rote Balken am Schacht zeigt, was auf dich zukommt. Löschst du vorher selbst Reihen, wehrst du es ab.',
+    'Wer zuerst oben anstösst, verliert. Auch <b>gegen den Computer</b> (leicht, mittel, stark).')},
+  {t: 'Tipps', h: ul(
+    'Halte den Boden <b>flach</b> und lass keine Löcher unter Blöcken.',
+    'Lass am Rand eine <b>schmale Lücke</b> frei: Der lange Block passt hinein und räumt vier Reihen.',
+    `Im Menü ${knopf('⋯')}: Pause, Neu starten, Spielregeln.`)}
 ]}
 };
 
@@ -394,7 +420,8 @@ function zeigen(id, rot = 0) {
   const T = window.Tafel; if (T && T.ton && T.ton.knopf) T.ton.knopf();
   const ov = document.createElement('div'); ov.className = 'rg'; offen = ov;
   ov.style.setProperty('--rgr', rot ? 'rotate(180deg)' : 'rotate(0deg)');
-  const emb = window.ART && window.ART[id] ? `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true">${window.ART[id]}</svg>` : '';
+  const emb = window.ART && window.ART[id] ? `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true">${window.ART[id]}</svg>` :
+    window.NEONART && window.NEONART[id] ? `<svg class="emb nicon" viewBox="0 0 100 100" aria-hidden="true">${window.NEONART[id]}</svg>` : '';
   ov.innerHTML = `<div class="rg-buch" role="dialog" aria-label="Spielregeln ${d.titel}">
     <div class="rg-kopf">${emb}<div><small>Spielregeln</small><h2>${d.titel}</h2></div><button class="rg-zu" aria-label="Schliessen">✕</button></div>
     <div class="rg-mitte"><nav class="rg-tabs">${d.kapitel.map((k, i) => `<button data-i="${i}"><i>${i + 1}</i>${k.t}</button>`).join('')}</nav><div class="rg-text"></div></div>
