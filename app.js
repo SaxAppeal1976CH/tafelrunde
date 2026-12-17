@@ -720,7 +720,8 @@ function render(t, c) {
   box.style.setProperty('--prs', (1 + .16 * eOut(clamp(pph))).toFixed(4));
   box.style.setProperty('--pro', pph < 1 ? (.75 * (1 - pph)).toFixed(3) : '0');
   plate.style.opacity = plate2.style.opacity = kc.toFixed(3);
-  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = btnModus.style.opacity = kc.toFixed(3);
+  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = kc.toFixed(3);
+  btnModus.style.opacity = S.table ? kc.toFixed(3) : '0'; // nur am grossen Bildschirm (Tisch) umschaltbar
   const live = S.mode === 'menu';
   const kk = live + '|' + S.det + '|' + S.rot + '|' + S.table + '|' + S.duo + '|' + S.solo;
   if (kk !== lastK) {
