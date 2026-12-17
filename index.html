@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="tafelrunde.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a0d06">
+<title>Tafelrunde Spieletisch</title>
+<meta name="claude:search" content="Startoberfläche für einen Spieletisch mit flach eingebautem Touchscreen. Eine Spielekassette aus Nussbaum mit Messingbeschlägen öffnet sich, darin liegen zwölf Brett- und Kartenspiele auf rotem Samt zur Auswahl. Funktioniert in jedem Bildschirmformat und lässt sich zu jeder Tischseite drehen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="eGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
+      <stop offset="0" stop-color="#fff1b8"/>
+      <stop offset=".3" stop-color="#e2b955"/>
+      <stop offset=".55" stop-color="#b08030"/>
+      <stop offset=".78" stop-color="#f0cf78"/>
+      <stop offset="1" stop-color="#9a6a22"/>
+    </linearGradient>
+    <linearGradient id="lGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="600">
+      <stop offset="0" stop-color="#f6dc92"/>
+      <stop offset=".3" stop-color="#c99a40"/>
+      <stop offset=".5" stop-color="#fff0b8"/>
+      <stop offset=".72" stop-color="#b7862f"/>
+      <stop offset="1" stop-color="#ecc96f"/>
+    </linearGradient>
+    <linearGradient id="gShim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+      <stop offset="0" stop-color="#d8ae55"/>
+      <stop offset=".44" stop-color="#e9c66c"/>
+      <stop offset=".5" stop-color="#fff8dc"/>
+      <stop offset=".56" stop-color="#e9c66c"/>
+      <stop offset="1" stop-color="#d8ae55"/>
+    </linearGradient>
+    <linearGradient id="gLac" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+      <stop offset="0" stop-color="#fff2d8" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#fff2d8" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff2d8" stop-opacity=".13"/>
+      <stop offset=".58" stop-color="#fff2d8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff2d8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="gSock" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#2a0a12"/><stop offset=".7" stop-color="#16050a"/><stop offset="1" stop-color="#050102"/>
+    </radialGradient>
+    <radialGradient id="gFlash">
+      <stop offset="0" stop-color="#f4feff" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#9eeaff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#3aa8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5418"/>
+      <stop offset=".2" stop-color="#d9b25a"/>
+      <stop offset=".32" stop-color="#fff0b3"/>
+      <stop offset=".48" stop-color="#c69434"/>
+      <stop offset=".64" stop-color="#8a5d1d"/>
+      <stop offset=".82" stop-color="#e7c56d"/>
+      <stop offset="1" stop-color="#9c6b22"/>
+    </linearGradient>
+    <linearGradient id="gGoldF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/>
+      <stop offset=".45" stop-color="#d6a648"/>
+      <stop offset="1" stop-color="#7e5419"/>
+    </linearGradient>
+    <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d2617"/>
+      <stop offset="1" stop-color="#150a05"/>
+    </linearGradient>
+    <radialGradient id="gRuby" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ff9aa6"/><stop offset=".35" stop-color="#c3172f"/><stop offset="1" stop-color="#4a0510"/>
+    </radialGradient>
+    <radialGradient id="gEmerald" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#b6ffd6"/><stop offset=".35" stop-color="#1c9a5c"/><stop offset="1" stop-color="#05301b"/>
+    </radialGradient>
+    <radialGradient id="gSapphire" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#b9d4ff"/><stop offset=".35" stop-color="#2a5fd0"/><stop offset="1" stop-color="#0a1a4a"/>
+    </radialGradient>
+    <radialGradient id="gAmber" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff0b0"/><stop offset=".35" stop-color="#e0901c"/><stop offset="1" stop-color="#5a2a04"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<div id="table">
+  <canvas id="wood"></canvas>
+  <div id="lamp"></div>
+  <canvas id="fx"></canvas>
+</div>
+
+<div id="ui">
+  <div id="boxwrap">
+    <div id="box">
+      <div class="rim"></div>
+      <div id="inside">
+        <div id="velvet"></div>
+        <div id="glow"></div>
+        <div id="grid"></div>
+      </div>
+      <div class="door" id="doorL"><div class="face front"><div class="lid"></div></div><div class="face back"></div></div>
+      <div class="door" id="doorR"><div class="face front"><div class="lid"></div></div><div class="face back"></div></div>
+      <div id="spill"></div>
+      <div id="orbwrap"><div id="orbsh"></div><canvas id="orb"></canvas></div>
+      <div id="fit"></div>
+      <div id="plate" class="plt"><span>Tafelrunde</span></div>
+      <div id="plate2" class="plt" aria-hidden="true"><span>Tafelrunde</span></div>
+      <button id="btnClose" class="knob ctl" aria-label="Kassette schliessen">
+        <svg viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+      <button id="btnSound" class="knob ctl" aria-label="Ton an oder aus">
+        <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wav" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg>
+      </button>
+      <button id="btnExit" class="knob ctl" aria-label="Tafelrunde beenden">
+        <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/></svg>
+      </button>
+      <div id="hint">Berühren zum Öffnen</div>
+      <div id="hint2" aria-hidden="true">Berühren zum Öffnen</div>
+    </div>
+    <div id="beam"></div>
+    <div id="rays"></div>
+    <canvas id="fxo"></canvas>
+  </div>
+
+  <div id="detail" aria-hidden="true">
+    <div id="shade"></div>
+    <div id="card" role="dialog" aria-label="Spiel">
+      <div class="art"></div>
+      <div class="txt">
+        <div class="cat"></div>
+        <h2></h2>
+        <p class="desc"></p>
+        <div class="facts"></div>
+        <div class="acts">
+          <button id="btnPlay" class="brass">Spielen</button>
+          <button id="btnBack" class="ghost">Zurück</button>
+        </div>
+        <div id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="edges"></div>
+
+<script src="vollbild.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

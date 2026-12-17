@@ -1,0 +1,193 @@
+// Embleme der Spiele: Linienzeichnungen in Messing, viewBox 0 0 100 100.
+// Klassen: l = Messinglinie (zeichnet sich ein), t = dünn, f = Messingfläche, d = dunkles Holz,
+// c/c2/c3 = Elfenbein (hell/dunkel/mittel), r = Rubin, k = dunkle Linie, kf = dunkle Fläche, g = Oliv, p = Loch, sh = Schatten
+window.ART = (() => {
+  const n = v => +(+v).toFixed(2);
+  const P = (d, c = 'l') => `<path class="${c}" pathLength="1" d="${d}"/>`;
+  const C = (x, y, r, c = 'l') => `<circle class="${c}" pathLength="1" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/>`;
+  const E = (x, y, rx, ry, c = 'l') => `<ellipse class="${c}" pathLength="1" cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}"/>`;
+  const R = (x, y, w, h, rx = 0, c = 'l') => `<rect class="${c}" pathLength="1" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(rx)}"/>`;
+  const G = (tr, s) => `<g transform="${tr}">${s}</g>`;
+  const poly = (pts, c = 'l') => `<polygon class="${c}" pathLength="1" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}"/>`;
+  const star = (cx, cy, r1, r2, k) => {
+    const pts = [];
+    for (let i = 0; i < k * 2; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / k, r = i % 2 ? r2 : r1;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return pts;
+  };
+
+  // ---------- Schach: König auf Schachbrett-Kante ----------
+  const king = 'M30 88H70V83Q70 81 68 81H63Q63 78 61 77Q55 66 56 52H60Q62 52 62 50Q62 48 60 48H57Q60 42 61 35Q55 31.5 50 31.5Q45 31.5 39 35Q40 42 43 48H40Q38 48 38 50Q38 52 40 52H44Q45 66 39 77Q37 78 37 81H32Q30 81 30 83Z';
+  let schach = E(50, 89, 26, 3, 'sh');
+  for (let i = 0; i < 6; i++) schach += R(20 + i * 10, 90.5, 10, 6, 0, i % 2 ? 'l t' : 'f l t');
+  schach += P(king, 'd l') + P('M50 31.5V16.5M45.2 21.8H54.8', 'l') + P('M42.6 44H57.4', 'l t') + P('M47.6 55Q47.2 67 43.2 77', 'l t') + P('M33 84.5H67', 'l t');
+
+  // ---------- Mühle: drei Quadrate, eine geschlossene Mühle ----------
+  let muehle = R(14, 14, 72, 72, 1.5) + R(26, 26, 48, 48, 1) + R(38, 38, 24, 24, .6) + P('M50 14V38M50 62V86M14 50H38M62 50H86', 'l t');
+  [[26, 50], [62, 62], [74, 74], [38, 38], [86, 86]].forEach(([x, y]) => { muehle += C(x, y, 5.2, 'd l t'); });
+  [[14, 14], [50, 14], [86, 14]].forEach(([x, y]) => { muehle += C(x, y, 5.6, 'f l t') + C(x - 1.6, y - 1.8, 1.4, 'hi'); });
+
+  // ---------- Dame: gekrönter Doppelstein, ein Sprung ----------
+  let dame = E(50, 76, 26, 6, 'sh');
+  dame += P('M12 34V39A13 5 0 0 0 38 39V34', 'r l t') + E(25, 34, 13, 5, 'r l t') + E(25, 34, 8.4, 3.1, 'l t');
+  dame += P('M33 25Q55 6 63 42', 'l t') + P('M58.4 38L63 42L65.2 36.2', 'l t');
+  dame += P('M28 66V74A22 8 0 0 0 72 74V66', 'd l') + E(50, 66, 22, 8, 'd l');
+  dame += P('M28 58V66A22 8 0 0 0 72 66V58', 'd l') + E(50, 58, 22, 8, 'd l') + E(50, 58, 15, 5.2, 'l t');
+  dame += P('M41.5 61L42.5 54L46.5 57.6L50 51.2L53.5 57.6L57.5 54L58.5 61Z', 'f l t');
+
+  // ---------- Backgammon: Zungen, Steine, zwei Würfel ----------
+  let bg = R(12, 14, 76, 72, 3, 'd l') + R(47.5, 14, 5, 72, 0, 'kf') + R(47.5, 14, 5, 72, 0, 'l t');
+  const bw = 33.5 / 6;
+  for (let q = 0; q < 2; q++) {
+    const x0 = q ? 52.5 : 14;
+    for (let i = 0; i < 6; i++) {
+      const x = x0 + i * bw;
+      bg += P(`M${n(x)} 16L${n(x + bw / 2)} 43L${n(x + bw)} 16Z`, (i + q) % 2 ? 'l t' : 'f');
+      bg += P(`M${n(x)} 84L${n(x + bw / 2)} 57L${n(x + bw)} 84Z`, (i + q) % 2 ? 'f' : 'l t');
+    }
+  }
+  bg += C(14 + bw / 2, 19.6, 2.5, 'f l t') + C(14 + bw / 2, 24.8, 2.5, 'f l t') + C(14 + bw / 2, 30, 2.5, 'f l t');
+  bg += C(86 - bw / 2, 80.4, 2.5, 'r l t') + C(86 - bw / 2, 75.2, 2.5, 'r l t');
+  bg += R(27, 46.3, 7.4, 7.4, 1.4, 'c l t') + C(29.3, 48.6, .85, 'f') + C(32.1, 51.4, .85, 'f');
+  bg += R(64, 46.3, 7.4, 7.4, 1.4, 'c l t') + C(66, 48.3, .85, 'f') + C(67.7, 50, .85, 'f') + C(69.4, 51.7, .85, 'f');
+
+  // ---------- Eile mit Weile: Kreuzbrett mit Bänkli ----------
+  let eile = P('M38 10H62V38H90V62H62V90H38V62H10V38H38Z', 'd l');
+  let arm = '';
+  for (let k = 0; k < 4; k++) {
+    arm += C(43.5, 14.5 + k * 6.5, 2.1, 'l t') + C(56.5, 14.5 + k * 6.5, 2.1, 'l t');
+    if (k) arm += C(50, 14.5 + k * 6.5, 1.9, 'f');
+  }
+  arm += C(50, 14.5, 3, 'r l t');
+  for (let r = 0; r < 4; r++) eile += G(`rotate(${r * 90} 50 50)`, arm);
+  eile += C(50, 50, 7.6, 'f l') + C(50, 50, 4.2, 'l t');
+
+  // ---------- Halma: Stern mit Löchern, Pflöcke in zwei Spitzen ----------
+  const up = [[50, 8], [86.37, 71], [13.63, 71]], dn = [[50, 92], [13.63, 29], [86.37, 29]];
+  const inside = (x, y, T, mg) => {
+    for (let i = 0; i < 3; i++) {
+      const [ax, ay] = T[i], [bx, by] = T[(i + 1) % 3], [cx, cy] = T[(i + 2) % 3];
+      const ex = bx - ax, ey = by - ay, L = Math.hypot(ex, ey);
+      const d = ((x - ax) * ey - (y - ay) * ex) / L, dc = ((cx - ax) * ey - (cy - ay) * ex) / L;
+      if (d * Math.sign(dc) < mg) return false;
+    }
+    return true;
+  };
+  let halma = poly(up, 'd l') + poly(dn, 'd l') + poly(up, 'l t') ;
+  const hs = 6.15;
+  for (let b = -9; b <= 9; b++) for (let a = -12; a <= 12; a++) {
+    const x = 50 + hs * (a + b / 2), y = 50 + hs * b * .866;
+    if (!(inside(x, y, up, 3) || inside(x, y, dn, 3))) continue;
+    if (y < 31) halma += C(x, y, 2.3, 'f l t');
+    else if (y > 69) halma += C(x, y, 2.3, 'r l t');
+    else halma += C(x, y, 1.25, 'p');
+  }
+
+  // ---------- Carrom: Brett, Taschen, Blume aus Steinen, Schussstein ----------
+  let carrom = R(12, 12, 76, 76, 4, 'd l') + R(21, 21, 58, 58, 1, 'l t');
+  [[18.6, 18.6], [81.4, 18.6], [18.6, 81.4], [81.4, 81.4]].forEach(([x, y]) => { carrom += C(x, y, 5, 'kf') + C(x, y, 5, 'l t'); });
+  carrom += C(50, 50, 13.5, 'l t');
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + .26;
+    carrom += C(50 + Math.cos(a) * 6.6, 50 + Math.sin(a) * 6.6, 3.1, i % 2 ? 'f l t' : 'd l t');
+  }
+  carrom += C(50, 50, 3.1, 'r l t') + C(50, 72.5, 4.6, 'f l t') + C(50, 72.5, 2.2, 'l t');
+  carrom += P('M27.5 27.5L36 36M72.5 27.5L64 36', 'l t') + P('M31.5 36L36 36L36 31.5M68.5 36L64 36L64 31.5', 'l t');
+
+  // ---------- Fünf Würfel: zwei Würfel aus Elfenbein ----------
+  const PIPS = {
+    1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.25, .25], [.5, .5], [.75, .75]],
+    4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.25, .25], [.75, .25], [.5, .5], [.25, .75], [.75, .75]],
+    6: [[.27, .23], [.73, .23], [.27, .5], [.73, .5], [.27, .77], [.73, .77]]
+  };
+  const face = (P0, P1, P3, cls, pips) => {
+    const ax = P1[0] - P0[0], ay = P1[1] - P0[1], bx = P3[0] - P0[0], by = P3[1] - P0[1];
+    const P2 = [P1[0] + bx, P1[1] + by];
+    return poly([P0, P1, P2, P3], cls + ' l t') +
+      `<g transform="matrix(${n(ax)} ${n(ay)} ${n(bx)} ${n(by)} ${n(P0[0])} ${n(P0[1])})">` +
+      PIPS[pips].map(([u, v]) => `<circle class="f" cx="${u}" cy="${v}" r=".095"/>`).join('') + '</g>';
+  };
+  const cube = (cx, cy, a, t, l, r) => {
+    const h = a * .866;
+    return E(cx, cy + a * .95, h * 1.15, a * .24, 'sh') +
+      face([cx - h, cy - a / 2], [cx, cy - a], [cx, cy], 'c', t) +
+      face([cx - h, cy - a / 2], [cx, cy], [cx - h, cy + a / 2], 'c2', l) +
+      face([cx, cy], [cx + h, cy - a / 2], [cx, cy + a], 'c3', r);
+  };
+  const wuerfel = cube(66, 37, 16, 6, 2, 4) + cube(38, 59, 21, 5, 3, 1);
+
+  // ---------- Paare finden: zwei gleiche Karten offen, eine verdeckt ----------
+  const cardF = (cx, cy, r, inner, cls = 'c l') => G(`translate(${cx} ${cy}) rotate(${r})`, R(-15, -21, 30, 42, 3.5, cls) + inner);
+  const back = R(-11.5, -17.5, 23, 35, 2, 'c2') + R(-11.5, -17.5, 23, 35, 2, 'l t') + P('M0 -11L7 0L0 11L-7 0Z', 'r l t');
+  const sparkle = poly(star(0, 0, 10.5, 3.4, 4), 'f l t') + C(0, 0, 1.9, 'r');
+  const paare = E(50, 82, 34, 5, 'sh') + cardF(50, 40, 0, back, 'd l') + cardF(31, 57, -13, sparkle) + cardF(69, 57, 13, sparkle);
+
+  // ---------- Puzzle: drei Teile liegen, das vierte wird eingesetzt ----------
+  const piece = (x, y, s, e, cls) => {
+    const dirs = [[1, 0, 0, -1], [0, 1, 1, 0], [-1, 0, 0, 1], [0, -1, -1, 0]];
+    const starts = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]];
+    let d = `M${n(x)} ${n(y)}`;
+    for (let k = 0; k < 4; k++) {
+      const [dx, dy, nx, ny] = dirs[k], [sx, sy] = starts[k], o = e[k];
+      const p = (t, h) => `${n(sx + dx * t * s + nx * h * s * o)} ${n(sy + dy * t * s + ny * h * s * o)}`;
+      if (o) d += ` L${p(.36, 0)} C${p(.42, 0)} ${p(.29, .28)} ${p(.5, .28)} C${p(.71, .28)} ${p(.58, 0)} ${p(.64, 0)}`;
+      d += ` L${p(1, 0)}`;
+    }
+    return P(d + 'Z', cls);
+  };
+  const ps = 26, px = 20, py = 22;
+  const puzzle = piece(px, py, ps, [0, 1, -1, 0], 'd l') + piece(px + ps, py, ps, [0, 0, 1, -1], 'd l') +
+    piece(px, py + ps, ps, [1, -1, 0, 0], 'd l') +
+    `<g opacity=".45">${piece(px + ps, py + ps, ps, [-1, 0, 0, 1], 'l t')}</g>` +
+    E(72, 86, 20, 3.2, 'sh') +
+    G(`translate(11 9) rotate(13 ${px + ps * 1.5} ${py + ps * 1.5})`, piece(px + ps, py + ps, ps, [-1, 0, 0, 1], 'c l') +
+      C(px + ps * 1.5, py + ps * 1.5, 3.2, 'r l t'));
+
+  // ---------- Jass: Fächer mit Schilte, Eichel, Rose, Schelle ----------
+  let rose = '';
+  for (let k = 0; k < 5; k++) {
+    const a = (-90 + k * 72) * Math.PI / 180;
+    rose += C(Math.cos(a) * 3.6, Math.sin(a) * 3.6, 3.1, 'r');
+  }
+  rose += C(0, 0, 2.2, 'f');
+  const suits = [
+    P('M-6 -7H6V-1Q6 5 0 8Q-6 5 -6 -1Z', 'r l t') + P('M-5.9 -2.8H5.9V-.2H-5.9Z', 'f'),
+    E(0, 2, 4.3, 5.6, 'f') + P('M-5.8 -1.2Q0 -8.4 5.8 -1.2Q0 1 -5.8 -1.2Z', 'd l t') + P('M0 -5.6V-8.8', 'l t'),
+    rose,
+    C(0, -7.4, 1.3, 'f') + C(0, 0, 6.2, 'f') + P('M-6.1 -1.3H6.1M-6.1 1.1H6.1', 'k') + P('M0 2.9V6', 'k')
+  ];
+  let jass = E(50, 92, 30, 4, 'sh');
+  [-27, -9, 9, 27].forEach((a, i) => {
+    jass += G(`rotate(${a} 50 98)`, R(36, 30, 28, 40, 3, 'c l') +
+      G('translate(50 51) scale(1.3)', suits[i]) + G('translate(40.6 35.8) scale(.42)', suits[i]));
+  });
+
+  // ---------- Poker: Chipstapel und Pik-Ass ----------
+  const spade = 'M0 -11C4 -6 10 -3.5 10 1.5C10 5.5 6 7.5 2.6 5.6C3 8 4 10 6 11.5H-6C-4 10 -3 8 -2.6 5.6C-6 7.5 -10 5.5 -10 1.5C-10 -3.5 -4 -6 0 -11Z';
+  let poker = G('translate(67 43) rotate(12)', R(-16, -23, 32, 46, 3.5, 'c l') + G('translate(0 1)', P(spade, 'f')) +
+    P('M-12.2 -12.4L-9.8 -19L-7.4 -12.4M-11.3 -14.6H-8.3', 'l t'));
+  poker += E(34, 86, 22, 4, 'sh');
+  for (let j = 0; j < 4; j++) {
+    const cy = 78 - j * 5.2;
+    poker += P(`M18 ${n(cy)}V${n(cy + 4)}A16 5.5 0 0 0 50 ${n(cy + 4)}V${n(cy)}`, j % 2 ? 'c l t' : 'd l t') + E(34, cy, 16, 5.5, j % 2 ? 'c l t' : 'd l t');
+    [-11, 0, 11].forEach(dx => {
+      const yo = 5.5 * Math.sqrt(1 - (dx / 16) ** 2);
+      poker += R(34 + dx - 1.1, cy + yo + .5, 2.2, 3, 0, 'r');
+    });
+  }
+  const ty = 78 - 3 * 5.2;
+  poker += E(34, ty, 10.5, 3.6, 'l t');
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 + .2, c = Math.cos(a), s = Math.sin(a);
+    poker += P(`M${n(34 + c * 12.3)} ${n(ty + s * 4.25)}L${n(34 + c * 15.2)} ${n(ty + s * 5.2)}`, 'l');
+  }
+
+  // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
+  const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
+  return {
+    schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker
+  };
+})();

@@ -1,0 +1,34 @@
+/* Gemeinsame Startkarte für Spiele mit mehreren Spielern (Paare, Eile mit Weile, Halma …) */
+#start .liste{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,calc(var(--u)*1.4),16px);margin-top:clamp(14px,calc(var(--u)*2.6),28px)}
+#start .zeile{display:flex;align-items:center;gap:clamp(8px,calc(var(--u)*1.2),14px);padding:clamp(8px,calc(var(--u)*1.2),14px);border-radius:16px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(230,190,110,.25);animation:zeileIn .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i) * .05s)}
+@keyframes zeileIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+#start .zeile .nr{flex:none;width:clamp(26px,calc(var(--u)*3.4),36px);height:clamp(26px,calc(var(--u)*3.4),36px);border-radius:50%;display:grid;place-items:center;
+  font:700 clamp(13px,calc(var(--u)*1.7),18px)/1 var(--serif);color:#2a1606;background:var(--f,var(--brass))}
+#start .zeile .mitte{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#start .zeile .wer2{width:100%;min-height:clamp(46px,calc(var(--u)*5.8),62px);border-radius:12px;border:1px dashed rgba(230,190,110,.55);background:rgba(230,190,110,.06);
+  display:flex;align-items:center;gap:10px;padding:4px 12px;transition:background .2s,transform .12s}
+#start .zeile .wer2:active{transform:scale(.97)}
+#start .zeile .wer2.voll{border-style:solid;background:rgba(0,0,0,.25)}
+#start .zeile .wer2 b{font:700 clamp(16px,calc(var(--u)*2.3),25px)/1.1 var(--serif);color:#fff0c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#start .zeile .wer2 span{color:#d8bf86;font-size:clamp(14px,calc(var(--u)*1.8),18px)}
+#start .zeile small{color:#c8a868;font-size:clamp(11px,calc(var(--u)*1.35),14px);min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+#start .zeile .sitz,#start .zeile .weg{flex:none;height:clamp(40px,calc(var(--u)*5),54px);border-radius:12px;border:1px solid rgba(230,190,110,.4);background:rgba(0,0,0,.3);color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s}
+#start .zeile .weg{width:clamp(40px,calc(var(--u)*5),54px);font-size:clamp(20px,calc(var(--u)*2.6),28px)}
+#start .zeile .sitz{width:clamp(54px,calc(var(--u)*6.6),70px);font-size:clamp(10px,calc(var(--u)*1.2),13px)}
+#start .zeile .sitz svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+#start .zeile .sitz.o svg{transform:rotate(180deg)}
+#start .dazu{display:flex;gap:10px;justify-content:center;margin-top:clamp(10px,calc(var(--u)*1.6),18px)}
+#start .dazu button:disabled{opacity:.35}
+#start .optionen{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin-top:clamp(12px,calc(var(--u)*2),22px);color:#d8bf86}
+#start .optionen .chips{display:flex;gap:6px}
+#start .optionen .chips button{min-width:clamp(44px,calc(var(--u)*5.4),58px);height:clamp(38px,calc(var(--u)*4.6),50px);border-radius:99px;border:1px solid rgba(230,190,110,.5);
+  background:rgba(0,0,0,.3);color:var(--gold);font-weight:600;padding:0 12px}
+#start .optionen .chips button.an{background:var(--brass);color:#2a1606;border-color:transparent}
+.pa{display:inline-grid;place-items:center;flex:none;width:var(--pd,40px);height:var(--pd,40px);border-radius:50%;font:700 calc(var(--pd,40px)*.5)/1 var(--serif);font-style:normal;color:#fff8e6;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),var(--f,#6a4a2a) 45%,rgba(0,0,0,.6));box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.pa.cpu::after{content:"⚙";font-size:.9em}
+.pa.cpu{font-size:0}
+.pa.cpu::after{font-size:calc(var(--pd,40px)*.5)}
+@media (max-width:700px){#start .liste{grid-template-columns:1fr}}

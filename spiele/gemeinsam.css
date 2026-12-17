@@ -1,0 +1,100 @@
+/* Gemeinsamer Look aller Spiele: Nussbaum, Messing, Samt (wie die Kassette) */
+:root{
+  color-scheme:dark;
+  --ink:#f3e3b4;--gold:#f0d68c;--gold2:#d6ae58;
+  --brass:linear-gradient(135deg,#7a5418 0%,#d9b25a 18%,#fff0b3 30%,#c69434 46%,#8a5d1d 60%,#e7c56d 78%,#9c6b22 100%);
+  --serif:"Cinzel","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Jost","Segoe UI","Avenir Next",Helvetica,Arial,sans-serif;
+  --u:10px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#070403;color:var(--ink);font-family:var(--sans);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tisch{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#funken{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+body{opacity:0;transition:opacity .6s ease}
+body.da{opacity:1}
+body.weg{opacity:0;transition:opacity .35s ease}
+
+/* Knöpfe */
+.brass,.ghost{border:0;border-radius:999px;font-weight:600;letter-spacing:.04em;
+  padding:0 clamp(18px,calc(var(--u)*2.6),30px);height:clamp(42px,calc(var(--u)*5.4),58px);font-size:clamp(14px,calc(var(--u)*1.9),20px);
+  transition:transform .15s ease,filter .2s ease,opacity .2s}
+.brass{background:var(--brass);color:#2a1606;box-shadow:0 3px 0 #5a3a10,0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);
+  text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.ghost{border:2px solid rgba(230,196,110,.65);color:var(--gold);background:rgba(0,0,0,.22)}
+.brass:active,.ghost:active{transform:translateY(2px) scale(.98)}
+.brass:disabled{filter:grayscale(.7) brightness(.7);opacity:.6}
+.knob{width:clamp(44px,calc(var(--u)*5.6),62px);height:clamp(44px,calc(var(--u)*5.6),62px);border-radius:50%;border:0;padding:0;
+  background:radial-gradient(circle at 35% 30%,#fff0b8,#d8ad52 35%,#8a5d1d 75%,#5a3a10);
+  box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 -2px 4px rgba(0,0,0,.35);display:grid;place-items:center;transition:transform .15s}
+.knob svg{width:46%;height:46%;fill:none;stroke:#2a1606;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.knob:active{transform:scale(.94)}
+
+/* Dialoge */
+.ovl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(5,2,1,0);transition:background .3s ease}
+.ovl.on{background:rgba(5,2,1,.62)}
+.ovlbox{position:relative;min-width:min(92vw,360px);max-width:94vw;max-height:94vh;overflow:auto;padding:clamp(16px,calc(var(--u)*3),34px);border-radius:18px;
+  background:linear-gradient(180deg,rgba(54,32,16,.97),rgba(28,15,7,.98));border:1px solid rgba(230,190,110,.45);
+  box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,230,180,.15),inset 0 0 0 5px rgba(0,0,0,.25),inset 0 0 0 6px rgba(230,190,110,.18);
+  opacity:0;scale:.92;transition:opacity .3s ease,scale .35s cubic-bezier(.2,1.3,.4,1)}
+.ovl.on .ovlbox{opacity:1;scale:1}
+.ovlbox .ttl{font:700 clamp(18px,calc(var(--u)*2.8),30px)/1.2 var(--serif);color:var(--gold);text-align:center;margin-bottom:clamp(10px,calc(var(--u)*2),22px);
+  text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.ovlbox .acts{display:flex;gap:12px;justify-content:center;margin-top:clamp(12px,calc(var(--u)*2.4),26px);flex-wrap:wrap}
+
+/* Tastatur */
+.tast .ovlbox{width:min(96vw,980px)}
+.tast .feld{height:clamp(48px,calc(var(--u)*7),76px);border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(230,190,110,.35);
+  display:flex;align-items:center;justify-content:center;font:600 clamp(22px,calc(var(--u)*3.8),40px)/1 var(--sans);color:#fff4d6;margin-bottom:14px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.tast .cur{width:3px;height:1em;background:var(--gold);margin-left:3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.tast .keys{display:flex;flex-direction:column;gap:clamp(5px,calc(var(--u)*.8),9px)}
+.tast .row{display:flex;gap:clamp(4px,calc(var(--u)*.7),8px);justify-content:center}
+.key{flex:0 1 clamp(30px,calc(var(--u)*7.4),78px);height:clamp(40px,calc(var(--u)*7),74px);border-radius:10px;border:0;
+  background:linear-gradient(180deg,#4a2e18,#2b190c);color:#f7e8c4;font:500 clamp(16px,calc(var(--u)*2.6),28px)/1 var(--sans);
+  box-shadow:0 3px 0 #120904,inset 0 1px 0 rgba(255,220,160,.18);transition:transform .08s,background .15s}
+.key:active{transform:translateY(2px);background:linear-gradient(180deg,#7a5228,#4a2e18)}
+.key.shift,.key.del{flex-basis:clamp(48px,calc(var(--u)*10.5),112px);color:var(--gold)}
+.key.shift.an{background:var(--brass);color:#2a1606}
+.key.space{flex-basis:clamp(160px,calc(var(--u)*40),420px);font-size:clamp(13px,calc(var(--u)*1.8),19px);color:#d8c08a}
+
+/* Spielerwahl */
+.wahl .ovlbox{width:min(94vw,640px)}
+.wahl .liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.pl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;
+  padding:10px 14px;border-radius:14px;border:1px solid rgba(230,190,110,.25);background:rgba(0,0,0,.28);
+  animation:auf .4s cubic-bezier(.2,1,.4,1) both;animation-delay:calc(var(--i,0)*.035s);transition:background .2s,transform .12s}
+.pl:active{transform:scale(.97);background:rgba(230,190,110,.15)}
+.pl i{grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 var(--serif);font-style:normal;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),var(--f,#6a4a2a) 45%,rgba(0,0,0,.6));color:#fff8e6;text-shadow:0 1px 2px rgba(0,0,0,.6);
+  box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pl.neu i,.pl.gast i{background:rgba(230,190,110,.12);border:1.5px dashed rgba(230,190,110,.6);color:var(--gold)}
+.pl b{font-weight:600;font-size:17px;color:#fff1cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl small{color:#c7a96a;font-size:13px}
+@keyframes auf{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.frage .ovlbox{max-width:min(94vw,520px)}
+
+/* Messingecken (wie an der Kassette) */
+.ecke{position:absolute;width:clamp(16px,calc(var(--u)*2.8),30px);height:clamp(16px,calc(var(--u)*2.8),30px);pointer-events:none;z-index:2;
+  background:var(--brass);clip-path:polygon(0 0,100% 0,100% 26%,26% 26%,26% 100%,0 100%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.ecke::after{content:"";position:absolute;left:7%;top:7%;width:13%;height:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d0,#8a5d1d)}
+.ecke.e1{left:-1px;top:-1px}.ecke.e2{right:-1px;top:-1px;transform:scaleX(-1)}
+.ecke.e3{right:-1px;bottom:-1px;transform:scale(-1,-1)}.ecke.e4{left:-1px;bottom:-1px;transform:scaleY(-1)}
+
+/* Startkarte zum Gegenüber drehen (Knopf oben rechts, nur am Tisch) */
+#start .karte{position:relative;transition:transform .7s cubic-bezier(.65,0,.25,1)}
+#start.gedreht .karte{transform:rotate(180deg)}
+#start .drehen{position:absolute;top:clamp(10px,calc(var(--u)*1.6),18px);right:clamp(10px,calc(var(--u)*1.6),18px);z-index:3;
+  width:clamp(44px,calc(var(--u)*6),62px);height:clamp(44px,calc(var(--u)*6),62px);border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:var(--brass);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.5)}
+#start .drehen svg{width:54%;height:54%;fill:none;stroke:#3b250b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#start .drehen:active{transform:scale(.93)}
+@media (max-width:599px),(max-height:599px){#start .drehen{display:none}}
+
+/* Dialog nur auf einer Bildschirmhälfte (zwei Spieler wählen gleichzeitig) */
+.ovl.halb.o{bottom:50%}
+.ovl.halb.u{top:50%}
+.ovl.halb .ovlbox{max-height:calc(50vh - 16px)}

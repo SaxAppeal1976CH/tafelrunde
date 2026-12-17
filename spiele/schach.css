@@ -1,0 +1,63 @@
+/* Schach: Brett aus Ahorn und Nussbaum, Figuren aus Elfenbein und Ebenholz */
+#brett{position:absolute;border-radius:calc(var(--q)*.12);
+  box-shadow:0 calc(var(--q)*.25) calc(var(--q)*.8) rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);transform-origin:50% 50%}
+#holzbrett{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#marken,#figs,#pfeile{position:absolute;left:var(--fr);top:var(--fr);width:calc(var(--q)*8);height:calc(var(--q)*8)}
+#pfeile{pointer-events:none;overflow:visible;z-index:4}
+#figs{z-index:3}
+.mk,.fig{position:absolute;left:0;top:0;width:var(--q);height:var(--q)}
+.mk{pointer-events:none}
+.mk.last{background:rgba(255,200,90,.3)}
+.mk.last.frisch{animation:mkIn .35s ease both}
+.mk.sel{background:radial-gradient(circle at 40% 35%,rgba(255,236,170,.55),rgba(214,160,60,.55) 60%,rgba(140,90,25,.55));box-shadow:inset 0 0 0 calc(var(--q)*.04) rgba(255,230,160,.95),inset 0 0 calc(var(--q)*.3) rgba(255,200,90,.6)}
+.mk.hover{background:rgba(255,214,120,.35);box-shadow:inset 0 0 0 calc(var(--q)*.05) rgba(255,236,170,.95)}
+.mk.ziel::after{content:"";position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#fff3c4,#e3b85a 45%,#9a6a22);opacity:.85;box-shadow:0 0 0 calc(var(--q)*.03) rgba(40,20,5,.7),0 2px 6px rgba(0,0,0,.5);
+  animation:dot 1.6s ease-in-out infinite}
+.mk.ziel.cap::after{width:88%;height:88%;margin:-44% 0 0 -44%;background:none;opacity:1;border:calc(var(--q)*.07) solid rgba(240,200,110,.8);
+  box-shadow:0 0 0 1px rgba(40,20,5,.7),inset 0 0 0 1px rgba(40,20,5,.7),0 0 calc(var(--q)*.2) rgba(255,200,90,.5);animation:none}
+.mk.schach{background:radial-gradient(circle,rgba(255,60,40,.85) 0%,rgba(230,30,20,.45) 38%,rgba(200,0,0,0) 72%);animation:schach 1.2s ease-in-out infinite}
+.mk.tipp{box-shadow:inset 0 0 0 calc(var(--q)*.04) rgba(255,220,140,.9),inset 0 0 calc(var(--q)*.3) rgba(255,190,80,.5);animation:mkIn .3s ease both}
+@keyframes mkIn{from{opacity:0}to{opacity:1}}
+@keyframes dot{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+@keyframes schach{0%,100%{opacity:.75}50%{opacity:1}}
+
+.fig{transform:translate3d(var(--x),var(--y),0);transition:transform .32s cubic-bezier(.25,.85,.3,1);will-change:transform;pointer-events:none}
+.fig .fs{position:absolute;inset:3%;width:94%;height:94%;overflow:visible;transition:transform .2s ease,filter .2s ease;
+  filter:drop-shadow(0 calc(var(--q)*.035) calc(var(--q)*.03) rgba(0,0,0,.55))}
+.fig.dreh .fs{transform:rotate(180deg)}
+.fig.sel .fs{transform:translateY(calc(var(--q)*-.06)) scale(1.1);filter:drop-shadow(0 calc(var(--q)*.14) calc(var(--q)*.09) rgba(0,0,0,.5))}
+.fig.dreh.sel .fs{transform:rotate(180deg) translateY(calc(var(--q)*-.06)) scale(1.1)}
+.fig.zieh{transition:none;z-index:60!important}
+.fig.zieh .fs{transform:scale(1.35);filter:drop-shadow(0 calc(var(--q)*.3) calc(var(--q)*.14) rgba(0,0,0,.5))}
+.fig.dreh.zieh .fs{transform:rotate(180deg) scale(1.35)}
+.fig.weg{animation:weg .45s ease forwards}
+@keyframes weg{to{opacity:0;transform:translate3d(var(--x),var(--y),0) scale(.4) rotate(25deg)}}
+.fig.ein{animation:ein .5s cubic-bezier(.2,1.25,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes ein{from{opacity:0;transform:translate3d(var(--x),calc(var(--y) - var(--q)*.6),0) scale(1.25)}to{opacity:1;transform:translate3d(var(--x),var(--y),0)}}
+.fig.kippt .fs{transition:transform 1.1s cubic-bezier(.5,0,.3,1.4);transform:rotate(80deg) translate(12%,10%)}
+.fig.dreh.kippt .fs{transform:rotate(260deg) translate(12%,10%)}
+.fs .koerper{stroke-linejoin:round}
+.fs.w .koerper{stroke:#3b2514;stroke-width:2.2}
+.fs.s .koerper{stroke:#d8b066;stroke-width:1.8}
+.fs .schatten{fill:rgba(0,0,0,.28);transform:translate(2px,3px)}
+.fs .detail .ln{fill:none;stroke-width:1.6;stroke-linecap:round}
+.fs.w .detail .ln{stroke:rgba(80,50,25,.65)}
+.fs.s .detail .ln{stroke:rgba(230,190,110,.75)}
+.fs .detail .gl{fill:none;stroke:rgba(255,255,255,.7);stroke-width:2;stroke-linecap:round}
+.fs.s .detail .gl{stroke:rgba(255,230,180,.35)}
+.fs .detail .au{fill:#2a1a0c}
+.fs.s .detail .au{fill:#e8c070}
+
+.pfeil{fill:none;stroke:#f3d68a;stroke-opacity:.92;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:zeichnen .55s ease-out forwards;
+  filter:drop-shadow(0 0 3px rgba(60,30,5,.9)) drop-shadow(0 0 8px rgba(255,200,100,.75))}
+.pfeilk{fill:#f3d68a;opacity:0;animation:mkIn .2s ease .45s forwards;filter:drop-shadow(0 0 6px rgba(255,200,100,.8))}
+@keyframes zeichnen{to{stroke-dashoffset:0}}
+
+
+/* 3D-Figuren (Sprites 1:2, Fusspunkt bei 80 % der Bildhöhe): stehen im Feld, Kopf ragt ins Feld dahinter */
+.fig{z-index:var(--zi,1)}
+.fig .fs.bild{inset:0;width:100%;height:100%;filter:none}
+.fig .fs.bild img{position:absolute;left:-2%;width:104%;top:-100%;height:208%;transform-origin:50% 80%;
+  pointer-events:none;user-select:none;-webkit-user-drag:none}
+.fig.sel .fs.bild{filter:drop-shadow(0 calc(var(--q)*.12) calc(var(--q)*.08) rgba(0,0,0,.45)) brightness(1.08)}

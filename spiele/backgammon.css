@@ -1,0 +1,56 @@
+/* Backgammon: Kassette mit grünem Filz, Zungen in Elfenbein und Rot, gedrechselte Steine */
+#brett{position:absolute;--d:40px;transform-origin:50% 50%}
+#brett.flip{transform:rotate(180deg)}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;box-shadow:0 24px 46px rgba(0,0,0,.6)}
+#marken,#steine,#wuerfel{position:absolute;inset:0}
+#wuerfel{pointer-events:none}
+.st{position:absolute;left:0;top:0;width:var(--d);height:var(--d);transition:transform .32s cubic-bezier(.4,.1,.3,1),height .3s,border-radius .3s;z-index:2;pointer-events:none}
+.st .s{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.5),rgba(255,255,255,0) 32%),
+    repeating-radial-gradient(circle,var(--a) 0 9%,var(--r) 9.5% 11%,var(--a) 11.5% 21%),var(--a);
+  box-shadow:0 calc(var(--d)*.05) 0 var(--k),0 calc(var(--d)*.1) calc(var(--d)*.1) rgba(0,0,0,.5),inset 0 0 0 calc(var(--d)*.03) var(--r)}
+.st.w{--a:#f3e6c8;--r:#c9ab78;--k:#a8844e}
+.st.b{--a:#2c1a12;--r:#5a3424;--k:#0e0704}
+.st.b .s{background:radial-gradient(circle at 38% 30%,rgba(255,215,180,.32),rgba(255,255,255,0) 32%),
+    repeating-radial-gradient(circle,var(--a) 0 9%,var(--r) 9.5% 11%,var(--a) 11.5% 21%),var(--a)}
+.st.aus .s{border-radius:calc(var(--d)*.08);background:linear-gradient(180deg,var(--r),var(--a) 35%,var(--k));box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.st.hoch{z-index:30}
+.st.hoch .s{transform:scale(1.12);box-shadow:0 calc(var(--d)*.05) 0 var(--k),0 calc(var(--d)*.3) calc(var(--d)*.22) rgba(0,0,0,.45),inset 0 0 0 calc(var(--d)*.03) var(--r)}
+.st.kann .s{animation:kannB 1.3s ease-in-out infinite}
+@keyframes kannB{50%{filter:drop-shadow(0 0 calc(var(--d)*.16) rgba(255,215,120,1)) brightness(1.08)}}
+.st.sel .s{outline:calc(var(--d)*.06) solid #ffe08a;outline-offset:calc(var(--d)*.03)}
+.st .zahl{position:absolute;inset:0;display:grid;place-items:center;font:700 calc(var(--d)*.42)/1 var(--sans);color:#ffe7a8;text-shadow:0 1px 2px #000;z-index:2}
+.mk{position:absolute;pointer-events:none;border-radius:8px}
+.mk.ziel{background:linear-gradient(var(--rg,180deg),rgba(255,222,130,.7),rgba(255,222,130,.08));animation:zielB 1.1s ease-in-out infinite}
+.mk.ring{width:var(--d);height:var(--d);border-radius:50%;border:calc(var(--d)*.07) solid #ffe08a;background:rgba(255,230,160,.22);box-shadow:0 0 calc(var(--d)*.3) rgba(255,210,110,.9),inset 0 0 calc(var(--d)*.15) rgba(255,210,110,.6);z-index:30;animation:zielB 1.1s ease-in-out infinite}
+.mk.ring.flach{height:calc(var(--d)*.35);border-radius:calc(var(--d)*.12)}
+@keyframes zielB{50%{opacity:.6}}
+.mk.last{background:linear-gradient(var(--rg,180deg),rgba(140,210,255,.28),rgba(140,210,255,0))}
+.wf{position:absolute;width:var(--w);height:var(--w);border-radius:18%;background:linear-gradient(145deg,#fffaf0,#e8dcc4);
+  box-shadow:0 4px 0 #b8a27a,0 8px 14px rgba(0,0,0,.5),inset 0 1px 0 #fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-sizing:border-box;padding:calc(var(--w)*.14);transition:opacity .3s,transform .3s}
+.wf.dunkel{background:linear-gradient(145deg,#4a2c1e,#24130b);box-shadow:0 4px 0 #120804,0 8px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.wf i{width:70%;height:70%;margin:auto;border-radius:50%;background:#2a160c;visibility:hidden}
+.wf.dunkel i{background:#f3dfb0}
+.wf i.p{visibility:visible}
+.wf.weg{opacity:.28;transform:scale(.86)}
+.wf.roll{animation:rollW .12s linear infinite}
+@keyframes rollW{50%{transform:rotate(14deg) translateY(-6%)}}
+.wurfknopf{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#ffe6a8;
+  font:600 max(14px,calc(var(--d)*.36))/1 var(--sans);letter-spacing:.04em;text-shadow:0 2px 6px #000}
+.wurfknopf .paar{display:flex;gap:10px}
+.wurfknopf .wf{position:relative;animation:wackelW 1.6s ease-in-out infinite}
+.wurfknopf .wf:nth-child(2){animation-delay:.2s}
+@keyframes wackelW{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6%)}}
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:40;opacity:0;transition:opacity .3s;
+  padding:10px 22px;border-radius:99px;background:rgba(20,10,4,.88);border:1px solid rgba(230,190,110,.6);color:#ffe6a8;font:600 max(15px,calc(var(--d)*.4)) var(--sans);white-space:nowrap}
+#meldung.an{opacity:1}
+#meldung.oben{transform:translate(-50%,-50%) rotate(180deg)}
+.sp .knoepfe{display:flex;gap:8px}
+.sp .knoepfe button{height:calc(var(--u)*5);padding:0 calc(var(--u)*1.6);border-radius:99px;border:1px solid rgba(230,190,110,.6);background:rgba(0,0,0,.3);color:#f2dfae;font-weight:500;font-size:max(13px,calc(var(--u)*1.5))}
+.sp .knoepfe button.brass{background:var(--brass);color:#2a1606;border-color:transparent}
+.sp .knoepfe button[hidden]{display:none}
+.sp .pkt small{display:block;font:500 max(10px,calc(var(--u)*1.1))/1 var(--sans);color:#c8a868;letter-spacing:.08em}
+#ende .elo2{margin-top:calc(var(--u)*1);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .elo2 b{color:var(--gold)}
+.wgruppe{position:absolute;display:flex;gap:calc(var(--d)*.22);pointer-events:none}
+.wgruppe .wf{position:relative}

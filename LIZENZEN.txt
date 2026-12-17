@@ -1,0 +1,13 @@
+Tafelrunde – Spieletisch
+========================
+
+Schachfiguren: «Full Classical Staunton Chess set» von Matthew Stevenson,
+https://www.printables.com/model/1101116, Lizenz Creative Commons BY-NC (Namensnennung, nicht kommerziell).
+Für die Tafelrunde gerendert und eingefärbt.
+
+Schachprogramm: Stockfish.js 19 (Chess.com, LLC, https://github.com/nmrugg/stockfish.js),
+beruht auf Stockfish (https://github.com/official-stockfish/Stockfish), Lizenz GNU GPL v3,
+Quelltext unter den genannten Adressen. Netz von Chris Bao (sscg13).
+
+Schriften: Cinzel und Jost über Google Fonts (SIL Open Font License).
+Alles Übrige: eigene Arbeit für den privaten Spieletisch.

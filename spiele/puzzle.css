@@ -1,0 +1,40 @@
+/* Puzzle: Holztablett in der Mitte, Teile liegen rundherum, alle ziehen gleichzeitig */
+#spiel{touch-action:none;user-select:none;-webkit-user-select:none}
+#tafel{position:absolute;border-radius:calc(var(--u)*1.2);box-shadow:0 24px 50px rgba(0,0,0,.6)}
+#teile{position:absolute;inset:0}
+.tl{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.tl.zieh{filter:drop-shadow(0 calc(var(--u)*1.6) calc(var(--u)*1.2) rgba(0,0,0,.45))}
+.tl.weg{transition:opacity .9s ease;opacity:0}
+#glanz{position:absolute;pointer-events:none;overflow:hidden;z-index:9000;display:none}
+#glanz.an{display:block}
+#glanz::after{content:"";position:absolute;top:-30%;bottom:-30%;width:28%;left:-40%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,240,200,.55),transparent);animation:glanz 1.5s ease-in-out .15s both}
+@keyframes glanz{to{left:130%}}
+
+.pbar{position:absolute;z-index:9500;display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1.2) calc(var(--u)*.8) calc(var(--u)*2);
+  border-radius:99px;background:linear-gradient(180deg,rgba(40,22,10,.35),rgba(10,5,2,.6)),var(--nuss,#3a2010) center/cover;border:1px solid rgba(230,190,110,.35);
+  box-shadow:0 10px 26px rgba(0,0,0,.5);transform-origin:50% 50%;white-space:nowrap}
+.pbar[hidden]{display:none}
+.pbar .fort{display:flex;flex-direction:column;gap:5px;min-width:calc(var(--u)*13)}
+.pbar .fort b{font:700 max(15px,calc(var(--u)*2.2))/1 var(--serif);color:#fff0c8}
+.pbar .fort i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold,#e6c46e) var(--p,0%),rgba(255,255,255,.14) var(--p,0%))}
+.pbar .zeit{font:600 max(14px,calc(var(--u)*2))/1 var(--sans);color:#e9d3a0;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+.pbar button{height:max(40px,calc(var(--u)*5.2));padding:0 calc(var(--u)*1.8);border-radius:99px;border:1px solid rgba(230,190,110,.6);background:rgba(0,0,0,.3);
+  color:#f2dfae;font-weight:500;font-size:max(13px,calc(var(--u)*1.6))}
+.pbar button.an{background:var(--brass);color:#2a1606;border-color:transparent}
+.pbar button.menueK{width:max(40px,calc(var(--u)*5.2));padding:0;font-size:max(20px,calc(var(--u)*2.6));line-height:1}
+@media (max-width:520px){.pbar .zeit{display:none}.pbar button{padding:0 12px}}
+
+#start .bilder{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,calc(var(--u)*1.4),16px);margin-top:clamp(12px,calc(var(--u)*2.4),26px)}
+#start .bild{position:relative;padding:0;border-radius:14px;overflow:hidden;border:2px solid rgba(230,190,110,.3);background:#120904;aspect-ratio:3/2;color:#f2dfae}
+#start .bild img{width:100%;height:100%;object-fit:cover;display:block}
+#start .bild span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-weight:600;font-size:max(13px,calc(var(--u)*1.6));text-align:left}
+#start .bild.an{border-color:#ffd37a;box-shadow:0 0 0 3px rgba(255,211,122,.35),0 8px 20px rgba(0,0,0,.5)}
+#start .bild .plus{display:grid;place-items:center;height:100%;font:300 clamp(34px,calc(var(--u)*6),64px)/1 var(--sans);color:var(--gold,#e6c46e);padding-bottom:14%}
+#start .bild i{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;background:rgba(0,0,0,.65);padding:4px 9px;border-radius:99px;color:#f2dfae}
+#start .teilzahl{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:clamp(14px,calc(var(--u)*2.6),28px);color:#c8a868;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#start .teilzahl .chips button small{font-size:.78em;opacity:.7;margin-left:6px;text-transform:none;letter-spacing:0}
+@media (max-width:700px){#start .bilder{grid-template-columns:repeat(2,1fr)}}
+#ende{left:0;top:0;width:100%;height:100%}
+#ende .karte p b{color:var(--gold,#e6c46e)}
+.lade{position:fixed;inset:0;z-index:50;display:grid;place-items:center;color:#e9d3a0;font:600 18px var(--sans);background:rgba(10,5,2,.45)}
