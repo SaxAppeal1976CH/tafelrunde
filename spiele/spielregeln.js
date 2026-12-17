@@ -1,0 +1,476 @@
+// Spielregeln zum Lernen: ein kleines Buch mit Kapiteln zu jedem Spiel.
+// Erscheint als Knopf «Spielregeln» auf der Startkarte und als Eintrag im Menü ⋯ während der Partie.
+// Wer oben am Tisch sitzt, bekommt das Buch zu sich gedreht.
+(function () {
+'use strict';
+
+// ---------- kleine Bausteine für Text und Bilder ----------
+const ul = (...li) => '<ul>' + li.map(x => `<li>${x}</li>`).join('') + '</ul>';
+const tab = (kopf, zeilen) => '<table class="rg-tab">' + (kopf ? '<tr>' + kopf.map(k => `<th>${k}</th>`).join('') + '</tr>' : '') +
+  zeilen.map(z => '<tr>' + z.map((c, i) => `<td${i === 0 ? ' class="rg-n"' : ''}>${c}</td>`).join('') + '</tr>').join('') + '</table>';
+const bild = (svg, txt) => `<figure class="rg-bild">${svg}${txt ? `<figcaption>${txt}</figcaption>` : ''}</figure>`;
+
+// Brettausschnitt: n×n Felder, Figuren/Steine, Zielpunkte und Pfeile
+function gitter(n, teile, pfeile = [], nurDunkel = false) {
+  const S = 40, W = n * S;
+  let s = `<svg viewBox="-6 -6 ${W + 12} ${W + 12}" aria-hidden="true"><rect x="-6" y="-6" width="${W + 12}" height="${W + 12}" rx="6" fill="#3a2010"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dunkel = (x + y) % 2 === 1;
+    s += `<rect x="${x * S}" y="${y * S}" width="${S}" height="${S}" fill="${dunkel ? '#8a5a32' : '#ead2a4'}"/>`;
+  }
+  s += `<rect x="0" y="0" width="${W}" height="${W}" fill="none" stroke="#e0b44c" stroke-width="1.5"/>`;
+  const mx = x => x * S + S / 2;
+  pfeile.forEach(([a, b, c, d]) => {
+    s += `<path d="M${mx(a)} ${mx(b)}L${mx(c)} ${mx(d)}" stroke="#c0392b" stroke-width="4" stroke-linecap="round" marker-end="url(#rgPf)" opacity=".9"/>`;
+  });
+  teile.forEach(t => {
+    const x = mx(t.x), y = mx(t.y);
+    if (t.t === 'ziel') s += `<circle cx="${x}" cy="${y}" r="7" fill="#2e8b57" stroke="#fff" stroke-width="1.5"/>`;
+    else if (t.t === 'land') s += `<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#e0b44c" stroke-width="3" stroke-dasharray="5 4"/>`;
+    else if (t.t === 'w' || t.t === 'b') s += `<circle cx="${x}" cy="${y}" r="15" fill="${t.t === 'w' ? '#f4e6c4' : '#3a2416'}" stroke="${t.t === 'w' ? '#a88654' : '#120904'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${t.t === 'w' ? '#c9ab78' : '#6b4a33'}" stroke-width="1.2"/>` + (t.x2 ? `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" fill="#c0392b">×</text>` : '');
+    else if (t.img) s += `<image href="${t.img}" x="${x - 30}" y="${y - 36}" width="60" height="60"/>`;
+    else s += `<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="34" fill="#1d120a">${t.s}</text>`;
+  });
+  return s + '<defs><marker id="rgPf" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs></svg>';
+}
+// Mühle-Brett mit einer geschlossenen Mühle
+function muehleBild() {
+  const P = [[0, 0], [3, 0], [6, 0], [1, 1], [3, 1], [5, 1], [2, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [4, 3], [5, 3], [6, 3], [2, 4], [3, 4], [4, 4], [1, 5], [3, 5], [5, 5], [0, 6], [3, 6], [6, 6]];
+  const k = v => 14 + v * 32;
+  let s = '<svg viewBox="0 0 220 220" aria-hidden="true"><rect width="220" height="220" rx="8" fill="#ead2a4"/>';
+  for (const r of [0, 1, 2]) s += `<rect x="${k(r)}" y="${k(r)}" width="${(6 - 2 * r) * 32}" height="${(6 - 2 * r) * 32}" fill="none" stroke="#5a3a18" stroke-width="2.5"/>`;
+  s += `<path d="M${k(3)} ${k(0)}V${k(2)}M${k(3)} ${k(4)}V${k(6)}M${k(0)} ${k(3)}H${k(2)}M${k(4)} ${k(3)}H${k(6)}" stroke="#5a3a18" stroke-width="2.5"/>`;
+  P.forEach(([x, y]) => { s += `<circle cx="${k(x)}" cy="${k(y)}" r="4" fill="#5a3a18"/>`; });
+  s += `<rect x="${k(0) - 14}" y="${k(0) - 14}" width="${6 * 32 + 28}" height="28" rx="14" fill="none" stroke="#e0a020" stroke-width="3"/>`;
+  [[0, 0], [3, 0], [6, 0]].forEach(([x, y]) => { s += `<circle cx="${k(x)}" cy="${k(y)}" r="11" fill="#f4e6c4" stroke="#a88654" stroke-width="2"/>`; });
+  [[1, 3], [5, 5], [3, 4]].forEach(([x, y]) => { s += `<circle cx="${k(x)}" cy="${k(y)}" r="11" fill="#3a2416" stroke="#120904" stroke-width="2"/>`; });
+  return s + '</svg>';
+}
+// Halma: Sprungkette über eine Reihe Löcher
+function halmaBild() {
+  let s = '<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" rx="10" fill="#ead2a4"/>';
+  const x = i => 30 + i * 40;
+  for (let i = 0; i < 7; i++) s += `<circle cx="${x(i)}" cy="80" r="11" fill="#c9a46a"/>`;
+  [[1, '#2f7fd0'], [3, '#d8473d']].forEach(([i, f]) => { s += `<circle cx="${x(i)}" cy="80" r="11" fill="${f}" stroke="#0005"/>`; });
+  s += `<circle cx="${x(0)}" cy="80" r="11" fill="#3d9a5b" stroke="#0005"/><circle cx="${x(4)}" cy="80" r="13" fill="none" stroke="#e0a020" stroke-width="3" stroke-dasharray="5 4"/>`;
+  s += `<path d="M${x(0)} 66Q${x(1)} 22 ${x(2)} 64M${x(2)} 66Q${x(3)} 22 ${x(4)} 64" fill="none" stroke="#c0392b" stroke-width="3.5" marker-end="url(#rgPf2)"/>`;
+  return s + '<defs><marker id="rgPf2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs></svg>';
+}
+// Carrom: Brett von oben mit Grundlinie, Schussstein und Weg in die Tasche
+function carromBild() {
+  let s = '<svg viewBox="0 0 220 220" aria-hidden="true"><rect width="220" height="220" rx="12" fill="#3a1d0c"/><rect x="16" y="16" width="188" height="188" fill="#ead2a4"/>';
+  [[24, 24], [196, 24], [24, 196], [196, 196]].forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="9" fill="#120904"/>`; });
+  s += '<rect x="50" y="168" width="120" height="10" rx="5" fill="#d8473d" opacity=".35"/><path d="M50 173H170" stroke="#2b1a10" stroke-width="1.5"/>';
+  s += '<circle cx="110" cy="110" r="34" fill="none" stroke="#2b1a10" stroke-width="1.5"/>';
+  s += '<path d="M92 173L140 92" stroke="#2b1a10" stroke-width="2" stroke-dasharray="4 4"/><path d="M146 84L188 36" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="4 4" marker-end="url(#rgPf3)"/>';
+  s += '<circle cx="146" cy="84" r="7" fill="#f4e6c4" stroke="#a88654" stroke-width="1.5"/><circle cx="110" cy="110" r="7" fill="#c0392b"/><circle cx="96" cy="104" r="7" fill="#3a2416"/><circle cx="102" cy="122" r="7" fill="#f4e6c4" stroke="#a88654"/>';
+  s += '<circle cx="92" cy="173" r="10" fill="#fffdf6" stroke="#4060a0" stroke-width="2"/><path d="M92 173L81 191" stroke="#2b1a10" stroke-width="1.5" opacity=".5"/><circle cx="81" cy="192" r="5" fill="#e0b44c"/>';
+  return s + '<defs><marker id="rgPf3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs></svg>';
+}
+const knopf = t => `<span class="rg-kn">${t}</span>`;
+const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
+const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
+
+// ---------- Inhalte ----------
+const R = {
+schach: {titel: 'Schach', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Setze den gegnerischen <b>König schachmatt</b>: Er wird angegriffen und kann sich nicht mehr retten.',
+    '<b>Weiss beginnt</b>, danach wird abwechselnd gezogen – pro Zug genau eine Figur.',
+    'Geschlagen wird, indem man auf das Feld einer gegnerischen Figur zieht. Sie verlässt das Brett.',
+    'Nur der Springer darf über andere Figuren springen.')},
+  {t: 'Die Figuren', h: bild(gitter(5, [{x: 2, y: 2, img: FIG('springer')}, ...[[0, 1], [0, 3], [1, 0], [1, 4], [3, 0], [3, 4], [4, 1], [4, 3]].map(([x, y]) => ({x, y, t: 'ziel'}))]), 'Der Springer zieht im «L»') + tab(null, [
+    [fig('koenig', 'König'), 'ein Feld in jede Richtung'],
+    [fig('dame', 'Dame'), 'beliebig weit gerade und schräg'],
+    [fig('turm', 'Turm'), 'beliebig weit gerade'],
+    [fig('laeufer', 'Läufer'), 'beliebig weit schräg – bleibt immer auf seiner Feldfarbe'],
+    [fig('springer', 'Springer'), 'zwei Felder gerade, dann eins zur Seite («L»); springt über alles'],
+    [fig('bauer', 'Bauer'), 'ein Feld vorwärts, beim ersten Zug auch zwei; schlägt schräg vorwärts']])},
+  {t: 'Schach und Matt', h: ul(
+    'Wird dein König angegriffen, steht er im <b>Schach</b>. Du musst das sofort beheben: König wegziehen, eine Figur dazwischenstellen oder den Angreifer schlagen.',
+    'Du darfst nie so ziehen, dass dein eigener König angegriffen ist.',
+    'Geht nichts davon, ist es <b>Schachmatt</b> – die Partie ist verloren.',
+    '<b>Patt</b>: Wer dran ist, hat keinen erlaubten Zug, steht aber nicht im Schach. Dann endet die Partie unentschieden (Remis).')},
+  {t: 'Besondere Züge', h: ul(
+    '<b>Rochade</b>: Der König zieht zwei Felder Richtung Turm, der Turm springt über ihn auf die andere Seite. Nur wenn beide noch nie gezogen haben, nichts dazwischen steht und der König nicht durch ein angegriffenes Feld zieht.',
+    '<b>Umwandlung</b>: Erreicht ein Bauer die letzte Reihe, wird er zu einer Dame, einem Turm, Läufer oder Springer – meistens zur Dame.',
+    '<b>En passant</b>: Zieht ein gegnerischer Bauer zwei Felder vor und landet direkt neben deinem Bauern, darfst du ihn im nächsten Zug schräg schlagen, als wäre er nur ein Feld gezogen.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Bring zuerst <b>Springer und Läufer</b> heraus und besetze die Mitte.',
+    '<b>Rochiere früh</b> – dann steht dein König sicher.',
+    'Vor jedem Zug fragen: <b>Was greift der Gegner an?</b> Steht eine meiner Figuren ungeschützt?',
+    'Ungefährer Wert: Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9.',
+    'Gegen den Computer mit der leichtesten Stufe beginnen und «Tipp» oft benutzen.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Figur antippen: Punkte zeigen, wohin sie darf. Dann das Zielfeld antippen – oder die Figur hinziehen.',
+    `${knopf('Tipp')} zeigt einen guten Zug als Pfeil.`,
+    `${knopf('Zurück')} nimmt deinen letzten Zug zurück (die Partie zählt dann nicht für die Wertung).`,
+    `${knopf('Remis')} bietet ein Unentschieden an.`,
+    `Im Menü ${knopf('⋯')}: Neue Partie, Aufgeben, Ton.`)}
+]},
+
+muehle: {titel: 'Mühle', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Nimm dem Gegner so viele Steine weg, dass er nur noch <b>zwei</b> hat –',
+    '– oder sperre ihn so ein, dass er <b>keinen Zug</b> mehr machen kann.',
+    'Jeder hat <b>9 Steine</b>. Das Brett hat 24 Punkte auf drei Quadraten, verbunden durch Linien.')},
+  {t: 'Drei Phasen', h: ul(
+    '<b>1. Setzen</b>: Abwechselnd setzt jeder einen Stein auf einen freien Punkt, bis alle 9 auf dem Brett sind.',
+    '<b>2. Ziehen</b>: Jetzt zieht man einen eigenen Stein entlang einer Linie auf einen freien Nachbarpunkt.',
+    '<b>3. Springen</b>: Wer nur noch 3 Steine hat, darf mit einem Stein auf jeden freien Punkt springen.')},
+  {t: 'Die Mühle', h: bild(muehleBild(), 'Drei helle Steine in einer Linie: Mühle!') + ul(
+    '<b>Drei eigene Steine in einer Linie</b> sind eine Mühle.',
+    'Wer eine Mühle schliesst, nimmt dem Gegner <b>einen Stein</b> weg.',
+    'Steine in einer Mühle sind geschützt – ausser alle Steine des Gegners stehen in Mühlen.',
+    'Mühle öffnen und im nächsten Zug wieder schliessen gibt jedes Mal einen weiteren Stein.',
+    '<b>Zwickmühle</b>: zwei Mühlen nebeneinander – mit jedem Zug schliesst sich eine.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Beim Setzen nicht nur an Mühlen denken: Bleib <b>beweglich</b>, sonst bist du später eingesperrt.',
+    'Die Punkte in der Mitte der Seiten haben vier Nachbarn – sie sind besonders wertvoll.',
+    'Hat der Gegner zwei Steine in einer Linie, besetze den dritten Punkt.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Setzen: freien Punkt antippen. Ziehen: Stein antippen, dann Ziel antippen – oder den Stein hinziehen.',
+    'Nach einer Mühle den gegnerischen Stein antippen, der weg soll.',
+    `${knopf('Tipp')}, ${knopf('Zurück')} und ${knopf('Remis')} wie beim Schach; im Menü ${knopf('⋯')} Neue Partie und Aufgeben.`)}
+]},
+
+eile: {titel: 'Eile mit Weile', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Jeder hat <b>4 Steine</b>. Bring alle einmal ums Brett und in deine farbige <b>Zielbahn</b>.',
+    'Wer zuerst alle vier im Ziel hat, gewinnt.',
+    '2 bis 4 Spieler, auch gegen den Computer.')},
+  {t: 'Würfeln und ziehen', h: ul(
+    'Wer dran ist, würfelt und zieht einen Stein um die Augenzahl <b>vorwärts</b>.',
+    'Mit einer <b>6</b> kommt ein Stein aus dem Haus auf dein Startfeld – oder du ziehst 6 vor. Nach einer 6 würfelst du <b>nochmals</b>.',
+    'Ins Ziel musst du <b>genau</b> hineinwürfeln – zu viele Augen gehen nicht.',
+    'Auf ein Feld mit einem eigenen Stein darfst du nicht ziehen.',
+    'Kannst du gar nicht ziehen, ist der Nächste dran.')},
+  {t: 'Schlagen und Bänkli', h: ul(
+    'Landest du genau auf einem <b>gegnerischen Stein</b>, muss er zurück ins Haus.',
+    'Die <b>weissen Bänkli</b> sind sicher: Dort kann niemand geschlagen werden.',
+    'Ein <b>besetztes Bänkli sperrt den Weg</b> – niemand darf darüber hinwegziehen, auch du selbst nicht.',
+    'Daher der Name: Wer zu schnell rennt, steht vor einem Bänkli und kommt nicht weiter.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Stell dich auf ein Bänkli vor die Gegner – das bremst sie.',
+    'Lass keinen Stein <b>1 bis 6 Felder vor</b> einem Gegner stehen, wenn es sich vermeiden lässt.',
+    'Lieber mehrere Steine im Spiel haben als einen allein vorausschicken.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    '<b>Würfel antippen</b> zum Würfeln.',
+    'Dann den Stein antippen, der ziehen soll. Um einen Stein herauszubringen, in dein Haus tippen.',
+    `Computer auf der Startkarte antippen = Stufe wechseln. Im Menü ${knopf('⋯')}: Neue Partie, Sammlung.`)}
+]},
+
+wuerfel: {titel: 'Fünf Würfel', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Am meisten <b>Punkte</b> nach 13 Runden.',
+    'In jeder Runde trägst du genau <b>eine Zeile</b> deines Blocks ein – jede Zeile nur einmal.',
+    '1 bis 6 Spieler, auch gegen den Computer.')},
+  {t: 'Ein Zug', h: ul(
+    'Du hast bis zu <b>3 Würfe</b>.',
+    'Nach jedem Wurf die Würfel <b>antippen, die du behalten willst</b>. Die anderen würfelst du nochmals.',
+    'Danach eine freie Zeile wählen und eintragen. Passt nichts, musst du eine Zeile mit 0 Punkten füllen («streichen»).')},
+  {t: 'Die Zeilen', h: tab(['Zeile', 'Bedingung', 'Punkte'], [
+    ['Einer bis Sechser', 'nur diese Zahl zählt', 'Summe dieser Würfel'],
+    ['Bonus', 'oben zusammen mindestens 63', '+35'],
+    ['Dreierpasch', '3 gleiche', 'Summe aller Würfel'],
+    ['Viererpasch', '4 gleiche', 'Summe aller Würfel'],
+    ['Full House', '3 gleiche + 2 gleiche', '25'],
+    ['Kleine Strasse', '4 in Folge (z. B. 2-3-4-5)', '30'],
+    ['Grosse Strasse', '5 in Folge', '40'],
+    ['Fünf Gleiche', 'alle fünf gleich', '50'],
+    ['Chance', 'beliebig', 'Summe aller Würfel']]) +
+    '<p class="rg-p">Weitere Fünf Gleiche nach einer eingetragenen 50 geben <b>50 Extrapunkte</b> und zählen auch als Full House oder Strasse.</p>'},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Für den <b>Bonus</b> reichen dreimal jede Zahl oben (3 Einer, 3 Zweier …). Vier Sechser gleichen eine schwache Zahl aus.',
+    'Die <b>Chance</b> ist dein Notnagel für einen schlechten Wurf.',
+    'Musst du streichen, dann lieber Einer oder Fünf Gleiche als eine wertvolle Zeile.',
+    `${knopf('Tipp')} zeigt, was ein guter Spieler jetzt tun würde.`)},
+  {t: 'So geht’s am Tisch', h: ul(
+    `${knopf('Würfeln')} antippen. Würfel antippen = behalten (nochmals antippen = wieder freigeben).`,
+    'Zeile im Block antippen zum Eintragen – die möglichen Punkte stehen schon da.',
+    `Im Menü ${knopf('⋯')}: Neue Partie, Sammlung, Ton.`)}
+]},
+
+dame: {titel: 'Dame', kapitel: [
+  {t: 'Ziel', h: ul(
+    '<b>Schlage alle gegnerischen Steine</b> – oder sperre sie so ein, dass der Gegner nicht mehr ziehen kann.',
+    'Gespielt wird nur auf den <b>dunklen Feldern</b>. Jeder hat 12 Steine. Weiss (hell) beginnt.')},
+  {t: 'Ziehen und Schlagen', h: bild(gitter(6, [{x: 0, y: 5, t: 'w'}, {x: 1, y: 4, t: 'b', x2: 1}, {x: 2, y: 3, t: 'land'}, {x: 3, y: 2, t: 'b', x2: 1}, {x: 4, y: 1, t: 'land'}], [[0, 5, 2, 3], [2, 3, 4, 1]]), 'Doppelsprung: beide dunklen Steine fallen') + ul(
+    'Ein Stein zieht <b>ein Feld schräg vorwärts</b>.',
+    'Geschlagen wird, indem man über einen gegnerischen Stein <b>springt</b> – das Feld dahinter muss frei sein. Steine schlagen <b>vorwärts und rückwärts</b>.',
+    'Geht nach dem Sprung ein weiterer, wird <b>weitergesprungen</b> (Mehrfachsprung).',
+    '<b>Schlagpflicht</b>: Kannst du schlagen, musst du schlagen.')},
+  {t: 'Die Dame', h: ul(
+    'Endet ein Stein seinen Zug auf der <b>gegnerischen Grundlinie</b>, wird er zur Dame.',
+    'Die Dame zieht und schlägt <b>beliebig weit schräg</b> – vorwärts und rückwärts («fliegende Dame»).',
+    'Eine Dame ist viel wert: Sie kann quer übers Brett zuschlagen.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Lass deine <b>hinterste Reihe</b> möglichst lange stehen – so wird der Gegner schwer zur Dame.',
+    'Halte deine Steine <b>zusammen</b>; einzelne Steine werden leicht geschlagen.',
+    'Nutze die Schlagpflicht: Ein kleines Opfer kann den Gegner in einen Doppelsprung locken.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Stein antippen: Ziele leuchten. Dann Ziel antippen oder hinziehen.',
+    'Bei Mehrfachsprüngen springt der Stein Feld für Feld weiter.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zurück, Aufgeben, Neue Partie.`)}
+]},
+
+backgammon: {titel: 'Backgammon', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Bring als Erster alle <b>15 Steine</b> in dein <b>Heimfeld</b> und würfle sie dann hinaus («abtragen»).',
+    'Das Brett hat 24 Zungen. Du ziehst im Hufeisen in eine Richtung, dein Gegner in die andere.',
+    'Dein Heimfeld sind die letzten 6 Zungen deines Weges.')},
+  {t: 'Würfeln und ziehen', h: ul(
+    'Zu Beginn würfelt jeder einen Würfel – die höhere Zahl beginnt und spielt beide Zahlen.',
+    'Jede Würfelzahl ist ein eigener Zug. Ein Stein darf auch beide Zahlen nacheinander nutzen.',
+    '<b>Pasch</b> (zwei gleiche): Du ziehst die Zahl <b>viermal</b>.',
+    'Erlaubt ist eine Zunge, die leer ist, eigene Steine hat oder <b>genau einen</b> gegnerischen Stein. Zwei oder mehr gegnerische Steine sperren sie.',
+    'Du musst so viele Würfel wie möglich nutzen; geht nur einer, dann der höhere.')},
+  {t: 'Schlagen und Bar', h: ul(
+    'Ein einzelner Stein heisst <b>Blot</b>. Landet ein Gegner darauf, kommt dein Stein auf die <b>Bar</b> in der Mitte.',
+    'Wer Steine auf der Bar hat, muss sie <b>zuerst wieder einwürfeln</b> – ins Heimfeld des Gegners. Vorher darf er nichts anderes ziehen.',
+    'Zwei eigene Steine auf einer Zunge sind sicher.')},
+  {t: 'Abtragen und Gewinn', h: ul(
+    'Erst wenn <b>alle 15 Steine im Heimfeld</b> sind, darfst du abtragen.',
+    'Passt die Würfelzahl genau, geht der Stein hinaus. Ist sie höher, darfst du nur den hintersten Stein hinausnehmen.',
+    '<b>Gammon</b>: Der Gegner hat noch keinen Stein abgetragen – zählt doppelt.',
+    '<b>Backgammon</b>: Er hat zudem noch einen Stein auf der Bar oder in deinem Heimfeld – zählt dreifach.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Baue <b>Punkte</b> (zwei Steine zusammen) – besonders in deinem Heimfeld. Das sperrt den Gegner.',
+    'Lass möglichst <b>keine Blots</b> in Reichweite des Gegners stehen.',
+    'Führst du deutlich, renne nach Hause; liegst du hinten, halte Punkte im gegnerischen Feld.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    `${knopf('Würfeln')} antippen. Dann einen Stein antippen: <b>goldene Ringe</b> zeigen, wohin er darf.`,
+    `Kurz nach dem letzten Zug ist der Gegner dran – bis dahin kannst du mit ${knopf('Rückgängig')} zurück.`,
+    `Im Menü ${knopf('⋯')}: Aufgeben, Neue Partie, Ton.`)}
+]},
+
+halma: {titel: 'Halma', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Bring alle deine Kugeln in die <b>gegenüberliegende Sternspitze</b>.',
+    'Wer zuerst alle Kugeln im Ziel hat, gewinnt.',
+    '2 bis 6 Spieler. Jede Farbe startet in einer Spitze des Sterns.')},
+  {t: 'Ziehen und Springen', h: bild(halmaBild(), 'Sprungkette: grün springt zweimal') + ul(
+    'Pro Zug bewegst du <b>eine Kugel</b>:',
+    'entweder <b>ein Loch weiter</b> zu einem freien Nachbarloch,',
+    'oder du <b>springst</b> über eine direkt benachbarte Kugel (egal welche Farbe) ins freie Loch dahinter.',
+    'Sprünge darfst du zu einer <b>Kette</b> aneinanderreihen – in beliebige Richtungen.',
+    'Übersprungene Kugeln bleiben stehen. Geschlagen wird nicht.')},
+  {t: 'Besondere Regeln', h: ul(
+    'In den Spitzen <b>anderer Spieler</b> darfst du nicht stehen bleiben – durchspringen ist erlaubt.',
+    'Eine Kugel, die im Ziel angekommen ist, bleibt im Ziel.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Baue <b>Leitern</b>: Kugeln mit je einem Loch Abstand ergeben lange Sprungketten.',
+    'Vergiss die <b>hintersten Kugeln</b> nicht – sie entscheiden am Ende.',
+    'Nutze auch die Kugeln der Gegner als Sprungbrett.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Kugel antippen: Alle erreichbaren Löcher leuchten. Ziel antippen – der Weg wird gezeigt.',
+    `Im Menü ${knopf('⋯')} gibt es einen ${knopf('Tipp')}.`)}
+]},
+
+carrom: {titel: 'Carrom', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Schnippe deine Steine (<b>Weiss</b> oder <b>Schwarz</b>) mit dem Schussstein in die vier <b>Ecktaschen</b>.',
+    'Wer zuerst alle 9 eigenen Steine versenkt hat – und die rote <b>Dame</b> ist gedeckt –, gewinnt.',
+    'Gespielt wird immer von der eigenen <b>Grundlinie</b> aus.')},
+  {t: 'Der Stoss', h: bild(carromBild(), 'Schussstein auf der Linie, Ziel: Stein in die Ecke') + ul(
+    'Den Schussstein auf deiner Linie <b>hin- und herschieben</b>. Er muss frei liegen.',
+    'Dann <b>zurückziehen wie eine Schleuder</b> – je weiter, desto stärker – und <b>loslassen</b>.',
+    'Geschossen wird nur nach vorne, weg von dir.',
+    'Versenkst du einen eigenen Stein oder die Dame, darfst du <b>nochmals</b>.')},
+  {t: 'Die Dame und Fouls', h: ul(
+    'Versenkst du die Dame, musst du sie <b>decken</b>: im selben oder nächsten Stoss einen eigenen Stein versenken. Sonst kommt sie zurück in die Mitte.',
+    'Den <b>letzten eigenen Stein</b> erst, wenn die Dame gedeckt ist.',
+    '<b>Foul</b>: Fällt der Schussstein in eine Tasche, kommt ein schon versenkter eigener Stein zurück in die Mitte, und der Zug ist vorbei.')},
+  {t: 'Mit 3 oder 4 Spielern', h: ul(
+    '<b>4 Spieler</b>: zwei Teams. Partner sitzen sich gegenüber und spielen dieselbe Farbe.',
+    '<b>3 Spieler</b>: Punktespiel. Jeder Stein zählt für den, der ihn versenkt: Schwarz 10, Weiss 20, Dame 50. Wer am Schluss am meisten hat, gewinnt.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Am leichtesten sind Steine <b>nahe einer Tasche</b>, die fast in einer Linie mit dem Schussstein liegen.',
+    'Lieber <b>sanft</b> spielen – harte Stösse verteilen alles und der Schussstein fällt eher in eine Tasche.',
+    'Die gestrichelte Linie zeigt, wohin der getroffene Stein rollt.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Auf die Linie tippen oder den Schussstein seitlich ziehen = verschieben.',
+    'Vom Schussstein weg nach hinten ziehen = zielen. Der <b>Ring</b> zeigt die Kraft: grün sanft, rot stark.',
+    'Nur ganz wenig ziehen und loslassen = abbrechen.')}
+]},
+
+paare: {titel: 'Paare finden', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Finde die meisten <b>Paare</b> – zwei Karten mit demselben Bild.',
+    'Allein, zu mehrt oder gegen den Computer.')},
+  {t: 'So wird gespielt', h: ul(
+    'Alle Karten liegen verdeckt. Wer dran ist, deckt <b>zwei Karten</b> auf.',
+    '<b>Gleiches Bild</b>: Du behältst das Paar und bist <b>nochmals</b> dran.',
+    '<b>Verschieden</b>: Die Karten werden wieder umgedreht, der Nächste ist dran.',
+    'Sind alle Paare gefunden, gewinnt, wer am meisten hat.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Gut <b>merken</b>, wo welches Bild lag – auch bei den Zügen der anderen.',
+    'Zuerst eine <b>unbekannte</b> Karte aufdecken. Kennst du das passende Bild schon, deckst du es als zweite auf.',
+    'Die Computer-Gegner: Träumer vergisst viel, Aufpasser merkt sich einiges, Elefant vergisst nichts.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Karte antippen zum Aufdecken.',
+    'Auf der Startkarte wählst du Motive (Tiere, Natur, Reise) und Mitspieler.',
+    `Im Menü ${knopf('⋯')}: Neue Partie, Sammlung.`)}
+]},
+
+puzzle: {titel: 'Puzzle', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Setze das <b>Bild</b> wieder zusammen.',
+    'Alle puzzeln <b>gleichzeitig</b> – jeder Finger kann ein Teil nehmen.')},
+  {t: 'So wird gespielt', h: ul(
+    'Teil mit dem Finger <b>ziehen</b>. Liegt es nahe an seinem richtigen Platz, <b>rastet es ein</b>.',
+    'Auf der Startkarte wählst du das Bild – auch ein <b>eigenes Foto</b> – und die Zahl der Teile (12 bis 150).',
+    'Dein Puzzle wird <b>gespeichert</b>: Du kannst später weitermachen.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    `Zuerst die <b>Ränder und Ecken</b> – dafür gibt es ${knopf('Ränder zuerst')}.`,
+    `${knopf('Vorlage')} blendet das Bild schwach auf der Tafel ein.`,
+    'Teile nach <b>Farben</b> sortieren: Himmel zu Himmel, Wasser zu Wasser.')}
+]}
+};
+
+// ---------- Aussehen ----------
+const CSS = `
+.rg{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(8,4,2,.64);opacity:0;transition:opacity .25s ease;-webkit-user-select:none;user-select:none}
+.rg.an{opacity:1}
+.rg-buch{width:min(94vw,1020px);height:min(90vh,740px);display:grid;grid-template-rows:auto 1fr auto;border-radius:22px;overflow:hidden;
+ background:linear-gradient(180deg,#2b170b,#160a04);border:1px solid rgba(230,190,110,.55);box-shadow:0 30px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,230,170,.16);
+ color:#f2e3c0;font-family:Jost,"Segoe UI",system-ui,sans-serif;transform:var(--rgr) scale(.96);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.rg.an .rg-buch{transform:var(--rgr) scale(1)}
+.rg-kopf{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 22px;border-bottom:1px solid rgba(230,190,110,.25)}
+.rg-kopf .emb{width:54px;height:54px;flex:none}
+.rg-kopf small{display:block;font:600 12px/1 Cinzel,Georgia,serif;letter-spacing:.32em;text-transform:uppercase;color:#bf9a55;margin-bottom:7px}
+.rg-kopf h2{margin:0;font:700 clamp(22px,3vw,34px)/1 Cinzel,Georgia,serif;color:#e8c670;letter-spacing:.04em}
+.rg-zu{margin-left:auto;width:52px;height:52px;border-radius:50%;border:1px solid rgba(230,190,110,.6);background:rgba(60,34,14,.7);color:#f2dfae;font-size:26px;line-height:1;flex:none}
+.rg-mitte{display:grid;grid-template-columns:clamp(180px,24%,250px) 1fr;min-height:0}
+.rg-tabs{overflow:auto;padding:14px 10px 14px 14px;border-right:1px solid rgba(230,190,110,.18);display:flex;flex-direction:column;gap:6px}
+.rg-tabs button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:none;color:#d4bf95;font:500 17px/1.25 Jost,"Segoe UI",sans-serif}
+.rg-tabs button i{font-style:normal;display:inline-block;width:1.6em;color:#a8874c}
+.rg-tabs button.an{background:rgba(230,190,110,.14);border-color:rgba(230,190,110,.5);color:#ffe7a8}
+.rg-text{overflow:auto;padding:24px 32px 28px;font-size:clamp(17px,1.65vw,21px);line-height:1.5;-webkit-user-select:text;user-select:text}
+.rg-text h3{margin:0 0 14px;font:700 clamp(21px,2.5vw,30px)/1.15 Cinzel,Georgia,serif;color:#e8c670}
+.rg-text ul{margin:0;padding-left:1.15em}
+.rg-text li{margin:.5em 0}
+.rg-text li::marker{color:#e0b44c}
+.rg-text b{color:#ffe2a0;font-weight:600}
+.rg-p{margin:.9em 0 0}
+.rg-kn{display:inline-block;padding:.05em .6em;border:1px solid rgba(230,190,110,.7);border-radius:99px;background:rgba(80,48,20,.5);color:#f6e2b0;font-size:.88em;white-space:nowrap}
+.rg-bild{float:right;margin:0 0 14px 24px;width:clamp(170px,32%,290px);text-align:center}
+.rg-bild svg{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.rg-bild figcaption{margin-top:8px;font-size:.78em;color:#cdb68a}
+.rg-tab{border-collapse:collapse;width:auto;font-size:.95em}
+.rg-fz{display:inline-flex;align-items:center;gap:8px}
+.rg-fig{width:56px;height:56px;object-fit:contain;margin:-14px -4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.rg-tab th{text-align:left;color:#bf9a55;font:600 .78em/1 Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;padding:0 10px 8px}
+.rg-tab td{padding:9px 10px;border-top:1px solid rgba(230,190,110,.18);vertical-align:top}
+.rg-tab td.rg-n{color:#ffe2a0;font-weight:600;white-space:nowrap}
+.rg-fuss{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid rgba(230,190,110,.25)}
+.rg-pkt{flex:1;display:flex;justify-content:center;gap:9px}
+.rg-pkt i{width:10px;height:10px;border-radius:50%;background:rgba(230,190,110,.3)}
+.rg-pkt i.an{background:#e8c670;box-shadow:0 0 8px rgba(232,198,112,.7)}
+.rg-k{height:52px;padding:0 26px;border-radius:99px;border:1px solid rgba(230,190,110,.75);background:linear-gradient(180deg,rgba(80,48,20,.55),rgba(20,10,4,.6));color:#f2dfae;font:500 18px/1 Jost,"Segoe UI",sans-serif;min-width:130px}
+.rg-k.gold{background:linear-gradient(180deg,#f3d48a,#c99a40 55%,#a87a2c);color:#2a1606;border-color:#f6dc92;font-weight:600}
+.rg-k:disabled{opacity:.35}
+.rg-k:active,.rg-zu:active{transform:scale(.96)}
+.rg-start{position:absolute;top:clamp(10px,calc(var(--u,8px)*1.6),18px);left:clamp(10px,calc(var(--u,8px)*1.6),18px);z-index:3;display:flex;align-items:center;gap:8px;
+ height:44px;padding:0 16px 0 12px;border-radius:99px;border:1px solid rgba(230,190,110,.7);background:linear-gradient(180deg,rgba(80,48,20,.7),rgba(20,10,4,.75));color:#f2dfae;font:500 16px/1 Jost,"Segoe UI",sans-serif}
+.rg-start svg{width:22px;height:22px;fill:none;stroke:#e8c670;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rg-start:active{transform:scale(.96)}
+@media (max-width:720px),(max-height:520px){
+ .rg-buch{width:100vw;height:100vh;border-radius:0}
+ .rg-mitte{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .rg-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid rgba(230,190,110,.18);padding:10px}
+ .rg-tabs button{flex:none;white-space:nowrap;padding:10px 12px}
+ .rg-text{padding:18px 18px 22px}
+ .rg-bild{float:none;display:block;margin:0 auto 16px;width:min(72%,260px)}
+ .rg-k{min-width:0;padding:0 18px}
+ .rg-start span{display:none}.rg-start{padding:0 11px}
+}`;
+const stil = document.createElement('style'); stil.textContent = CSS; document.head.appendChild(stil);
+
+// ---------- Buch öffnen ----------
+let offen = null;
+function zeigen(id, rot = 0) {
+  const d = R[id]; if (!d || offen) return;
+  const T = window.Tafel; if (T && T.ton && T.ton.knopf) T.ton.knopf();
+  const ov = document.createElement('div'); ov.className = 'rg'; offen = ov;
+  ov.style.setProperty('--rgr', rot ? 'rotate(180deg)' : 'rotate(0deg)');
+  const emb = window.ART && window.ART[id] ? `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true">${window.ART[id]}</svg>` : '';
+  ov.innerHTML = `<div class="rg-buch" role="dialog" aria-label="Spielregeln ${d.titel}">
+    <div class="rg-kopf">${emb}<div><small>Spielregeln</small><h2>${d.titel}</h2></div><button class="rg-zu" aria-label="Schliessen">✕</button></div>
+    <div class="rg-mitte"><nav class="rg-tabs">${d.kapitel.map((k, i) => `<button data-i="${i}"><i>${i + 1}</i>${k.t}</button>`).join('')}</nav><div class="rg-text"></div></div>
+    <div class="rg-fuss"><button class="rg-k" data-z="-1">Zurück</button><div class="rg-pkt">${d.kapitel.map(() => '<i></i>').join('')}</div><button class="rg-k gold" data-z="1">Weiter</button></div></div>`;
+  document.body.appendChild(ov);
+  const text = ov.querySelector('.rg-text'), tabs = [...ov.querySelectorAll('.rg-tabs button')], pkt = [...ov.querySelectorAll('.rg-pkt i')];
+  const vor = ov.querySelector('[data-z="1"]'), zur = ov.querySelector('[data-z="-1"]');
+  let i = 0;
+  const seite = n => {
+    i = Math.max(0, Math.min(d.kapitel.length - 1, n));
+    text.innerHTML = `<h3>${d.kapitel[i].t}</h3>${d.kapitel[i].h}`; text.scrollTop = 0;
+    tabs.forEach((b, k) => b.classList.toggle('an', k === i)); pkt.forEach((p, k) => p.classList.toggle('an', k === i));
+    tabs[i].scrollIntoView({block: 'nearest', inline: 'nearest'});
+    zur.disabled = i === 0; vor.textContent = i === d.kapitel.length - 1 ? 'Los geht’s' : 'Weiter';
+  };
+  const zu = () => { ov.classList.remove('an'); offen = null; setTimeout(() => ov.remove(), 260); };
+  ov.addEventListener('click', e => {
+    if (e.target === ov) { zu(); return; }
+    const b = e.target.closest('button'); if (!b) return;
+    if (T && T.ton && T.ton.knopf) T.ton.knopf();
+    if (b.classList.contains('rg-zu')) zu();
+    else if (b.dataset.i != null) seite(+b.dataset.i);
+    else if (b.dataset.z === '1') { if (i === d.kapitel.length - 1) zu(); else seite(i + 1); }
+    else if (b.dataset.z === '-1') seite(i - 1);
+  });
+  // Wischen blättert
+  let wx = null;
+  text.addEventListener('pointerdown', e => { wx = e.clientX; });
+  text.addEventListener('pointerup', e => {
+    if (wx == null) return; let dx = e.clientX - wx; wx = null;
+    if (rot) dx = -dx;
+    if (Math.abs(dx) > 70) seite(i + (dx < 0 ? 1 : -1));
+  });
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
+  ov.tabIndex = -1;
+  seite(0);
+  requestAnimationFrame(() => { ov.classList.add('an'); ov.focus(); });
+}
+
+// Ist ein Element (z. B. das Menü des Spielers oben) um 180° gedreht? Die ganze Seite zählt nicht mit.
+function gedreht(elm) {
+  let n = 0;
+  for (let e = elm; e && e !== document.documentElement && e.nodeType === 1; e = e.parentElement) {
+    const t = getComputedStyle(e).transform;
+    if (t && t !== 'none') { const m = t.match(/matrix\(([^,]+)/); if (m && parseFloat(m[1]) < -.5) n++; }
+  }
+  return n % 2 === 1 ? 180 : 0;
+}
+
+// ---------- Einbau: Startkarte + Menüs ----------
+const ID = (location.pathname.match(/\/spiele\/([a-z]+)\.html/) || [])[1];
+const BUCH = '<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>';
+function einbauen() {
+  if (!R[ID]) return;
+  document.querySelectorAll('#start .karte:not([data-rg])').forEach(k => {
+    k.dataset.rg = '1';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-start'; b.innerHTML = BUCH + '<span>Spielregeln</span>';
+    b.setAttribute('aria-label', 'Spielregeln'); k.appendChild(b);
+  });
+  document.querySelectorAll('.pmenue:not([data-rg]), .menue:not([data-rg])').forEach(m => {
+    m.dataset.rg = '1';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-menue'; b.textContent = 'Spielregeln';
+    if (m.classList.contains('menue')) b.dataset.a = 'regeln';
+    const h0 = m.offsetHeight;
+    m.insertBefore(b, m.firstChild);
+    // Aufklapp-Menü über dem Knopf: um die neue Zeile nach oben rücken, damit es den Knopf nicht verdeckt
+    const dh = m.offsetHeight - h0;
+    if (m.classList.contains('pmenue') && dh > 0 && m.style.top && !/rotate/.test(m.style.transform)) m.style.top = (parseFloat(m.style.top) - dh) + 'px';
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.rg-start, .rg-menue'); if (!b) return;
+  zeigen(ID, gedreht(b));
+}, true);
+new MutationObserver(einbauen).observe(document.documentElement, {childList: true, subtree: true});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', einbauen); else einbauen();
+
+window.Regeln = {zeigen, DATEN: R};
+})();

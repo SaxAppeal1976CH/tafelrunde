@@ -46,7 +46,7 @@ const avaHtml = sp => sp.cpu != null ? mini(sp.cpu + 4) : esc((sp.name[0] || '?'
 const paHtml = sp => `<i class="pa${sp.cpu != null ? ' cpu' : ''}" style="--f:${sp.farbe}">${avaHtml(sp)}</i>`;
 
 // ---------- Neue Partie (Auswahl) ----------
-const istTisch = () => Math.min(innerWidth, innerHeight) >= 600; // Tisch quer oder hoch: Spieler oben + unten
+const istTisch = () => window.TafelSeite ? window.TafelSeite.tisch() : Math.min(innerWidth, innerHeight) >= 600; // Tisch quer oder hoch: Spieler oben + unten
 function startZeichnen() {
   const tisch = istTisch(), viele = E.spieler.length > 1;
   start.querySelector('.liste').innerHTML = E.spieler.map((e, i) => {

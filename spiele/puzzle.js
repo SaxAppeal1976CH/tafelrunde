@@ -8,7 +8,7 @@ const KWAHL = 'tafelrunde.puzzle.wahl', KSTAND = 'tafelrunde.puzzle.stand', KFOT
 const E = Object.assign({bild: 'bergsee', n: 48, vorlage: false}, T.store.get(KWAHL, {}));
 const merken = () => T.store.set(KWAHL, E);
 const spiel = $('#spiel'), tafel = $('#tafel'), glanz = $('#glanz'), teileBox = $('#teile'), bU = $('#bU'), bO = $('#bO'), ende = $('#ende'), start = $('#start'), fotoIn = $('#foto');
-const istTisch = () => Math.min(innerWidth, innerHeight) >= 600;
+const istTisch = () => window.TafelSeite ? window.TafelSeite.tisch() : Math.min(innerWidth, innerHeight) >= 600;
 const DPR = () => Math.min(devicePixelRatio || 1, 2);
 const HIT = document.createElement('canvas').getContext('2d');
 let G = null, L = null;

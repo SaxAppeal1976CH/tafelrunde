@@ -87,7 +87,7 @@ start.addEventListener('click', async e => {
 });
 
 // ---------- Aufbau und Masse ----------
-const istTisch = () => Math.min(innerWidth, innerHeight) >= 600; // Tisch quer oder hoch: Spieler oben + unten
+const istTisch = () => window.TafelSeite ? window.TafelSeite.tisch() : Math.min(innerWidth, innerHeight) >= 600; // Tisch quer oder hoch: Spieler oben + unten
 function layout() {
   const W = innerWidth, H = innerHeight, quer = W / H >= 1.25;
   let u = quer ? Math.min(W / 192, H / 108) : Math.min(W / 82, H / 150);

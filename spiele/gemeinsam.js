@@ -341,7 +341,7 @@ function start() {
   requestAnimationFrame(() => document.body.classList.add('da'));
   // Startkarte mit einem Knopf zum Gegenüber drehen (Spieler sitzen oben und unten am Tisch)
   const karte = document.querySelector('#start .karte');
-  if (karte && !karte.querySelector('.drehen')) {
+  if (karte && !karte.querySelector('.drehen') && !(window.TafelSeite && window.TafelSeite.solo)) {
     const b = el('button', 'drehen');
     b.type = 'button'; b.setAttribute('aria-label', 'Zum Gegenüber drehen');
     b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 3.5v5.2h-5.2"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20.5v-5.2h5.2"/></svg>';

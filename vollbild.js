@@ -1,11 +1,51 @@
 // Vollbild im Browser (Handy/DeX): beim ersten Antippen jeder Seite automatisch, da ein Seitenwechsel das Vollbild beendet.
 // Auf https (installierbare App) zusätzlich der Offline-Speicher (sw.js), damit alles ohne Mac und ohne Internet läuft.
+// Ein-Personen-Modus: alles zeigt zu einer Längsseite; sitzt man auf der anderen Seite, wird jede Spielseite um 180° gedreht.
 (function () {
   'use strict';
   const skript = document.currentScript && document.currentScript.src;
   if (skript && location.protocol === 'https:' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(new URL('sw.js', skript)).catch(() => {});
   }
+
+  // ---------- Ein- oder Zwei-Personen-Modus (gilt für Startseite und alle Spiele) ----------
+  const hol = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  const TS = window.TafelSeite = {
+    solo: hol('tafelrunde.modus', 'duo') === 'solo',
+    seite: hol('tafelrunde.seite', '0') === '180' ? 180 : 0,
+    // Tisch mit Plätzen oben und unten: nur im Zwei-Personen-Modus und auf grossen Bildschirmen
+    tisch: () => Math.min(innerWidth, innerHeight) >= 600 && !TS.solo,
+    setzen(solo, seite) {
+      TS.solo = !!solo; TS.seite = seite === 180 ? 180 : 0;
+      try { localStorage.setItem('tafelrunde.modus', TS.solo ? 'solo' : 'duo'); localStorage.setItem('tafelrunde.seite', String(TS.seite)); } catch (e) { /* ohne Speicher */ }
+    }
+  };
+  const spielSeite = /\/spiele\//.test(location.pathname);
+  if (spielSeite && TS.solo && TS.seite === 180) drehen();
+
+  // Ganze Spielseite um 180° drehen. Damit die Spiele weiterrechnen können wie gewohnt,
+  // werden Fingerposition und Element-Lage in die gedrehte Sicht umgerechnet.
+  function drehen() {
+    const h = document.documentElement;
+    h.style.cssText += ';width:100vw;height:100vh;overflow:hidden;transform:rotate(180deg);transform-origin:50% 50%';
+    h.classList.add('gedreht180');
+    const um = (proto, k, f) => {
+      const d = proto && Object.getOwnPropertyDescriptor(proto, k);
+      if (d && d.get) Object.defineProperty(proto, k, {configurable: true, enumerable: d.enumerable, get() { return f(d.get.call(this)); }});
+    };
+    const fx = v => innerWidth - v, fy = v => innerHeight - v;
+    ['clientX', 'pageX', 'x'].forEach(k => um(MouseEvent.prototype, k, fx));
+    ['clientY', 'pageY', 'y'].forEach(k => um(MouseEvent.prototype, k, fy));
+    if (window.Touch) { um(Touch.prototype, 'clientX', fx); um(Touch.prototype, 'pageX', fx); um(Touch.prototype, 'clientY', fy); um(Touch.prototype, 'pageY', fy); }
+    const gb = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () { const r = gb.call(this); return new DOMRect(innerWidth - r.right, innerHeight - r.bottom, r.width, r.height); };
+    const ef = Document.prototype.elementFromPoint;
+    Document.prototype.elementFromPoint = function (x, y) { return ef.call(this, innerWidth - x, innerHeight - y); };
+    const efs = Document.prototype.elementsFromPoint;
+    if (efs) Document.prototype.elementsFromPoint = function (x, y) { return efs.call(this, innerWidth - x, innerHeight - y); };
+  }
+
+  // ---------- Vollbild ----------
   const d = document, el = d.documentElement;
   const geht = el.requestFullscreen || el.webkitRequestFullscreen;
   if (!geht || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;

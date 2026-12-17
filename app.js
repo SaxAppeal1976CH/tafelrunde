@@ -8,7 +8,8 @@ const root = document.documentElement;
 const ui = $('#ui'), box = $('#box'), rim = $('.rim'), grid = $('#grid'), fit = $('#fit');
 const wood = $('#wood'), fx = $('#fx'), lamp = $('#lamp'), table = $('#table');
 const doorL = $('#doorL'), doorR = $('#doorR'), glow = $('#glow'), plate = $('#plate'), plate2 = $('#plate2'), hint = $('#hint'), hint2 = $('#hint2');
-const btnClose = $('#btnClose'), btnSound = $('#btnSound'), btnExit = $('#btnExit'), edges = $('#edges');
+const btnClose = $('#btnClose'), btnSound = $('#btnSound'), btnExit = $('#btnExit'), btnModus = $('#btnModus'), edges = $('#edges');
+const TS = window.TafelSeite || {solo: false, seite: 0, setzen() {}};
 const detail = $('#detail'), card = $('#card'), toast = $('#toast');
 const shim = document.getElementById('gShim'), lGold = document.getElementById('lGold'), lac = document.getElementById('gLac'), beam = $('#beam');
 const lids = [...document.querySelectorAll('.lid')], faces = [...document.querySelectorAll('.face')];
@@ -48,7 +49,7 @@ const fx2 = v => v.toFixed(2);
 // ---------- Zeitachse (Sekunden) ----------
 const END = 7.4, CLOSED = 3.4, IDLE_MS = 5 * 60 * 1000, ORB_K = .62;
 const S = {t: 0, clock: 0, mode: 'intro', speed: 1, frozen: false, ang: 0, rot: 0, det: -1, sound: true,
-  act: performance.now(), L: null, dirty: true, instant: false, table: true, lidKey: '', backSide: null};
+  act: performance.now(), L: null, dirty: true, instant: false, table: true, lidKey: '', backSide: null, solo: TS.solo};
 try { S.sound = localStorage.getItem('tafelrunde.ton') !== '0'; } catch (e) { /* ohne Speicher */ }
 
 // ---------- Holz und Samt (einmal beim Start berechnet) ----------
@@ -239,7 +240,8 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   S.table = Math.min(W, H) >= 600 && Q.get('face') !== '0';
   // Zweier-Tisch: Spieler sitzen an den schmalen Enden, jeder hat seine Hälfte
-  S.duo = S.table && Q.get('duo') !== '0';
+  // Ein-Personen-Modus (Knopf unten rechts): quer, jedes Spiel nur einmal, zu einer Längsseite
+  S.duo = S.table && (Q.has('duo') ? Q.get('duo') !== '0' : !S.solo);
   if (S.duo) { S.ang = W > H ? 90 : 0; S.rot = S.ang; }
   ui.classList.toggle('duo', S.duo);
   const q = ((S.ang % 360) + 360) % 360, side = q === 90 || q === 270;
@@ -718,14 +720,15 @@ function render(t, c) {
   box.style.setProperty('--prs', (1 + .16 * eOut(clamp(pph))).toFixed(4));
   box.style.setProperty('--pro', pph < 1 ? (.75 * (1 - pph)).toFixed(3) : '0');
   plate.style.opacity = plate2.style.opacity = kc.toFixed(3);
-  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = kc.toFixed(3);
+  btnClose.style.opacity = btnSound.style.opacity = btnExit.style.opacity = btnModus.style.opacity = kc.toFixed(3);
   const live = S.mode === 'menu';
-  const kk = live + '|' + S.det + '|' + S.rot + '|' + S.table;
+  const kk = live + '|' + S.det + '|' + S.rot + '|' + S.table + '|' + S.duo + '|' + S.solo;
   if (kk !== lastK) {
     lastK = kk;
     grid.classList.toggle('live', live && S.det < 0);
-    btnClose.classList.toggle('live', live); btnSound.classList.toggle('live', live); btnExit.classList.toggle('live', live);
-    knobs.forEach(k => k.classList.toggle('vis', live && S.det < 0 && S.table && !S.duo && +k.dataset.r !== S.rot));
+    btnClose.classList.toggle('live', live); btnSound.classList.toggle('live', live); btnExit.classList.toggle('live', live); btnModus.classList.toggle('live', live && S.table);
+    // allein: nur ein Knopf auf der Gegenseite («Seite wechseln»), sonst zu jeder Tischseite
+    knobs.forEach(k => k.classList.toggle('vis', live && S.det < 0 && S.table && !S.duo && (S.solo ? +k.dataset.r === (S.rot + 180) % 360 : +k.dataset.r !== S.rot)));
   }
 
   if (t < END + .05 || S.dirty) {
@@ -789,6 +792,7 @@ function rotateTo(r) {
   if (d === -180) d = 180;
   const from = S.ang;
   S.ang += d; S.rot = r;
+  if (S.solo && (r === 0 || r === 180)) TS.setzen(true, r);
   if (Math.abs(d) === 180) {
     ui.style.transition = 'transform .9s cubic-bezier(.65,0,.25,1)';
     layout();
@@ -812,7 +816,7 @@ function rotateTo(r) {
 function faceTouch(e) {
   if (!S.table || S.duo || e.pointerType !== 'touch') return;
   const x = e.clientX, y = e.clientY, W = innerWidth, H = innerHeight;
-  const d = [[H - y, 0], [x, 90], [y, 180], [W - x, 270]].sort((p, q) => p[0] - q[0]);
+  const d = (S.solo ? [[H - y, 0], [y, 180]] : [[H - y, 0], [x, 90], [y, 180], [W - x, 270]]).sort((p, q) => p[0] - q[0]);
   rotateTo(d[0][1]);
 }
 
@@ -958,6 +962,27 @@ btnSound.addEventListener('click', () => {
   if (S.sound) sfx.knock();
 });
 knobs.forEach(k => k.addEventListener('click', () => rotateTo(+k.dataset.r)));
+// Ein-/Zwei-Personen-Modus umschalten (wird gespeichert und gilt auch in allen Spielen)
+function modusZeigen() {
+  btnModus.classList.toggle('solo', S.solo);
+  btnModus.setAttribute('aria-label', S.solo ? 'Ein-Personen-Modus, antippen für zwei Personen' : 'Zwei-Personen-Modus, antippen für eine Person');
+  btnModus.querySelector('.mlab').textContent = S.solo ? 'Eine Person' : 'Zwei Personen';
+}
+btnModus.addEventListener('click', () => {
+  sfx.knock();
+  S.solo = !S.solo; TS.setzen(S.solo, TS.seite);
+  modusZeigen();
+  ui.style.transition = 'opacity .24s ease'; ui.style.opacity = '0';
+  setTimeout(() => {
+    if (S.solo) { S.ang = TS.seite; S.rot = TS.seite; }
+    ui.style.transition = 'none'; S.lidKey = ''; layout();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ui.style.transition = 'opacity .35s ease'; ui.style.opacity = '1';
+      btnModus.classList.add('zeigen'); clearTimeout(btnModus._t); btnModus._t = setTimeout(() => btnModus.classList.remove('zeigen'), 1800);
+      setTimeout(() => { ui.style.transition = ''; }, 400);
+    }));
+  }, 260);
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeDetail();
   if (e.key === ' ' && S.mode === 'closed') { S.mode = 'opening'; S.speed = 1.15; }
@@ -969,7 +994,8 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { bui
 window.__TC = (t, c, closed) => { S.frozen = true; S.t = t; S.clock = c; S.mode = closed ? 'closed' : t >= END ? 'menu' : 'intro'; S.dirty = true; render(t, c); };
 window.__T = t => { S.frozen = true; S.t = t; S.clock = t; S.mode = t >= END ? 'menu' : 'intro'; S.dirty = true; render(t, t); };
 async function start() {
-  btnSound.classList.toggle('off', !S.sound);
+  btnSound.classList.toggle('off', !S.sound); modusZeigen();
+  if (S.solo && !Q.has('duo')) { S.ang = TS.seite; S.rot = TS.seite; }
   buildTextures(); buildTable(); fxSize();
   if (Q.has('rot')) { const r = ((+Q.get('rot') % 360) + 360) % 360; if ([0, 90, 180, 270].includes(r)) { S.ang = r; S.rot = r; } }
   if (Q.has('t')) { S.frozen = true; S.t = +Q.get('t') || 0; S.clock = S.t; S.mode = S.t >= END ? 'menu' : 'intro'; }

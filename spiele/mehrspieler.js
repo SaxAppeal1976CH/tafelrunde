@@ -3,7 +3,7 @@
 'use strict';
 const T = window.Tafel, {esc, ton} = T;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const istTisch = () => Math.min(innerWidth, innerHeight) >= 600;
+const istTisch = () => window.TafelSeite ? window.TafelSeite.tisch() : Math.min(innerWidth, innerHeight) >= 600;
 
 // cfg: {spiel, E (mit E.spieler), merken, min, max, stufen:[{n,d}], farben?:[...], info(p)}
 function spielerAus(cfg, e, i) {
