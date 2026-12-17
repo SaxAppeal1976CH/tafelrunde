@@ -10,6 +10,13 @@
 
   // ---------- Ein- oder Zwei-Personen-Modus (gilt für Startseite und alle Spiele) ----------
   const hol = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  // Jeder Start der App beginnt im Ein-Personen-Modus; umgeschaltet gilt es, bis die App geschlossen wird.
+  try {
+    if (!sessionStorage.getItem('tafelrunde.sitzung')) {
+      sessionStorage.setItem('tafelrunde.sitzung', '1');
+      localStorage.setItem('tafelrunde.modus', 'solo');
+    }
+  } catch (e) { /* ohne Speicher */ }
   const TS = window.TafelSeite = {
     solo: hol('tafelrunde.modus', 'duo') === 'solo',
     seite: hol('tafelrunde.seite', '0') === '180' ? 180 : 0,
