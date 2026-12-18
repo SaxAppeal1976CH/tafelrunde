@@ -394,6 +394,30 @@ leitungen: {titel: 'Leitungen', kapitel: [
   {t: 'Kniffe', h: ul(
     'Kacheln am <b>Rand</b> und in den <b>Ecken</b> haben wenig Möglichkeiten – dort anfangen.',
     'Eine Kachel neben der Quelle, die schon richtig ist: <b>sperren</b>. So wächst das Netz Schritt für Schritt.')}
+]},
+
+farbflut: {titel: 'Farbflut', kapitel: [
+  {t: 'Idee', h: ul(
+    'Das Feld besteht aus bunten Quadraten in <b>sechs Farben</b>. Dir gehört zu Beginn nur deine <b>Startecke</b> (mit Ring markiert).',
+    'Wählst du eine Farbe, färbt sich dein ganzes Gebiet um und <b>schluckt alle angrenzenden Felder</b> dieser Farbe.',
+    'Dein Gebiet ist hell und hat einen Rand; fremde Felder sind etwas blasser.')},
+  {t: 'So wählst du eine Farbe', h: ul(
+    'Tippe einen der <b>runden Farbknöpfe</b> – jeder hat ein eigenes Zeichen (Kreis, Dreieck, Quadrat …).',
+    'Oder tippe direkt ein <b>Feld</b> auf dem Brett: Seine Farbe wird gewählt.',
+    'Die Farbe, die du schon hast, ist ausgegraut.')},
+  {t: 'Allein', h: ul(
+    'Du startest oben links. Fülle das <b>ganze Feld</b> mit einer Farbe.',
+    'Die Zahl der Züge ist begrenzt (z. B. «7 / 28»). Sind sie aufgebraucht, ist die Runde verloren – du kannst das gleiche Feld nochmal versuchen.',
+    '<b>Rekord</b> = wenigste Züge auf Grösse <b>Mittel</b> ohne Tipp.',
+    `${knopf('Tipp')} lässt die beste Farbe aufblinken.`)},
+  {t: 'Zu zweit und gegen den Computer', h: ul(
+    'Spieler 1 startet <b>unten links</b>, Spieler 2 <b>oben rechts</b>. Ihr wählt <b>abwechselnd</b>; wer dran ist, hat eine leuchtende Leiste.',
+    'Die eigene und die <b>Farbe des Gegners</b> sind gesperrt.',
+    'Wer <b>mehr als die Hälfte</b> des Felds erobert, gewinnt sofort. Ist alles verteilt, gewinnt das grössere Gebiet.',
+    'Der Computer spielt in drei Stärken. In der Revanche beginnt der andere.')},
+  {t: 'Kniffe', h: ul(
+    'Nicht nur auf die grösste Beute schauen: Welche Farbe öffnet den Weg <b>ins Innere</b> des Felds?',
+    'Zu zweit: Dem Gegner die Farbe <b>wegschnappen</b>, die er gerade braucht.')}
 ]}
 };
 
