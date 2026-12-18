@@ -1,0 +1,48 @@
+/* Leiterspiel: Ahornbrett im Nussbaumrahmen, Holzleitern, lackierte Rutschen, gedrechselte Figuren */
+#brett{position:absolute;left:0;top:0}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--z,60px)*.3);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5)}
+#felder{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#felder .schatten{filter:blur(calc(var(--z,60px)*.05))}
+#figuren{position:absolute;inset:0;pointer-events:none}
+
+.fig{position:absolute;left:var(--x);top:var(--y);width:calc(var(--z)*.5*var(--k,1));height:calc(var(--z)*.7*var(--k,1));transform:translate(-50%,-90%);
+  transition:left .14s ease-out,top .14s ease-out;will-change:left,top}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform .14s}
+.fig.hopp svg{transform:translateY(-22%) scale(1.08)}
+.fig.klettert{transition:left .85s cubic-bezier(.4,.1,.5,1),top .85s cubic-bezier(.4,.1,.5,1)}
+.fig.rutscht{transition:left .045s linear,top .045s linear}
+.fig.dran .ring{opacity:1;animation:figRing 1.2s ease-in-out infinite}
+.fig .ring{opacity:0;transition:opacity .3s}
+@keyframes figRing{50%{opacity:.45}}
+.fig.sieger svg{animation:figSieg .9s ease-in-out infinite}
+@keyframes figSieg{50%{transform:translateY(-18%)}}
+
+/* Würfel neben dem Brett, wandert zur Seite des Spielers am Zug */
+#wuerfel{position:absolute;left:0;top:0;width:var(--ws,90px);height:var(--ws,90px);transform:translate(-50%,-50%) rotate(var(--r,0deg));
+  border:0;padding:0;background:none;z-index:6;cursor:pointer;transition:left .45s,top .45s,transform .45s;-webkit-tap-highlight-color:transparent}
+#wuerfel .w{position:absolute;inset:0;border-radius:18%;background:linear-gradient(145deg,#fffdf6,#e9dcc0);box-shadow:0 .6vmin 1.2vmin rgba(0,0,0,.55),inset 0 -.4vmin .6vmin rgba(0,0,0,.18),inset 0 .3vmin .4vmin #fff;
+  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16%}
+#wuerfel .w i{width:72%;height:72%;margin:auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6a2b1a,#1d0a05);opacity:0}
+#wuerfel .w i.an{opacity:1}
+#wuerfel.farbig .w{box-shadow:0 .6vmin 1.2vmin rgba(0,0,0,.55),0 0 0 .45vmin var(--wf,transparent),inset 0 -.4vmin .6vmin rgba(0,0,0,.18)}
+#wuerfel.bereit .w{animation:bereit 1.2s ease-in-out infinite}
+@keyframes bereit{50%{box-shadow:0 .6vmin 1.2vmin rgba(0,0,0,.55),0 0 0 .6vmin var(--wf,rgba(255,215,120,.9)),0 0 2.8vmin .8vmin rgba(255,200,90,.7)}}
+#wuerfel.rollt .w{animation:roll .12s linear infinite}
+@keyframes roll{0%{transform:rotate(0) scale(1.05)}50%{transform:rotate(180deg) scale(.95)}100%{transform:rotate(360deg) scale(1.05)}}
+#wuerfel.landet .w{animation:landet .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes landet{from{transform:scale(1.35)}}
+#wuerfel::after{content:attr(data-hinweis);position:absolute;left:50%;top:calc(100% + var(--ws,90px)*.14);transform:translateX(-50%);white-space:nowrap;
+  font:600 max(12px,calc(var(--ws,90px)*.16))/1 var(--sans,Jost,sans-serif);letter-spacing:.06em;color:#f3dc9e;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s}
+#wuerfel.bereit::after{opacity:1}
+
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:8;
+  padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);background:rgba(24,12,5,.92);border:1px solid rgba(230,190,110,.6);
+  color:#ffeec4;font:600 max(16px,calc(var(--u)*2.6))/1.25 var(--serif);text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#meldung.oben{transform:translate(-50%,-50%) rotate(180deg) scale(.9)}
+#meldung.oben.an{transform:translate(-50%,-50%) rotate(180deg)}
+#meldung small{display:block;font:500 max(13px,calc(var(--u)*1.7))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+#meldung.hoch{border-color:rgba(140,220,140,.7)}
+#meldung.runter{border-color:rgba(240,120,100,.7)}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ende .ziel2{margin-top:calc(var(--u)*.6);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}

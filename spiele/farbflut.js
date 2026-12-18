@@ -2,7 +2,7 @@
 // Allein: ganzes Feld mit möglichst wenigen Zügen füllen. Zu zweit / gegen Computer: wer mehr als die Hälfte erobert, gewinnt.
 (function () {
 'use strict';
-const T = window.Tafel, N = window.Neon, {ton, el} = T;
+const T = window.Tafel, N = window.Neon, {ton, el, esc} = T;
 const SPIEL = 'farbflut';
 const FARB = ['#ff5fd2', '#ffd25f', '#5fff9e', '#3ee6ff', '#a27bff', '#ff8a5f'];
 const SYM = ['<circle cx="12" cy="12" r="6.5"/>', '<path d="M12 4.5l7.5 13.5h-15z"/>', '<rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/>', '<path d="M12 3.5l7.5 8.5-7.5 8.5-7.5-8.5z"/>',
@@ -68,6 +68,21 @@ function runde(seed) {
   laeuft = true;
   aktualisieren();
   if (zwei) { N.banner(SP[dran - 1].sp.name + ' beginnt', document.body, 1.2); cpuPruefen(); }
+  zielHinweis(zwei);
+}
+// Kurzer Hinweis zum Ziel beim Start jeder Runde; verschwindet beim ersten Zug, beim Antippen oder nach ein paar Sekunden
+function zielHinweis(zwei) {
+  document.querySelectorAll('.ffziel').forEach(o => o.remove());
+  if (zwei && gg) return;
+  const h = el('div', 'ffziel');
+  h.innerHTML = zwei
+    ? `<small>Ziel</small><b>Mehr als die Hälfte erobern</b><span>${esc(SP[0].sp.name)} startet unten links, ${esc(SP[1].sp.name)} oben rechts.<br>Abwechselnd eine Farbe wählen – wer zuerst mehr als die Hälfte hat, gewinnt.</span>`
+    : `<small>Ziel</small><b>Das ganze Feld in einer Farbe</b><span>in höchstens <em>${B.limit} Zügen</em> · du startest oben links (mit Ring)<br>Jede gewählte Farbe schluckt die angrenzenden Felder dieser Farbe.</span>`;
+  document.body.appendChild(h);
+  const weg = () => { h.classList.remove('an'); setTimeout(() => h.remove(), 400); };
+  h.addEventListener('pointerdown', e => { e.stopPropagation(); weg(); });
+  setTimeout(() => h.classList.add('an'), zwei ? 1300 : 250);
+  setTimeout(weg, zwei ? 7500 : 6500);
 }
 function zug(p, f, still) {
   if (!laeuft || (SP.length === 2 && dran !== p)) return false;
@@ -80,6 +95,7 @@ function zug(p, f, still) {
   for (let i = 0; i < q.length; i++) for (const k of B.nb[q[i]]) if (B.own[k] === p && dist[k] < 0) { dist[k] = dist[q[i]] + 1; q.push(k); }
   for (const k of q) { B.alt[k] = vorher[k] === p ? B.col[p] : B.c[k]; B.wann[k] = now + dist[k] * 16; }
   B.col[p] = f; P.zuege++;
+  document.querySelectorAll('.ffziel').forEach(o => { o.classList.remove('an'); setTimeout(() => o.remove(), 400); });
   ton.setzen(); if (g >= 8) setTimeout(() => ton.tipp(), 120);
   document.querySelectorAll('.pad.tipp').forEach(b => b.classList.remove('tipp'));
   pruefeEnde(p);

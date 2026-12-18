@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="../tafelrunde.png">
+<title>Leiterspiel – Tafelrunde</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="gemeinsam.css">
+<link rel="stylesheet" href="brettspiel.css">
+<link rel="stylesheet" href="mehrspieler.css">
+<link rel="stylesheet" href="paare.css">
+<link rel="stylesheet" href="leiter.css">
+</head>
+<body>
+<canvas id="tisch"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="eGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
+      <stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#e2b955"/><stop offset=".55" stop-color="#b08030"/><stop offset=".78" stop-color="#f0cf78"/><stop offset="1" stop-color="#9a6a22"/>
+    </linearGradient>
+    <linearGradient id="gGoldF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".45" stop-color="#d6a648"/><stop offset="1" stop-color="#7e5419"/></linearGradient>
+    <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2617"/><stop offset="1" stop-color="#150a05"/></linearGradient>
+    <radialGradient id="gRuby" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9aa6"/><stop offset=".35" stop-color="#c3172f"/><stop offset="1" stop-color="#4a0510"/></radialGradient>
+    <linearGradient id="mGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="1000">
+      <stop offset="0" stop-color="#fff3c0"/><stop offset=".35" stop-color="#f0c868"/><stop offset=".65" stop-color="#ffe49a"/><stop offset="1" stop-color="#e0a848"/>
+    </linearGradient>
+    <linearGradient id="fGlanz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".22" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset=".75" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="fKopf" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    <filter id="mGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+</svg>
+
+<main id="spiel" aria-label="Leiterspiel">
+  <section class="leiste" id="lO"></section>
+  <div id="brett"><canvas id="holz"></canvas><svg id="felder" aria-hidden="true"></svg><div id="figuren"></div></div>
+  <button id="wuerfel" aria-label="Würfeln"><div class="w"></div></button>
+  <div id="meldung" aria-live="polite"></div>
+  <section class="leiste" id="lU"></section>
+  <div id="ende" aria-live="polite"></div>
+</main>
+
+<section id="start" aria-label="Neue Partie">
+  <div class="karte">
+    <div class="kopf"><svg class="emb" viewBox="0 0 100 100" aria-hidden="true"></svg><div><h1>Leiterspiel</h1><p>Neue Partie</p></div></div>
+    <div class="liste"></div>
+    <div class="dazu"><button class="ghost" data-dazu="m">+ Spieler</button><button class="ghost" data-dazu="c">+ Computer</button></div>
+    <div class="optionen"><span>Brett</span><div class="chips" data-o="brett"></div></div>
+    <div class="optionen"><span>Ziel</span><div class="chips" data-o="genau"></div></div>
+    <div class="motorinfo"></div>
+    <div class="acts">
+      <button class="ghost" id="btnSammlung">Zur Spielesammlung</button>
+      <button class="brass" id="btnLos">Partie beginnen</button>
+    </div>
+  </div>
+</section>
+
+<script src="../vollbild.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="../art.js"></script>
+<script src="spielregeln.js"></script>
+<script src="mehrspieler.js"></script>
+<script src="leiter-regeln.js"></script>
+<script src="leiter.js"></script>
+</body>
+</html>
