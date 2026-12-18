@@ -215,10 +215,21 @@ window.ART = (() => {
   go += GS(50, 58, 'hi') + GS(74, 46, 'hi') + GS(62, 82, 'hi') + GS(74, 70, 'hi');
   go += C(50, 70, 8.6, 'l t') + P('M50 18V10M42 20L38 14M58 20L62 14', 'l t');
 
+  // ---------- Kalaha: langes Brett mit zwei Muldenreihen, Schatz links und rechts, Steine wandern ----------
+  let kalaha = E(50, 84, 40, 3.4, 'sh');
+  kalaha += R(8, 40, 84, 38, 18, 'c l');
+  kalaha += E(19, 59, 5.2, 12, 'd l t') + E(81, 59, 5.2, 12, 'd l t');
+  const KX = [32, 44, 56, 68];
+  KX.forEach(x => { kalaha += C(x, 51.5, 4.7, 'd l t') + C(x, 66.5, 4.7, 'd l t'); });
+  const KS = (x, y) => C(x, y, 1.7, 'f');
+  kalaha += KS(31, 50.5) + KS(33.4, 52.6) + KS(43, 66) + KS(45.4, 67.6) + KS(44.6, 64.6) + KS(57, 51) + KS(68, 66.5) + KS(69.6, 64.6);
+  kalaha += KS(80, 55) + KS(82.2, 58.6) + KS(80.4, 62.6) + KS(18.4, 57) + KS(20, 61.4);
+  kalaha += P('M44 30Q56 18 68 30', 'l') + P('M64 29.4L68 30L68.6 25.6', 'l') + C(68, 36, 2.2, 'f l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha
   };
 })();

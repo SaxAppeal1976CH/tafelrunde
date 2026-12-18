@@ -91,6 +91,19 @@ function goBild(n, teile) {
   });
   return s + '</svg>';
 }
+// Kalaha-Skizze: unten = eigene Reihe (links → rechts), oben = Gegner; Schatz rechts eigener, links Gegner
+function kalahaBild(unten, oben, su, so, mark, pfeil) {
+  const px = j => 70 + j * 36;
+  let s = '<svg viewBox="0 0 320 124" aria-hidden="true"><rect x="2" y="6" width="316" height="112" rx="50" fill="#7a4a22"/>';
+  s += '<ellipse cx="27" cy="62" rx="16" ry="42" fill="#3c200c"/><ellipse cx="293" cy="62" rx="16" ry="42" fill="#3c200c"/>';
+  s += `<text x="27" y="67" text-anchor="middle" font-size="15" font-weight="700" fill="#f6e2a8">${so}</text><text x="293" y="67" text-anchor="middle" font-size="15" font-weight="700" fill="#f6e2a8">${su}</text>`;
+  for (let j = 0; j < 6; j++) {
+    s += `<circle cx="${px(j)}" cy="40" r="14" fill="#3c200c"/><text x="${px(j)}" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#f6e2a8">${oben[5 - j]}</text>`;
+    s += `<circle cx="${px(j)}" cy="84" r="14" fill="#3c200c"${mark === j ? ' stroke="#e0b44c" stroke-width="3"' : ''}/><text x="${px(j)}" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#f6e2a8">${unten[j]}</text>`;
+  }
+  if (pfeil) s += `<path d="${pfeil}" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -368,6 +381,29 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
   {t: 'So geht’s am Tisch', h: ul(
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+kalaha: {titel: 'Kalaha', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Jeder hat eine Reihe mit sechs <b>Mulden</b> vor sich und rechts davon einen grossen <b>Schatz</b>. Zu Beginn liegen in jeder Mulde gleich viele Steine (3 bis 6).',
+    'Wer am Schluss <b>mehr Steine im Schatz</b> hat, gewinnt.')},
+  {t: 'Säen', h: bild(kalahaBild([4, 4, 4, 4, 4, 4], [4, 4, 4, 4, 4, 4], 0, 0, 2, 'M142 104Q200 116 262 104Q284 98 291 92M284 90L291 92L289 99'), 'Die dritte Mulde hat 4 Steine: je einer in die drei nächsten Mulden, der letzte in den Schatz – nochmals!') + ul(
+    'Tippe auf eine <b>eigene Mulde</b>. Alle Steine darin werden einzeln weitergelegt – <b>gegen den Uhrzeigersinn</b>: in die nächsten Mulden, in den eigenen Schatz und weiter auf der Seite des Gegners.',
+    'Den <b>Schatz des Gegners</b> überspringst du.',
+    'Landet der letzte Stein in deinem <b>eigenen Schatz</b>, bist du <b>nochmals dran</b>.')},
+  {t: 'Fangen und Schluss', h: ul(
+    'Landet der letzte Stein in einer <b>leeren eigenen Mulde</b> und liegen gegenüber Steine, <b>fängst</b> du sie: Sie kommen zusammen mit deinem Stein in deinen Schatz.',
+    'Sind auf einer Seite <b>alle Mulden leer</b>, ist Schluss. Die übrigen Steine gehören dem Spieler, auf dessen Seite sie liegen.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Zähle: Liegen in einer Mulde genau so viele Steine, wie Felder bis zum Schatz fehlen, gibt es einen <b>Zusatzzug</b>.',
+    'Die Mulde <b>ganz rechts</b> früh leeren – so entstehen später leichte Zusatzzüge.',
+    'Achte auf <b>leere Mulden</b> des Gegners: Gegenüber deinen vollen Mulden droht ein Fang.',
+    'Gegen Schluss zählen auch die Steine, die noch auf deiner Seite liegen.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Mulden, die du spielen kannst, <b>leuchten</b>. Die Zahl daneben zeigt, wie viele Steine darin liegen.',
+    'Beim Berühren zeigt ein <b>heller Ring</b>, wo der letzte Stein landet. Der goldene Strich markiert den letzten Zug.',
+    'Sitzt ihr euch gegenüber, gehört jedem die Reihe <b>vor sich</b>.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
 ]},
 

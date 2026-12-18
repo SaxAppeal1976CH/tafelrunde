@@ -1,0 +1,48 @@
+/* Kalaha: geschnitztes Brett mit Mulden, Glassteine, die von Mulde zu Mulde wandern */
+#brett{position:absolute;--c:80px;--t:.26s;transform-origin:50% 50%}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--c)*.9);box-shadow:0 26px 46px rgba(0,0,0,.6)}
+#mulden,#steine,#zahlen{position:absolute;inset:0}
+#steine,#zahlen{pointer-events:none}
+#mulden{z-index:1}
+#steine{z-index:2}
+#zahlen{z-index:3}
+
+/* Mulden: Tippfläche + Leuchten */
+.mulde{position:absolute;left:0;top:0;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));transition:box-shadow .25s}
+.mulde.schatz{cursor:default}
+.mulde.kann{box-shadow:0 0 0 calc(var(--c)*.035) rgba(255,214,120,.75),0 0 calc(var(--c)*.25) rgba(255,200,90,.45)}
+.mulde.kann:active{box-shadow:0 0 0 calc(var(--c)*.05) rgba(255,230,150,.95),0 0 calc(var(--c)*.35) rgba(255,200,90,.7)}
+.mulde.letzt::after{content:"";position:absolute;left:50%;bottom:-6%;width:16%;height:7%;transform:translateX(-50%);border-radius:99px;background:#e8b84c;box-shadow:0 0 8px rgba(255,210,110,.9)}
+.mulde.tipp{box-shadow:0 0 0 calc(var(--c)*.06) rgba(90,210,255,.95),0 0 calc(var(--c)*.35) rgba(90,210,255,.6);animation:tippP 1.2s ease-in-out infinite}
+@keyframes tippP{50%{box-shadow:0 0 0 calc(var(--c)*.09) rgba(90,210,255,.7),0 0 calc(var(--c)*.5) rgba(90,210,255,.4)}}
+.mulde.ziel{box-shadow:0 0 0 calc(var(--c)*.04) rgba(255,255,255,.55)}
+
+/* Glassteine */
+.korn{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);border-radius:50%;
+  transform:translate(var(--kx),var(--ky));transition:transform var(--t) cubic-bezier(.3,.75,.35,1);
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9) 0 9%,rgba(255,255,255,0) 26%),
+    radial-gradient(circle at 60% 72%,rgba(255,255,255,.28) 0 10%,rgba(255,255,255,0) 30%),
+    radial-gradient(circle at 50% 50%,var(--k) 0 52%,var(--k2) 100%);
+  box-shadow:calc(var(--s)*.08) calc(var(--s)*.18) calc(var(--s)*.22) rgba(0,0,0,.5)}
+.korn.hand{box-shadow:calc(var(--s)*.25) calc(var(--s)*.55) calc(var(--s)*.5) rgba(0,0,0,.45);z-index:5}
+
+/* Zahlen */
+.zahl{position:absolute;left:0;top:0;transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%)) rotate(var(--zr,0deg));
+  font:700 calc(var(--c)*.26)/1 var(--serif);color:#f6e2a8;text-shadow:0 1px 2px rgba(0,0,0,.8);min-width:2ch;text-align:center;transition:color .3s}
+.zahl.gross{font-size:calc(var(--c)*.42)}
+.zahl.neu{animation:zahlP .4s}
+@keyframes zahlP{40%{transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%)) rotate(var(--zr,0deg)) scale(1.4);color:#fff}}
+
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:6;
+  padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);background:rgba(24,12,5,.92);border:1px solid rgba(230,190,110,.6);
+  color:#ffeec4;font:600 max(16px,calc(var(--u)*2.3))/1.25 var(--serif);text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#meldung.oben.an{transform:translate(-50%,-50%) rotate(180deg)}
+#meldung.oben{transform:translate(-50%,-50%) rotate(180deg) scale(.9)}
+#meldung small{display:block;font:500 max(13px,calc(var(--u)*1.6))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ende .elo2{margin-top:calc(var(--u)*1);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .elo2 b{color:var(--gold)}
+#ende .stand{font:700 max(22px,calc(var(--u)*3.4))/1.1 var(--serif);color:var(--gold);margin:calc(var(--u)*.6) 0}
+#steine.ohne .korn{transition:none}
