@@ -179,7 +179,7 @@ function stern(g, x, y, r) {
 function svgZeichnen() {
   const b = B(), n = b.reihen;
   svg.setAttribute('viewBox', `${-FR} ${-FR} ${10 + 2 * FR} ${n + 2 * FR}`);
-  let s = '<defs><filter id="lsch" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".05"/></filter>' +
+  let s = `<defs><filter id="lsch" filterUnits="userSpaceOnUse" x="-1" y="-1" width="12" height="${n + 2}"><feGaussianBlur stdDeviation=".05"/></filter>` +
     '<linearGradient id="holm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e3615"/><stop offset=".45" stop-color="#c88d4c"/><stop offset="1" stop-color="#6e4019"/></linearGradient></defs>';
   // Rutschen
   Object.entries(b.rutschen).forEach(([a, zz], i) => {
@@ -283,7 +283,7 @@ function starten() {
   G = {pl: liste, b: R.BRETTER[E.brett], genau: E.genau, pos: liste.map(() => 1), stat: liste.map(() => ({l: 0, r: 0})), dran: 0, busy: false, over: false, wuerfe: 0, schmal,
     ichSchmal: Math.max(0, liste.findIndex(p => p.cpu == null))};
   ende.classList.remove('an'); ende.innerHTML = '';
-  leistenBauen(); figurenBauen(); L = null; layout(); setzeFiguren(); leistenAktualisieren();
+  leistenBauen(); figurenBauen(); L = null; layout(); setzeFiguren(); leistenAktualisieren(); wuerfelZeigen(1 + Math.floor(Math.random() * 6));
   start.classList.add('weg'); setTimeout(() => { start.hidden = true; }, 450);
   spiel.classList.add('an');
   [200, 380, 560].forEach(t => setTimeout(ton.setzen, t * TEMPO));

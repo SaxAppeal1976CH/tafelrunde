@@ -2,7 +2,6 @@
 #brett{position:absolute;left:0;top:0}
 #holz{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--z,60px)*.3);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.5)}
 #felder{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#felder .schatten{filter:blur(calc(var(--z,60px)*.05))}
 #figuren{position:absolute;inset:0;pointer-events:none}
 
 .fig{position:absolute;left:var(--x);top:var(--y);width:calc(var(--z)*.5*var(--k,1));height:calc(var(--z)*.7*var(--k,1));transform:translate(-50%,-90%);

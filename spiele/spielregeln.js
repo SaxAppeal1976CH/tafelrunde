@@ -143,6 +143,27 @@ function dominoBild(steine, notiz) {
   if (notiz) inner += `<text x="${x + 6}" y="${8 + hW + 5}" font-size="15" font-weight="700" fill="#c0392b">${notiz}</text>`;
   return `<svg viewBox="0 0 ${W} ${2 * hW + 16}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${2 * hW + 16}" rx="8" fill="#1f4d36"/>${inner}</svg>`;
 }
+// Leiterspiel-Skizze: zwei Reihen à 5 Felder, Leiter 2 → 9, Rutsche 7 → 4
+function leiterBild() {
+  const W = 52, H = 52, x0 = 10, y0 = 10, mitte = (c, r) => [x0 + c * W + W / 2, y0 + r * H + H / 2];
+  let s = `<svg viewBox="0 0 ${x0 * 2 + 5 * W + 90} ${y0 * 2 + 2 * H}" aria-hidden="true"><rect x="0" y="0" width="${x0 * 2 + 5 * W}" height="${y0 * 2 + 2 * H}" rx="10" fill="#4a2c16"/>`;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) {
+    const nr = r === 1 ? c + 1 : 10 - c;
+    s += `<rect x="${x0 + c * W}" y="${y0 + r * H}" width="${W}" height="${H}" fill="${(r + c) % 2 ? '#d2ab72' : '#e2c08a'}" stroke="#7a5228" stroke-width="1"/>`;
+    s += `<text x="${x0 + c * W + 5}" y="${y0 + r * H + 14}" font-size="12" font-weight="600" fill="#6b4520">${nr}</text>`;
+  }
+  const [ax, ay] = mitte(1, 1), [bx, by] = mitte(1, 0);
+  s += `<path d="M${ax - 9} ${ay + 8}L${bx - 9} ${by - 8}M${ax + 9} ${ay + 8}L${bx + 9} ${by - 8}" stroke="#7a4a1e" stroke-width="4" stroke-linecap="round"/>`;
+  for (let y = by - 2; y < ay + 6; y += 10) s += `<path d="M${ax - 9} ${y}H${ax + 9}" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/>`;
+  const [cx, cy] = mitte(3, 0), [dx, dy] = mitte(3, 1);
+  s += `<path d="M${cx} ${cy}C${cx + 18} ${cy + 18} ${dx - 18} ${dy - 18} ${dx} ${dy}" fill="none" stroke="#8f2219" stroke-width="13" stroke-linecap="round"/>`;
+  s += `<path d="M${cx} ${cy}C${cx + 18} ${cy + 18} ${dx - 18} ${dy - 18} ${dx} ${dy}" fill="none" stroke="#e0675a" stroke-width="8" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#8f2219" stroke-width="2.5"/>`;
+  const lx = x0 * 2 + 5 * W + 8;
+  s += `<text x="${lx}" y="${y0 + 34}" font-size="14" font-weight="700" fill="#3d8a3d">Leiter:</text><text x="${lx}" y="${y0 + 50}" font-size="13" fill="#3d8a3d">2 → 9 hinauf</text>`;
+  s += `<text x="${lx}" y="${y0 + 78}" font-size="14" font-weight="700" fill="#c0392b">Rutsche:</text><text x="${lx}" y="${y0 + 94}" font-size="13" fill="#c0392b">7 → 4 hinunter</text>`;
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -421,6 +442,29 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+leiter: {titel: 'Leiterspiel', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Alle Figuren starten auf <b>Feld 1</b>. Wer zuerst das <b>letzte Feld</b> (50 oder 100, mit Stern) erreicht, gewinnt.',
+    'Die Felder laufen in <b>Schlangenlinien</b>: unten links beginnen, Reihe für Reihe hin und her nach oben.',
+    'Es ist ein reines <b>Glücksspiel</b> – ideal mit Kindern und für zwischendurch.')},
+  {t: 'Würfeln', h: ul(
+    'Wer dran ist, tippt den <b>Würfel</b> an. Er liegt neben dem Brett auf der Seite des Spielers am Zug und leuchtet in seiner Farbe.',
+    'Die Figur zieht von selbst so viele Felder weiter.',
+    'Computer-Spieler würfeln selbst.')},
+  {t: 'Leitern und Rutschen', h: bild(leiterBild(), 'Unten an der Leiter geht es hinauf, oben an der Rutsche (Ring) hinunter.') + ul(
+    'Endet dein Zug <b>unten an einer Leiter</b>, kletterst du hinauf.',
+    'Endet dein Zug <b>oben an einer Rutsche</b> (beim Ring), rutschst du hinunter.',
+    'Nur das Feld, auf dem du stehen bleibst, zählt – darüber ziehen schadet nicht.')},
+  {t: 'Ins Ziel', h: ul(
+    '<b>Genau treffen</b>: Du brauchst die genaue Zahl. Würfelst du mehr, ziehst du bis ins Ziel und <b>prallst</b> um den Rest zurück.',
+    '<b>Drüber reicht</b>: Jeder Wurf, der bis ins Ziel reicht, gewinnt – schnellere Partien.',
+    'Beides wählst du auf der Startkarte, ebenso das <b>kurze</b> (50) oder <b>lange</b> (100) Brett.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    '2 bis 6 Spieler, Menschen und Computer gemischt. Mehrere Figuren dürfen auf demselben Feld stehen.',
+    'In der Leiste siehst du das <b>Feld</b> jeder Figur und wie viele Leitern und Rutschen sie schon hatte.',
+    `Im Menü ${knopf('⋯')}: Neue Partie, Spielregeln.`)}
 ]},
 
 domino: {titel: 'Domino', kapitel: [

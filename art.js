@@ -245,10 +245,19 @@ window.ART = (() => {
   domino += R(24, 66, 48, 24, 5, 'hi l') + P('M48 69V87', 'l') + C(48, 78, 1.6, 'f');
   [[30, 72], [42, 72], [30, 84], [42, 84], [54, 72], [66, 84]].forEach(([x, y]) => { domino += C(x, y, 2.6, 'd'); });
 
+  // ---------- Leiterspiel: Brett mit Leiter, Rutsche und Figur ----------
+  let leiter = E(50, 92, 36, 3.4, 'sh');
+  leiter += R(14, 12, 72, 74, 8, 'c l');
+  leiter += P('M14 36.7H86M14 61.3H86M38 12V86M62 12V86', 'l t');
+  leiter += P('M22 78L40 20', 'l') + P('M32 81L50 23', 'l');
+  [0.18, 0.36, 0.54, 0.72, 0.9].forEach(t => { const x = 22 + 18 * t, y = 78 - 58 * t; leiter += P(`M${n(x)} ${n(y)}L${n(x + 10)} ${n(y + 3)}`, 'l t'); });
+  leiter += P('M70 22C84 38 58 52 72 76', 'l') + P('M64 22C78 38 52 52 66 76', 'l t') + C(67, 21, 5.5, 'l t');
+  leiter += E(58, 79, 5, 1.6, 'sh') + P('M54 79Q54 75 56.5 74L57.5 69Q55 67.5 56 65A3.4 3.4 0 1 1 62 65Q63 67.5 60.5 69L61.5 74Q64 75 64 79Q59 80.5 54 79Z', 'r');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter
   };
 })();
