@@ -520,6 +520,26 @@ schalter: {titel: 'Schalter-Rätsel', kapitel: [
   {t: 'Kniffe', h: ul(
     'Zweimal den gleichen Schalter drücken hebt sich auf – die <b>Reihenfolge spielt keine Rolle</b>.',
     'Arbeite Reihe für Reihe: Ist ein Licht oben aus, drücke den Schalter <b>direkt darunter</b>. So wandern die dunklen Lichter nach unten.')}
+]},
+
+tictac: {titel: 'Super-Tic-Tac-Toe', kapitel: [
+  {t: 'Aufbau', h: ul(
+    'Das grosse Feld besteht aus <b>neun kleinen</b> Tic-Tac-Toe-Feldern.',
+    'Ein Spieler setzt Kreuze, der andere Kreise. Abwechselnd wird ein Zeichen gesetzt.')},
+  {t: 'Der Kniff', h: ul(
+    'Die Stelle, an die du <b>im kleinen Feld</b> setzt, bestimmt, in welchem <b>kleinen Feld</b> der andere als Nächstes spielen muss.',
+    'Beispiel: Du setzt oben rechts in ein kleines Feld → der andere muss im kleinen Feld <b>oben rechts</b> spielen.',
+    'Ist dieses Feld schon entschieden oder voll, darf er <b>frei wählen</b>. Die erlaubten Felder leuchten in seiner Farbe.')},
+  {t: 'Gewinnen', h: ul(
+    'Drei eigene Zeichen in einer Linie gewinnen ein <b>kleines Feld</b> – es bekommt dein grosses Zeichen.',
+    'Drei gewonnene kleine Felder in einer Linie gewinnen das <b>ganze Spiel</b>.',
+    'Gibt es am Ende keine Linie, gewinnt, wer <b>mehr kleine Felder</b> hat. Gleich viele: unentschieden.')},
+  {t: 'Gegen den Computer', h: ul(
+    'Drei Stärken: <b>Leicht</b>, <b>Mittel</b> und <b>Stark</b> (rechnet tausende Partien im Voraus durch).',
+    'Partien mit Namen zählen für die Elo-Rangliste. Der Beginner wechselt bei jeder Revanche.')},
+  {t: 'Kniffe', h: ul(
+    'Schau vor jedem Zug, <b>wohin du den anderen schickst</b> – nie in ein Feld, das er sofort gewinnen kann.',
+    'Wer den anderen in ein entschiedenes Feld schickt, gibt ihm <b>freie Wahl</b>. Das ist meist ein Geschenk.')}
 ]}
 };
 
