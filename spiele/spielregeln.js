@@ -104,6 +104,24 @@ function kalahaBild(unten, oben, su, so, mark, pfeil) {
   if (pfeil) s += `<path d="${pfeil}" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return s + '</svg>';
 }
+// Wikinger-Schach-Skizze: Ausschnitt w×h Felder; t: a = Angreifer, v = Verteidiger, k = König, x = geschlagen, z = Zielpunkt, e = Burg/Thron
+function taflBild(w, h, teile, pfeil) {
+  const S = 34, M = 8;
+  let s = `<svg viewBox="${-M} ${-M} ${w * S + 2 * M} ${h * S + 2 * M}" aria-hidden="true"><rect x="${-M}" y="${-M}" width="${w * S + 2 * M}" height="${h * S + 2 * M}" rx="6" fill="#3b2414"/><rect x="0" y="0" width="${w * S}" height="${h * S}" fill="#cba572"/>`;
+  for (let i = 0; i <= w; i++) s += `<path d="M${i * S} 0V${h * S}" stroke="#5a2e10" stroke-width="1.2"/>`;
+  for (let i = 0; i <= h; i++) s += `<path d="M0 ${i * S}H${w * S}" stroke="#5a2e10" stroke-width="1.2"/>`;
+  teile.forEach(t => {
+    const x = t.x * S + S / 2, y = t.y * S + S / 2;
+    if (t.t === 'e') s += `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" fill="rgba(70,30,8,.4)" stroke="#c99a40" stroke-width="1.6"/><path d="M${x} ${y - 8}L${x + 8} ${y}L${x} ${y + 8}L${x - 8} ${y}Z" fill="none" stroke="#c99a40" stroke-width="1.4"/>`;
+    else if (t.t === 'a') s += `<circle cx="${x}" cy="${y}" r="12" fill="#2a2826" stroke="#b8824a" stroke-width="1.6"/>`;
+    else if (t.t === 'v') s += `<circle cx="${x}" cy="${y}" r="12" fill="#f4ead2" stroke="#8f7347" stroke-width="1.6"/>`;
+    else if (t.t === 'k') s += `<circle cx="${x}" cy="${y}" r="14" fill="#fbf3dd" stroke="#a77a28" stroke-width="2"/><path d="M${x - 7} ${y + 5}L${x - 8} ${y - 4}L${x - 3.5} ${y}L${x} ${y - 7}L${x + 3.5} ${y}L${x + 8} ${y - 4}L${x + 7} ${y + 5}Z" fill="#d6a648" stroke="#6b4512" stroke-width="1"/>`;
+    else if (t.t === 'x') s += `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>`;
+    else if (t.t === 'z') s += `<circle cx="${x}" cy="${y}" r="5" fill="#e0b44c" stroke="#5a3a0c" stroke-width="1"/>`;
+  });
+  if (pfeil) s += `<path d="${pfeil}" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -381,6 +399,33 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
   {t: 'So geht’s am Tisch', h: ul(
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+tafl: {titel: 'Wikinger-Schach', kapitel: [
+  {t: 'Ziel', h: bild(taflBild(7, 7, [{x: 0, y: 0, t: 'e'}, {x: 6, y: 0, t: 'e'}, {x: 0, y: 6, t: 'e'}, {x: 6, y: 6, t: 'e'}, {x: 3, y: 0, t: 'a'}, {x: 3, y: 1, t: 'a'}, {x: 3, y: 5, t: 'a'}, {x: 3, y: 6, t: 'a'}, {x: 0, y: 3, t: 'a'}, {x: 1, y: 3, t: 'a'}, {x: 5, y: 3, t: 'a'}, {x: 6, y: 3, t: 'a'}, {x: 3, y: 2, t: 'v'}, {x: 3, y: 4, t: 'v'}, {x: 2, y: 3, t: 'v'}, {x: 4, y: 3, t: 'v'}, {x: 3, y: 3, t: 'k'}]), 'Kleines Brett 7×7: in der Mitte der König auf dem Thron, in den Ecken die vier Burgen.') + ul(
+    'Zwei ungleiche Seiten: Die <b>Angreifer</b> (dunkel) sind in der Überzahl und beginnen. Die <b>Verteidiger</b> (hell) schützen ihren <b>König</b>.',
+    'Die Verteidiger gewinnen, wenn der König eine der <b>vier Ecken</b> erreicht.',
+    'Die Angreifer gewinnen, wenn sie den König <b>fangen</b>. Wer nicht mehr ziehen kann, verliert.')},
+  {t: 'Ziehen', h: bild(taflBild(5, 3, [{x: 0, y: 1, t: 'a'}, {x: 1, y: 1, t: 'z'}, {x: 2, y: 1, t: 'z'}, {x: 3, y: 1, t: 'z'}, {x: 4, y: 1, t: 'v'}, {x: 0, y: 0, t: 'z'}, {x: 0, y: 2, t: 'z'}]), 'Ein Stein zieht beliebig weit gerade – bis zum nächsten Stein.') + ul(
+    'Alle Steine, auch der König, ziehen <b>gerade wie ein Turm</b>: beliebig weit waagrecht oder senkrecht. Nicht schräg, nicht über andere Steine.',
+    'Auf dem <b>Thron</b> (Mitte) und in den <b>Ecken</b> darf nur der König stehen. Über den leeren Thron dürfen alle hinwegziehen.')},
+  {t: 'Schlagen', h: bild(taflBild(5, 3, [{x: 1, y: 1, t: 'a'}, {x: 2, y: 1, t: 'v'}, {x: 2, y: 1, t: 'x'}, {x: 3, y: 1, t: 'a'}, {x: 3, y: 0, t: 'z'}], 'M119 23V40M113 34L119 41L125 34'), 'Der Angreifer zieht neben den Verteidiger – eingeschlossen, geschlagen.') + ul(
+    'Ein Stein ist geschlagen, wenn ein Gegner ihn <b>zwischen zwei eigene Steine</b> nimmt – waagrecht oder senkrecht.',
+    'Die <b>Ecken</b> und der <b>leere Thron</b> helfen dabei wie ein gegnerischer Stein.',
+    'Wer selbst zwischen zwei Gegner zieht, ist <b>sicher</b>. Der König schlägt mit.')},
+  {t: 'Den König fangen', h: bild(taflBild(3, 3, [{x: 1, y: 0, t: 'a'}, {x: 0, y: 1, t: 'a'}, {x: 2, y: 1, t: 'a'}, {x: 1, y: 1, t: 'k'}, {x: 1, y: 2, t: 'a'}]), 'Auf oder neben dem Thron braucht es Angreifer auf allen vier Seiten.') + ul(
+    '<b>Klein und Mittel:</b> Der König fällt wie jeder Stein zwischen zwei Angreifern. Steht er aber <b>auf oder neben dem Thron</b>, braucht es Angreifer auf allen vier Seiten (der leere Thron zählt mit).',
+    '<b>Gross:</b> Der König muss immer auf allen vier Seiten umstellt sein. Am Rand kann er nicht gefangen werden.',
+    '<b>Unentschieden:</b> dreimal dieselbe Stellung oder 300 Züge ohne Entscheidung.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    '<b>Angreifer:</b> Sperre zuerst die Ecken ab – Steine schräg vor die Burgen stellen.',
+    '<b>Verteidiger:</b> Bewege den König früh. Öffnet er <b>zwei Wege</b> zu Ecken auf einmal, kann man nicht beide sperren.',
+    'Stelle keinen Stein neben einen Gegner, wenn auf der anderen Seite ein zweiter nachrücken kann.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Tippe einen eigenen Stein an – die möglichen <b>Zielfelder leuchten</b>. Dann das Ziel antippen oder den Stein hinziehen.',
+    'Eine <b>rot leuchtende Ecke</b> heisst: Der König hat freie Bahn dorthin.',
+    'Die Zahl in der Leiste zeigt, wie viele Steine du geschlagen hast.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
 ]},
 

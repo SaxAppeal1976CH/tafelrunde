@@ -226,10 +226,21 @@ window.ART = (() => {
   kalaha += KS(80, 55) + KS(82.2, 58.6) + KS(80.4, 62.6) + KS(18.4, 57) + KS(20, 61.4);
   kalaha += P('M44 30Q56 18 68 30', 'l') + P('M64 29.4L68 30L68.6 25.6', 'l') + C(68, 36, 2.2, 'f l t');
 
+  // ---------- Wikinger-Schach: 7×7-Brett, Burgecken, König mit Krone, Angreifer am Rand ----------
+  let tafl = E(50, 87, 36, 3, 'sh') + R(16, 14, 68, 68, 2, 'c l');
+  let tg = '';
+  for (let k = 1; k < 7; k++) { const v = 16 + k * 68 / 7; tg += `M${n(v)} 14V82M16 ${n(v)}H84`; }
+  tafl += P(tg, 't');
+  [[16, 14], [74.3, 14], [16, 72.3], [74.3, 72.3]].forEach(([x, y]) => { tafl += R(x + 1.6, y + 1.6, 6.5, 6.5, 0, 'f'); });
+  const TZ = i => 16 + (i + .5) * 68 / 7, TY = i => 14 + (i + .5) * 68 / 7;
+  [[3, 0], [3, 1], [3, 5], [3, 6], [0, 3], [1, 3], [5, 3], [6, 3]].forEach(([x, y]) => { tafl += C(TZ(x), TY(y), 3.7, 'd l t'); });
+  [[3, 2], [3, 4], [2, 3], [4, 3]].forEach(([x, y]) => { tafl += C(TZ(x), TY(y), 3.7, 'hi l t'); });
+  tafl += C(50, 48, 4.6, 'hi l') + P('M46.4 49.6L45.8 45L48 46.8L50 43.8L52 46.8L54.2 45L53.6 49.6Z', 'f');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl
   };
 })();
