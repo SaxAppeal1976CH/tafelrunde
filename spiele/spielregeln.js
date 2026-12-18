@@ -499,6 +499,27 @@ bildraetsel: {titel: 'Bilderrätsel', kapitel: [
   {t: 'Kniffe', h: ul(
     'Grosse Zahlen zuerst: Eine 8 in einer Zehnerreihe füllt die <b>mittleren 6 Felder</b> sicher.',
     'Ist eine Reihe fertig, alle übrigen Felder <b>ankreuzen</b> – das hilft bei den Spalten.')}
+]},
+
+schalter: {titel: 'Schalter-Rätsel', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Bring <b>alle Lichter zum Leuchten</b>.',
+    'Ein Schalter schaltet <b>sich selbst und seine Nachbarn</b> um: Was an ist, geht aus – was aus ist, geht an.')},
+  {t: 'Schalterarten', h: ul(
+    '<b>Kreuz</b>: sich selbst + oben, unten, links, rechts (die ersten Stufen).',
+    '<b>Schräg</b> (ab Stufe 19): sich selbst + die vier schrägen Nachbarn.',
+    '<b>Ring</b> (ab Stufe 41): nur die vier Nachbarn, sich selbst nicht.',
+    'Ab Stufe 25 sind die Arten gemischt. Die kleinen Punkte im Schalter zeigen, wen er mitschaltet.')},
+  {t: 'Stufen und Sterne', h: ul(
+    'Jede Stufe ist fest – für alle gleich – und wird nach und nach grösser.',
+    '<b>Ziel</b> = die kleinste mögliche Anzahl Züge. Genau so wenig: ★★★, bis 3 mehr: ★★, sonst ★.',
+    '<b>Rekord</b> = höchste gelöste Stufe.')},
+  {t: 'Knöpfe', h: ul(
+    `${knopf('↶')} nimmt den letzten Zug zurück, ${knopf('Tipp')} drückt den nächsten richtigen Schalter.`,
+    `${knopf('⟲')} beginnt die Stufe neu.`)},
+  {t: 'Kniffe', h: ul(
+    'Zweimal den gleichen Schalter drücken hebt sich auf – die <b>Reihenfolge spielt keine Rolle</b>.',
+    'Arbeite Reihe für Reihe: Ist ein Licht oben aus, drücke den Schalter <b>direkt darunter</b>. So wandern die dunklen Lichter nach unten.')}
 ]}
 };
 
