@@ -254,10 +254,19 @@ window.ART = (() => {
   leiter += P('M70 22C84 38 58 52 72 76', 'l') + P('M64 22C78 38 52 52 66 76', 'l t') + C(67, 21, 5.5, 'l t');
   leiter += E(58, 79, 5, 1.6, 'sh') + P('M54 79Q54 75 56.5 74L57.5 69Q55 67.5 56 65A3.4 3.4 0 1 1 62 65Q63 67.5 60.5 69L61.5 74Q64 75 64 79Q59 80.5 54 79Z', 'r');
 
+  // ---------- Solitär: rundes Brett mit Rinne, Kreuz aus Löchern, eine Kugel springt ----------
+  let solitaer = E(50, 93, 34, 3.2, 'sh') + C(50, 50, 40, 'c l') + C(50, 50, 35, 'l t');
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+    if (!((x >= 2 && x <= 4) || (y >= 2 && y <= 4))) continue;
+    const cx = 50 + (x - 3) * 9, cy = 50 + (y - 3) * 9, voll = !(x === 3 && y === 3) && !(x === 3 && y === 1) && !(x === 1 && y === 3) && !(x === 5 && y === 4) && !(x === 2 && y === 5);
+    solitaer += voll ? C(cx, cy, 3.5, 'f l t') + C(cx - 1.1, cy - 1.3, 1, 'hi') : C(cx, cy, 2.2, 'p');
+  }
+  solitaer += C(50, 50, 4.6, 'l t') + C(50, 68, 3.7, 'r') + C(48.9, 66.7, 1, 'hi') + P('M55 66Q66 59 55 52', 'l') + P('M58.6 51.4L55 52L56.8 55.3', 'l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer
   };
 })();

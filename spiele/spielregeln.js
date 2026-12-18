@@ -164,6 +164,20 @@ function leiterBild() {
   s += `<text x="${lx}" y="${y0 + 78}" font-size="14" font-weight="700" fill="#c0392b">Rutsche:</text><text x="${lx}" y="${y0 + 94}" font-size="13" fill="#c0392b">7 → 4 hinunter</text>`;
   return s + '</svg>';
 }
+// Solitär-Skizze: drei Löcher in einer Reihe – Kugel, Kugel, frei – und der Sprung
+function solitaerBild(teile) {
+  const W = 300, H = 112, xs = [60, 150, 240];
+  let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="8" y="28" width="${W - 16}" height="${H - 36}" rx="38" fill="#9a6436" stroke="#3a1f0c" stroke-width="2"/>`;
+  teile.forEach((t, i) => {
+    const x = xs[i], y = 70;
+    s += `<circle cx="${x}" cy="${y}" r="17" fill="#2a1408"/>`;
+    if (t === 'k' || t === 'x') s += `<circle cx="${x}" cy="${y}" r="15" fill="${t === 'x' ? '#c2364a' : '#2f62c9'}"/><circle cx="${x - 5}" cy="${y - 6}" r="4.5" fill="#fff" fill-opacity=".8"/>`;
+    if (t === 'x') s += `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+    if (t === 'z') s += `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ffd76a" stroke-width="3" stroke-dasharray="5 4"/>`;
+  });
+  s += `<path d="M${xs[0]} 46Q150 0 ${xs[2] - 6} 44" fill="none" stroke="#3d8a3d" stroke-width="4" stroke-linecap="round"/><path d="M${xs[2] - 20} 34L${xs[2] - 5} 45L${xs[2] - 23} 49" fill="none" stroke="#3d8a3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -442,6 +456,33 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+solitaer: {titel: 'Solitär', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Auf dem runden Brett liegen Glaskugeln in Löchern. Am Ende soll nur noch <b>eine Kugel</b> übrig sein.',
+    'Auf dem Kreuzbrett ist die Meisterleistung, wenn die letzte Kugel im <b>goldenen Loch</b> in der Mitte liegt.',
+    'Man spielt allein – gegen das Brett. Es gibt kein Glück, nur Überlegen.')},
+  {t: 'Springen', h: bild(solitaerBild(['k', 'x', 'z']), 'Die blaue Kugel springt über die rote ins freie Loch. Die rote rollt in die Rinne.') + ul(
+    'Eine Kugel springt <b>gerade</b> über eine <b>Nachbarkugel</b> in ein <b>freies Loch</b> direkt dahinter.',
+    'Die übersprungene Kugel kommt vom Brett und rollt in die <b>Rinne</b> am Rand.',
+    'Auf dem Kreuzbrett nur waagrecht und senkrecht, auf dem Dreieck auch schräg entlang der Linien.',
+    'Geht kein Sprung mehr, ist die Partie vorbei.')},
+  {t: 'Bedienen', h: ul(
+    'Kugel <b>antippen</b> – die möglichen Ziele leuchten golden. Dann das Ziel antippen.',
+    'Oder die Kugel einfach mit dem Finger ins Ziel <b>ziehen</b>.',
+    'Eine Kugel, die nicht springen kann, wackelt nur.')},
+  {t: 'Aufgaben', h: ul(
+    '<b>Acht Aufgaben</b>, vom kleinen Kreuz mit 6 Kugeln bis zum ganzen Brett mit 32 Kugeln, dazu das Dreieck.',
+    'Auf der Startkarte zeigt <b>✓</b> eine gelöste Aufgabe (eine Kugel), <b>★</b> die Meisterlösung (in der Mitte).',
+    'Für das ganze Brett merkt sich die Rangliste deine <b>wenigsten übrigen Kugeln</b>.')},
+  {t: 'Hilfe', h: ul(
+    `${knopf('Zurück')} nimmt den letzten Sprung zurück – so oft du willst.`,
+    `${knopf('Tipp')} rechnet einen Sprung aus, mit dem das Ziel noch erreichbar ist. Geht es nicht mehr, sagt er es dir.`,
+    'Merke: Kugeln am Rand früh abräumen, keine einzelnen Kugeln weit draussen stehen lassen.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Auf der Startkarte wählst du, wer spielt, und ob du <b>oben</b> oder <b>unten</b> am Tisch sitzt – das Brett dreht sich zu dir.',
+    `Im Menü ${knopf('⋯')}: Andere Aufgabe, Von vorn, Spielregeln.`)}
 ]},
 
 leiter: {titel: 'Leiterspiel', kapitel: [

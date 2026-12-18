@@ -1,0 +1,62 @@
+/* Solitär: rundes Kirschholzbrett mit Rinne, Glaskugeln */
+#brett{position:absolute;left:0;top:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;box-shadow:0 2.2vmin 5vmin rgba(0,0,0,.65),0 .4vmin 1vmin rgba(0,0,0,.5)}
+#ziele,#kugeln{position:absolute;inset:0;pointer-events:none}
+
+.kugel{position:absolute;left:0;top:0;width:var(--d,60px);height:var(--d,60px);transform:translate(-50%,-50%);z-index:2;
+  transition:left .5s cubic-bezier(.3,.7,.3,1),top .5s cubic-bezier(.3,.7,.3,1),transform .2s ease-out}
+.kugel svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.kugel::before{content:'';position:absolute;left:10%;top:38%;width:100%;height:78%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));transition:transform .2s,opacity .2s}
+.kugel.gewaehlt{transform:translate(-50%,-60%) scale(1.14);z-index:6}
+.kugel.gewaehlt::before{transform:translate(8%,16%) scale(1.05);opacity:.75}
+.kugel::after{content:'';position:absolute;inset:-13%;border-radius:50%;opacity:0;pointer-events:none}
+.kugel.gewaehlt::after{opacity:1;box-shadow:0 0 0 .32vmin rgba(255,222,140,.95),0 0 2.2vmin .5vmin rgba(255,196,90,.55);animation:kWahl 1.3s ease-in-out infinite}
+.kugel.tipp::after{box-shadow:0 0 0 .32vmin rgba(130,235,225,.95),0 0 2.4vmin .6vmin rgba(90,210,200,.6)}
+@keyframes kWahl{50%{opacity:.55}}
+.kugel.zieht{transition:none;transform:translate(-50%,-62%) scale(1.22);z-index:9}
+.kugel.springt{transition:none;z-index:9}
+.kugel.rinne{z-index:1}
+.kugel.wackel{animation:kWackel .36s ease}
+@keyframes kWackel{25%{transform:translate(-60%,-50%)}75%{transform:translate(-40%,-50%)}}
+.kugel.ein{animation:kEin .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--v,0s)}
+@keyframes kEin{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+.kugel.sieger{z-index:8;animation:kSieg .9s ease-in-out infinite}
+@keyframes kSieg{50%{transform:translate(-50%,-66%) scale(1.15)}}
+
+.ziel{position:absolute;width:calc(var(--d,60px)*1.08);height:calc(var(--d,60px)*1.08);transform:translate(-50%,-50%);border-radius:50%;
+  border:.36vmin solid rgba(255,224,140,.95);box-shadow:0 0 1.8vmin rgba(255,200,90,.7),inset 0 0 1.4vmin rgba(255,210,120,.55);animation:zPuls 1.1s ease-in-out infinite}
+.ziel.tipp{border-color:rgba(140,240,230,.95);box-shadow:0 0 1.8vmin rgba(90,210,200,.75),inset 0 0 1.4vmin rgba(120,230,220,.55)}
+@keyframes zPuls{50%{transform:translate(-50%,-50%) scale(.84);opacity:.65}}
+
+/* Werkzeuge in der Leiste */
+.wz{flex:none;display:flex;align-items:center;gap:calc(var(--u)*.8);padding:0 calc(var(--u)*2.2);border-radius:calc(var(--u)*1.6);border:1px solid rgba(230,190,110,.45);
+  background:linear-gradient(180deg,rgba(80,48,20,.55),rgba(20,10,4,.65));color:#f2dfae;font:600 max(14px,calc(var(--u)*1.9))/1 var(--sans,Jost,sans-serif);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.wz svg{width:max(18px,calc(var(--u)*2.6));height:max(18px,calc(var(--u)*2.6));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wz:disabled{opacity:.38}
+.wz.denkt svg{animation:wzDenk 1s linear infinite}
+@keyframes wzDenk{to{transform:rotate(360deg)}}
+.leiste.eng .wz span{display:none}
+.leiste.eng .wz{padding:0 calc(var(--u)*1.4)}
+.leiste>.menueK{flex:none;align-self:center;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);border-radius:50%;border:1px solid rgba(230,190,110,.45);background:rgba(0,0,0,.3);color:var(--gold);font-size:calc(var(--u)*2.4)}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leiste:not(.eng) .sp{flex-basis:calc(var(--u)*46)}
+
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:12;
+  padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);background:rgba(24,12,5,.93);border:1px solid rgba(230,190,110,.6);
+  color:#ffeec4;font:600 max(16px,calc(var(--u)*2.6))/1.25 var(--serif);text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#meldung.oben{transform:translate(-50%,-50%) rotate(180deg) scale(.9)}
+#meldung.oben.an{transform:translate(-50%,-50%) rotate(180deg)}
+#meldung small{display:block;font:500 max(13px,calc(var(--u)*1.7))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+
+/* Aufgaben auf der Startkarte */
+#start .aufgaben{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 8px}
+#start .aufgaben button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 9px;border-radius:14px;border:1px solid rgba(230,190,110,.28);
+  background:rgba(0,0,0,.22);color:#e9d3a0;font:inherit;min-width:0}
+#start .aufgaben button.an{border-color:rgba(255,214,130,.95);background:linear-gradient(180deg,rgba(120,80,30,.5),rgba(40,20,6,.5));box-shadow:0 0 0 1px rgba(255,214,130,.4),0 0 18px rgba(255,190,90,.25)}
+#start .aufgaben svg{width:min(76px,15vw);height:auto;display:block}
+#start .aufgaben b{font:600 13px/1.15 var(--sans,Jost,sans-serif);color:#fff0c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#start .aufgaben small{font-size:11.5px;color:#c8a868;white-space:nowrap}
+#start .aufgaben small i{font-style:normal;color:#ffd76a;font-weight:600}
+@media (max-width:520px){#start .aufgaben{gap:6px}#start .aufgaben b{font-size:11px}#start .aufgaben small{font-size:10px}}
+#ende .rek{margin-top:calc(var(--u)*1.2);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}

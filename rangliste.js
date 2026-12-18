@@ -8,12 +8,12 @@ const SPIELE = {
   minen: {n: 'Minensuche', r: 'zeit'}, zahlen: {n: 'Zahlenschieber', r: 'punkte'}, sudoku: {n: 'Sudoku', r: 'zeit'}, bildraetsel: {n: 'Bilderrätsel', r: 'zeit'},
   schalter: {n: 'Schalter-Rätsel', r: 'stufe'}, tictac: {n: 'Super-Tic-Tac-Toe'}, aufgaben: {n: 'Schach-Aufgaben', r: 'stufe'}, farbfolge: {n: 'Farbfolge', r: 'punkte'},
   vier: {n: 'Vier in einer Reihe'}, reversi: {n: 'Reversi'}, go: {n: 'Go'}, kalaha: {n: 'Kalaha'}, tafl: {n: 'Wikinger-Schach'}, domino: {n: 'Domino'},
-  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'zuege'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}
+  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}
 };
-const TIEF = {zeit: true, zuege: true}; // weniger ist besser
+const TIEF = {zeit: true, zuege: true, rest: true}; // weniger ist besser
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const zeit = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
-const fmt = (r, v) => r === 'zeit' ? zeit(v) : r === 'zuege' ? v + ' Züge' : r === 'stufe' ? 'Stufe ' + v : String(v);
+const fmt = (r, v) => r === 'zeit' ? zeit(v) : r === 'zuege' ? v + ' Züge' : r === 'stufe' ? 'Stufe ' + v : r === 'rest' ? (v === 1 ? '1 Kugel' : v + ' Kugeln') : String(v);
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const alle = () => { try { return JSON.parse(localStorage.getItem('tafelrunde.spieler') || '[]'); } catch (e) { return []; } };
 const summe = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
