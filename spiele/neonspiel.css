@@ -50,3 +50,16 @@
 .fbar.cpu .pkopf .nknopf{display:none}
 .pkopf .nknopf.an{background:linear-gradient(160deg,rgba(255,95,122,.55),rgba(150,90,255,.4));border-color:#ff8aa0;color:#fff;box-shadow:0 0 18px rgba(255,95,122,.5)}
 @media (max-width:640px){.pads{gap:6px}.pad{width:46px;height:46px}}
+
+/* Ziffernfeld (Sudoku u. a.): Brett + Zifferntasten nebeneinander oder untereinander */
+.sinnen{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.2vmin,30px)}
+.sinnen.hoch{flex-direction:column}
+.ziffern{display:grid;grid-template-columns:repeat(3,var(--z));gap:calc(var(--z) * .14)}
+.sinnen.hoch .ziffern{grid-template-columns:repeat(6,var(--z))}
+.zf{width:var(--z);height:var(--z);border-radius:calc(var(--z) * .24);border:1.5px solid rgba(126,232,255,.4);background:rgba(16,28,70,.78);color:#eaf6ff;
+  font:600 calc(var(--z) * .52)/1 "Jost",sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s,opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.zf:active{transform:scale(.92)}
+.zf.voll{opacity:.22}
+.zf svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.zf.an{background:linear-gradient(160deg,rgba(62,230,255,.5),rgba(150,90,255,.42));color:#fff;border-color:#7ee8ff;box-shadow:0 0 20px rgba(62,230,255,.45)}
+.pfeld.cpu .ziffern{opacity:.35;pointer-events:none}

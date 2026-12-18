@@ -457,6 +457,28 @@ zahlen: {titel: 'Zahlenschieber', kapitel: [
   {t: 'Kniffe', h: ul(
     'Halte die <b>grösste Zahl in einer Ecke</b> und baue die nächstkleineren daneben auf.',
     'Wische möglichst nur in <b>zwei oder drei Richtungen</b> – so bleibt die Ecke stabil.')}
+]},
+
+sudoku: {titel: 'Sudoku', kapitel: [
+  {t: 'Regel', h: ul(
+    'Das Feld hat 9 Reihen, 9 Spalten und 9 Kästchen (3 × 3, dick umrandet).',
+    'Fülle die leeren Felder so, dass in <b>jeder Reihe</b>, <b>jeder Spalte</b> und <b>jedem Kästchen</b> die Ziffern <b>1 bis 9 genau einmal</b> vorkommen.',
+    'Jedes Rätsel hat genau <b>eine</b> Lösung – Raten ist nie nötig.')},
+  {t: 'Bedienung', h: ul(
+    '<b>Feld antippen</b>, dann eine <b>Ziffer</b> wählen. Nochmals die gleiche Ziffer: wieder weg.',
+    'Der <b>Stift</b> schaltet Notizen ein: kleine Ziffern als Gedächtnisstütze. Der <b>Radierer</b> leert das Feld.',
+    'Falsche Ziffern werden <b>rot</b>. Ist eine Ziffer neunmal richtig gesetzt, wird ihre Taste blass.',
+    'Vorgegebene Ziffern sind weiss, deine eigenen hellblau.')},
+  {t: 'Allein', h: ul(
+    'Drei Stufen: Leicht, Mittel, Schwer. <b>Rekord</b> = schnellste Zeit auf <b>Mittel</b> ohne Tipp.',
+    `${knopf('Tipp')} setzt die richtige Ziffer ins gewählte Feld (oder in ein beliebiges).`)},
+  {t: 'Zu zweit und gegen den Computer', h: ul(
+    'Beide bekommen <b>das gleiche Sudoku</b>, jeder auf seiner Seite. Nach dem Countdown geht es los.',
+    'Wer zuerst <b>alles richtig</b> hat, gewinnt.',
+    'Der Computer löst in drei Tempi: Gemütlich, Flott, Blitz.')},
+  {t: 'Kniffe', h: ul(
+    'Suche eine Ziffer, die in einem Kästchen nur noch an <b>einer</b> Stelle passt.',
+    'Oder ein Feld, in das nur noch <b>eine</b> Ziffer passt – Notizen helfen dabei.')}
 ]}
 };
 
