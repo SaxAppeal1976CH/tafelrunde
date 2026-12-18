@@ -371,6 +371,29 @@ lichtstrahl: {titel: 'Lichtstrahl', kapitel: [
     `${knopf('Tipp')} dreht einen falsch stehenden Spiegel richtig und lässt ihn kurz aufleuchten.`,
     `${knopf('↺')} stellt die Stufe auf den Anfang zurück.`,
     'Tipp: Verfolge den Strahl von der Quelle aus und richte <b>Spiegel für Spiegel</b> nach dem nächsten Kristall.')}
+]},
+
+leitungen: {titel: 'Leitungen', kapitel: [
+  {t: 'Ziel', h: ul(
+    'In der Mitte sitzt die <b>Stromquelle</b> (Blitz). Die Kacheln tragen Leitungsstücke: gerade, Kurven, Abzweiger und Kreuzungen.',
+    'Drehe die Kacheln so, dass <b>alle Leitungen verbunden</b> sind und <b>jede Lampe leuchtet</b>.',
+    'Alles, was am Strom hängt, leuchtet hellblau. Ist alles verbunden, wird das ganze Netz golden.')},
+  {t: 'So wird gespielt', h: ul(
+    '<b>Kachel antippen</b>: Sie dreht sich um eine Vierteldrehung nach rechts.',
+    '<b>Lange drücken</b>: Die Kachel wird <b>gesperrt</b> (violett) und dreht sich nicht mehr aus Versehen. Nochmals lange drücken löst die Sperre.',
+    'Kein Leitungsende darf ins Leere zeigen. Lampen sind immer Endstücke.')},
+  {t: 'Allein', h: ul(
+    'Die Zeit läuft ab dem Start. Drei Grössen: Klein, Mittel, Gross.',
+    '<b>Rekord</b> = schnellste Zeit auf Grösse <b>Mittel</b> ohne Tipp – sichtbar in der Rangliste.',
+    `${knopf('Tipp')} dreht eine falsche Kachel richtig und sperrt sie. ${knopf('↺')} gibt ein neues Rätsel.`)},
+  {t: 'Zu zweit und gegen den Computer', h: ul(
+    'Beide bekommen <b>genau das gleiche Rätsel</b>, jeder auf seiner Seite.',
+    'Nach dem Countdown gilt: Wer zuerst <b>alle Lampen</b> zum Leuchten bringt, gewinnt.',
+    'Der Computer spielt in drei Stärken: Leicht, Mittel, Stark.',
+    'Am Tisch sitzt ihr euch gegenüber; der zweite Spieler hat seine Seite oben, zu ihm gedreht.')},
+  {t: 'Kniffe', h: ul(
+    'Kacheln am <b>Rand</b> und in den <b>Ecken</b> haben wenig Möglichkeiten – dort anfangen.',
+    'Eine Kachel neben der Quelle, die schon richtig ist: <b>sperren</b>. So wächst das Netz Schritt für Schritt.')}
 ]}
 };
 

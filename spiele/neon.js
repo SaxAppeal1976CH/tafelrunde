@@ -171,5 +171,30 @@ function hud(cfg, klick) {
   return {set(k, v) { document.querySelectorAll(`.nhud .hwert[data-k="${k}"] b`).forEach(b => { b.textContent = v; }); }};
 }
 
-window.Neon = {startkarte, menue, ende, rekord, geloest, duell, gegenueber, zeit, ICON, knopf, FARBEN, cap, hud};
+// Flächen für 1 oder 2 Spieler: gegenüber (Spieler 2 oben, gedreht) oder nebeneinander
+function felder(n, gg = gegenueber()) {
+  const W = innerWidth, H = innerHeight;
+  if (n === 1) return [{x: 0, y: 0, w: W, h: H, rot: 0}];
+  if (gg) return [{x: 0, y: H / 2, w: W, h: H / 2, rot: 0}, {x: 0, y: 0, w: W, h: H / 2, rot: 180}];
+  if (W >= H) return [{x: 0, y: 0, w: W / 2, h: H, rot: 0}, {x: W / 2, y: 0, w: W / 2, h: H, rot: 0}];
+  return [{x: 0, y: H / 2, w: W, h: H / 2, rot: 0}, {x: 0, y: 0, w: W, h: H / 2, rot: 0}];
+}
+// Fingerpunkt in Koordinaten einer (evtl. gedrehten) Fläche
+function lokal(e, elm, rot) {
+  const r = elm.getBoundingClientRect();
+  return rot ? [r.right - e.clientX, r.bottom - e.clientY] : [e.clientX - r.left, e.clientY - r.top];
+}
+// Kopfzeile eines Spielerfelds: Name, Werte, Menü
+function kopf(sp, werte, extra = []) {
+  return `<div class="pkopf"><div class="pname"><i style="--f:${sp.farbe}"></i><b>${esc(sp.name)}</b></div>` +
+    werte.map(w => `<div class="hwert" data-k="${w.k}"><small>${esc(w.n)}</small><b>–</b></div>`).join('') + extra.map(b => knopf(b.a, b.icon, b.n)).join('') + knopf('menue', 'menue', 'Menü') + '</div>';
+}
+function banner(t, ziel = document.body, dauer = 1.1) {
+  let b = ziel.querySelector(':scope > .nbanner'); if (!b) { b = el('div', 'nbanner'); ziel.appendChild(b); }
+  b.textContent = t; b.classList.remove('an'); void b.offsetWidth; b.classList.add('an');
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('an'), dauer * 1000);
+}
+const pausiert = () => document.hidden || !!document.querySelector('.pmenue, .rg, .ovl.on, .nende');
+
+window.Neon = {startkarte, menue, ende, rekord, geloest, duell, gegenueber, zeit, ICON, knopf, FARBEN, cap, hud, felder, lokal, kopf, banner, pausiert};
 })();

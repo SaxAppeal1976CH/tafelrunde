@@ -15,3 +15,18 @@
   pointer-events:none;color:#fff;text-shadow:0 0 18px #3ee6ff,0 0 44px #b86bff;opacity:0;transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1)}
 .nbanner.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media (max-width:640px){.nhud{gap:6px;padding:6px 8px}.hwert{min-width:0;padding:2px 4px}.nhud .nknopf{width:42px;height:42px;border-radius:12px}}
+
+/* Spielerfelder (allein oder Duell): Spielfeld + Kopfzeile zum Spieler hin */
+#spiel{position:fixed;inset:0;z-index:5;-webkit-user-select:none;user-select:none}
+.pfeld{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.2vmin,14px);opacity:0;transition:opacity .4s}
+.pfeld.an{opacity:1}
+.pfeld canvas{display:block;touch-action:none}
+.pfeld .nbanner{position:absolute}
+.pkopf{display:flex;align-items:center;gap:clamp(6px,1.2vmin,14px);padding:5px 8px 5px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(24,36,80,.78),rgba(8,12,32,.86));
+  border:1px solid rgba(110,210,255,.3);box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:100%}
+.pname{display:flex;align-items:center;gap:8px;min-width:0;margin-right:4px}
+.pname i{width:14px;height:14px;border-radius:50%;background:var(--f);box-shadow:0 0 10px var(--f);flex:none}
+.pname b{font:600 max(15px,2vmin)/1.1 "Jost",sans-serif;color:#e6f2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+.pfeld.sieg .pkopf{border-color:#ffd25f;box-shadow:0 0 30px rgba(255,210,95,.45)}
+.pfeld.cpu .pkopf .nknopf{display:none}
+@media (max-width:640px){.pkopf{gap:4px;padding:4px 6px 4px 10px}.pname b{max-width:28vw}}
