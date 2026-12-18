@@ -184,10 +184,24 @@ window.ART = (() => {
     poker += P(`M${n(34 + c * 12.3)} ${n(ty + s * 4.25)}L${n(34 + c * 15.2)} ${n(ty + s * 5.2)}`, 'l');
   }
 
+  // ---------- Vier in einer Reihe: stehender Rahmen, schräge Viererlinie, ein Stein fällt ----------
+  let vier = E(50, 91, 36, 3.6, 'sh');
+  vier += R(17, 86, 11, 5, 1.2, 'f l t') + R(72, 86, 11, 5, 1.2, 'f l t');
+  vier += R(12, 32, 76, 56, 4.5, 'd l') + R(15.5, 35.5, 69, 49, 3, 'l t');
+  const VX = c => 23.5 + c * 13.25, VY = r => 79 - r * 13.2;
+  const VB = {'0,0': 'c', '1,1': 'c', '2,2': 'c', '3,3': 'c', '1,0': 'r', '2,0': 'r', '2,1': 'r', '3,0': 'c', '3,1': 'r', '3,2': 'r', '4,0': 'r', '4,1': 'c', '0,1': 'r'};
+  for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) {
+    const k = VB[c + ',' + r];
+    vier += C(VX(c), VY(r), 5.1, k ? k + ' l t' : 'p l t');
+    if (k === 'c') vier += C(VX(c), VY(r), 2.4, 'l t');
+  }
+  vier += P(`M${n(VX(0) - 4)} ${n(VY(0) + 4)}L${n(VX(3) + 4)} ${n(VY(3) - 4)}`, 'l');
+  vier += C(VX(4), 17, 5.4, 'c l t') + C(VX(4), 17, 2.5, 'l t') + P(`M${n(VX(4))} 3.5V8.5M${n(VX(4) - 5)} 6V9.5M${n(VX(4) + 5)} 6V9.5`, 'l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier
   };
 })();

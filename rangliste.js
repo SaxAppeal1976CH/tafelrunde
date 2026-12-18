@@ -3,7 +3,7 @@
 'use strict';
 const SPIELE = {
   schach: {n: 'Schach'}, muehle: {n: 'Mühle'}, eile: {n: 'Eile mit Weile'}, wuerfel: {n: 'Fünf Würfel', r: 'punkte'}, dame: {n: 'Dame'},
-  backgammon: {n: 'Backgammon'}, halma: {n: 'Halma'}, carrom: {n: 'Carrom'}, paare: {n: 'Paare finden'}, puzzle: {n: 'Puzzle', r: 'zeit'},
+  backgammon: {n: 'Backgammon'}, halma: {n: 'Halma'}, carrom: {n: 'Carrom'}, vier: {n: 'Vier in einer Reihe'}, paare: {n: 'Paare finden'}, puzzle: {n: 'Puzzle', r: 'zeit'},
   bloecke: {n: 'Fallblöcke', r: 'punkte'}, lichtstrahl: {n: 'Lichtstrahl', r: 'stufe'}, leitungen: {n: 'Leitungen', r: 'zeit'}, farbflut: {n: 'Farbflut', r: 'zuege'},
   minen: {n: 'Minensuche', r: 'zeit'}, zahlen: {n: 'Zahlenschieber', r: 'punkte'}, sudoku: {n: 'Sudoku', r: 'zeit'}, bildraetsel: {n: 'Bilderrätsel', r: 'zeit'},
   schalter: {n: 'Schalter-Rätsel', r: 'stufe'}, tictac: {n: 'Super-Tic-Tac-Toe'}, aufgaben: {n: 'Schach-Aufgaben', r: 'stufe'}, farbfolge: {n: 'Farbfolge', r: 'punkte'},

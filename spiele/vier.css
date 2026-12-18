@@ -1,0 +1,52 @@
+/* Vier in einer Reihe: stehender Holzrahmen mit Löchern, gedrechselte Steine fallen von oben hinein */
+#brett{position:absolute;--q:100px;--d:88px;--fr:32px;--dz:115px;transform-origin:50% 50%;transition:opacity .4s}
+#rueck{position:absolute;left:0;right:0;top:var(--dz);bottom:0;border-radius:calc(var(--fr)*.55);
+  background:radial-gradient(ellipse at 50% 35%,#2c180c,#120703 70%,#080301)}
+#steine{position:absolute;inset:0}
+#holz{position:absolute;left:0;top:var(--dz);pointer-events:none;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
+#marken{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#spalten{position:absolute;inset:0;display:block}
+#spalten .sc{position:absolute;top:0;bottom:0;width:var(--q);touch-action:none;-webkit-tap-highlight-color:transparent}
+
+/* Stein: von vorn gesehen, Drechselrillen */
+.st{position:absolute;left:0;top:0;width:var(--d);height:var(--d);transform:translate3d(var(--px),var(--py),0);pointer-events:none}
+.st .s{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.5),rgba(255,255,255,0) 30%),
+    radial-gradient(circle,rgba(0,0,0,0) 54%,rgba(0,0,0,.18) 60%,rgba(0,0,0,0) 66%),
+    repeating-radial-gradient(circle,var(--a) 0 8%,var(--r) 8.6% 10%,var(--a) 10.6% 19%),var(--a);
+  box-shadow:inset 0 0 0 calc(var(--d)*.035) var(--k),inset 0 calc(var(--d)*-.07) calc(var(--d)*.12) rgba(0,0,0,.35),inset 0 calc(var(--d)*.05) calc(var(--d)*.08) rgba(255,255,255,.18)}
+.st.p1{--a:#f1dfb6;--r:#cdb07a;--k:#9c7a46}
+.st.p2{--a:#a4291f;--r:#7c1810;--k:#4e0c06}
+.st.p2 .s{background:radial-gradient(circle at 36% 30%,rgba(255,200,180,.45),rgba(255,255,255,0) 30%),
+    radial-gradient(circle,rgba(0,0,0,0) 54%,rgba(0,0,0,.22) 60%,rgba(0,0,0,0) 66%),
+    repeating-radial-gradient(circle,var(--a) 0 8%,var(--r) 8.6% 10%,var(--a) 10.6% 19%),var(--a)}
+.st.fall{will-change:transform}
+.st.land .s{animation:land .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes land{30%{transform:translateY(calc(var(--d)*-.1))}60%{transform:translateY(calc(var(--d)*.02))}}
+.st.weg{transition:opacity .35s;opacity:0}
+.st.sieg .s{animation:siegS 1.1s ease-in-out infinite}
+@keyframes siegS{50%{filter:brightness(1.35) drop-shadow(0 0 calc(var(--d)*.2) rgba(255,220,130,.95))}}
+
+/* schwebender Stein über der Spalte */
+.st.geist{transition:transform .18s cubic-bezier(.3,.7,.3,1),opacity .25s;z-index:3}
+.st.geist .s{animation:schwebe 1.8s ease-in-out infinite}
+.st.geist.ruhe{opacity:.55}
+.st.geist.aus{opacity:0}
+.st.geist.voll .s{animation:wackelG .35s}
+@keyframes schwebe{50%{transform:translateY(calc(var(--d)*-.06))}}
+@keyframes wackelG{25%{transform:translateX(-8%)}75%{transform:translateX(8%)}}
+
+/* Landestelle: der Stein zeigt sich blass im Loch, in das er fallen wird */
+.st.ziel{opacity:.38;transition:opacity .18s}
+.st.ziel.aus{opacity:0}
+
+#marken .letzt{fill:none;stroke:rgba(255,225,140,.9);stroke-width:3;stroke-dasharray:6 6}
+#marken .tipp{fill:rgba(120,220,255,.25);stroke:rgba(140,230,255,.95);stroke-width:4}
+#marken .siegL{stroke:#ffe08a;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(255,210,110,.95))}
+#marken .siegL{stroke-dasharray:1;stroke-dashoffset:1;animation:zieh .6s .15s ease-out forwards}
+@keyframes zieh{to{stroke-dashoffset:0}}
+#marken .siegR{fill:none;stroke:#ffe08a;stroke-width:4}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .stein{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.12em;margin-right:.3em;background:var(--a);box-shadow:inset 0 0 0 2px var(--k)}
+#ende .elo2{margin-top:calc(var(--u)*1);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .elo2 b{color:var(--gold)}

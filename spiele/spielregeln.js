@@ -67,6 +67,17 @@ function carromBild() {
   s += '<circle cx="92" cy="173" r="10" fill="#fffdf6" stroke="#4060a0" stroke-width="2"/><path d="M92 173L81 191" stroke="#2b1a10" stroke-width="1.5" opacity=".5"/><circle cx="81" cy="192" r="5" fill="#e0b44c"/>';
   return s + '<defs><marker id="rgPf3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs></svg>';
 }
+// Vier in einer Reihe: 7×6-Rahmen mit einer schrägen Viererlinie
+function vierBild() {
+  const S = 30, X = c => 22 + c * S, Y = r => 22 + (5 - r) * S;
+  const B = {'1,0': 1, '2,1': 1, '3,2': 1, '4,3': 1, '2,0': 2, '3,0': 2, '3,1': 2, '4,0': 2, '4,1': 1, '4,2': 2, '5,0': 1};
+  let s = `<svg viewBox="0 0 ${14 + 7 * S + 14} ${14 + 6 * S + 14}" aria-hidden="true"><rect width="${28 + 7 * S}" height="${28 + 6 * S}" rx="10" fill="#8a5a32"/>`;
+  for (let c = 0; c < 7; c++) for (let r = 0; r < 6; r++) {
+    const p = B[c + ',' + r];
+    s += `<circle cx="${X(c)}" cy="${Y(r)}" r="11.5" fill="${p === 1 ? '#f4e6c4' : p === 2 ? '#a8352a' : '#2a160b'}" stroke="${p === 1 ? '#a88654' : p === 2 ? '#5e1009' : '#1a0c05'}" stroke-width="1.5"/>`;
+  }
+  return s + `<path d="M${X(1) - 8} ${Y(0) + 8}L${X(4) + 8} ${Y(3) - 8}" stroke="#e0a020" stroke-width="4" stroke-linecap="round" opacity=".9"/></svg>`;
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -325,6 +336,26 @@ puzzle: {titel: 'Puzzle', kapitel: [
     `Zuerst die <b>Ränder und Ecken</b> – dafür gibt es ${knopf('Ränder zuerst')}.`,
     `${knopf('Vorlage')} blendet das Bild schwach auf der Tafel ein.`,
     'Teile nach <b>Farben</b> sortieren: Himmel zu Himmel, Wasser zu Wasser.')}
+]},
+
+vier: {titel: 'Vier in einer Reihe', kapitel: [
+  {t: 'Ziel', h: bild(vierBild(), 'Hell hat vier schräg in einer Linie') + ul(
+    'Bring als Erster <b>vier eigene Steine in eine Linie</b> – waagrecht, senkrecht oder schräg.',
+    'Der Rahmen hat <b>7 Spalten</b> und <b>6 Reihen</b>. Jeder hat 21 Steine. <b>Hell</b> beginnt.')},
+  {t: 'So wird gespielt', h: ul(
+    'Abwechselnd wirft jeder <b>einen Stein</b> oben in eine Spalte.',
+    'Der Stein <b>fällt ganz nach unten</b> – bis auf den Boden oder auf den obersten Stein der Spalte.',
+    'Ist eine Spalte voll, geht dort nichts mehr hinein.',
+    'Ist der ganze Rahmen voll und niemand hat vier, endet die Partie <b>unentschieden</b>.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Die <b>mittlere Spalte</b> ist die wertvollste: Durch sie gehen die meisten Viererlinien.',
+    'Schau vor jedem Zug: <b>Kann der Gegner im nächsten Zug gewinnen?</b> Dann zuerst dort hinein.',
+    'Lege nie einen Stein <b>direkt unter</b> eine Stelle, an der dein Gegner vier hätte – sonst setzt er obendrauf.',
+    'Stark sind <b>zwei Drohungen auf einmal</b>: Der Gegner kann nur eine verhindern.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
+    'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
 ]},
 
 bloecke: {titel: 'Fallblöcke', kapitel: [
