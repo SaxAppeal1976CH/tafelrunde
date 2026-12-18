@@ -84,6 +84,7 @@ welt.addEventListener('click', e => {
   }
   const a = b.dataset.a; ton.knopf();
   if (a === 'holz') {
+    if (window.Sperre) window.Sperre.zu();
     document.body.classList.add('weg', 'zuholz');
     setTimeout(() => location.replace('index.html?state=menu'), 420);
   } else if (a === 'modus') { TS.setzen(!TS.solo, TS.seite); umbauen(); }
@@ -101,6 +102,12 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(aufbauen, 1
 try { localStorage.setItem('tafelrunde.welt', 'zukunft'); } catch (e) { /* ohne Speicher */ }
 T.start();
 aufbauen();
+// direkt geöffnet ohne Passwort: zuerst fragen, sonst zurück in die Holz-Welt
+if (window.Sperre && !window.Sperre.frei()) {
+  window.Sperre.fragen({neon: true, voll: true, abbrechen: 'Zurück', rot: TS.solo && TS.seite === 180 ? 180 : 0}).then(ok => {
+    if (!ok) location.replace('index.html?state=menu');
+  });
+}
 window.__ready = true;
 window.__zukunft = {GAMES, FERTIG, aufbauen};
 })();

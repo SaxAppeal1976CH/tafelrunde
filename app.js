@@ -961,8 +961,11 @@ btnClose.addEventListener('click', () => { sfx.knock(); closeBox(); });
 btnExit.addEventListener('click', beenden);
 btnRang.addEventListener('click', () => { sfx.knock(); if (window.Rangliste) window.Rangliste.zeigen(S.rot || 0); });
 // Zukunft: moderne Knobelspiele im Neon-Look
-btnZukunft.addEventListener('click', () => {
-  sfx.knock(); document.body.classList.add('zurzukunft');
+btnZukunft.addEventListener('click', async () => {
+  sfx.knock();
+  // Sperre: erst mit dem Passwort geht es in die Zukunft
+  if (window.Sperre && !(await window.Sperre.fragen({rot: S.rot || 0}))) return;
+  document.body.classList.add('zurzukunft');
   setTimeout(() => location.replace('zukunft.html'), 480);
 });
 btnSound.addEventListener('click', () => {
