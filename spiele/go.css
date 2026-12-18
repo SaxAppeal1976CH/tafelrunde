@@ -1,0 +1,74 @@
+/* Go: helles Brett mit feiner gerader Maserung, Tuschelinien, Schiefer- und Muschelsteine */
+#brett{position:absolute;--q:40px;--rand:40px;touch-action:none}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--q)*.18);box-shadow:0 26px 44px rgba(0,0,0,.6),0 4px 0 #6d4318}
+#gebiet,#marken,#steine{position:absolute;inset:0;pointer-events:none}
+#gebiet{z-index:1}
+#steine{z-index:2}
+#marken{z-index:3}
+.st,.mk,.gb{position:absolute;left:0;top:0;width:var(--q);height:var(--q);
+  transform:translate3d(calc(var(--rand) + var(--q) * (var(--x) - .5)),calc(var(--rand) + var(--q) * (var(--y) - .5)),0)}
+
+/* Steine */
+.st .in{position:absolute;inset:2.5%;border-radius:50%;box-shadow:calc(var(--q)*.03) calc(var(--q)*.07) calc(var(--q)*.09) rgba(0,0,0,.5)}
+.st.p1 .in{background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.34),rgba(255,255,255,0) 30%),
+  radial-gradient(circle at 50% 50%,#2c2c30 0 55%,#141417 100%)}
+.st.p2 .in{background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 34%),
+  repeating-linear-gradient(100deg,rgba(0,0,0,0) 0 9%,rgba(150,140,120,.09) 9.5% 11%),
+  radial-gradient(circle at 50% 50%,#f8f6ef 0 58%,#d9d4c6 100%)}
+.st.neu .in{animation:setz .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes setz{from{transform:scale(1.35);opacity:0}}
+.st.weg .in{animation:raus .45s ease-in forwards}
+@keyframes raus{to{transform:scale(.4) translateY(calc(var(--q)*-.4));opacity:0}}
+.st.geist{opacity:.5}
+.st.tot .in{opacity:.42}
+.st.tot::after{content:"";position:absolute;left:30%;top:30%;width:40%;height:40%;
+  background:linear-gradient(45deg,transparent 43%,#c0392b 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#c0392b 43% 57%,transparent 57%)}
+
+/* Fadenkreuz beim Zielen */
+.kreuz{position:absolute;background:rgba(40,150,220,.55);pointer-events:none;z-index:1}
+.kreuz.h{left:var(--rand);right:var(--rand);height:max(2px,calc(var(--q)*.06));
+  top:calc(var(--rand) + var(--q) * var(--y) - max(1px,calc(var(--q)*.03)))}
+.kreuz.v{top:var(--rand);bottom:var(--rand);width:max(2px,calc(var(--q)*.06));
+  left:calc(var(--rand) + var(--q) * var(--x) - max(1px,calc(var(--q)*.03)))}
+
+/* Marken */
+.mk.letzt::after{content:"";position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;
+  border:max(2px,calc(var(--q)*.06)) solid var(--c)}
+.mk.letzt.p1{--c:#f2efe6}
+.mk.letzt.p2{--c:#1b1b1d}
+.mk.tipp{border-radius:50%;box-shadow:inset 0 0 0 max(2px,calc(var(--q)*.08)) rgba(60,190,255,.95),0 0 calc(var(--q)*.3) rgba(60,190,255,.6);
+  animation:tippP 1.2s ease-in-out infinite}
+@keyframes tippP{50%{transform:translate3d(calc(var(--rand) + var(--q) * (var(--x) - .5)),calc(var(--rand) + var(--q) * (var(--y) - .5)),0) scale(1.12)}}
+.mk.verbot::after{content:"";position:absolute;inset:22%;border-radius:50%;border:max(2px,calc(var(--q)*.07)) solid #d0453a;
+  background:linear-gradient(45deg,transparent 44%,#d0453a 44% 56%,transparent 56%)}
+
+/* Gebiet beim Zählen */
+.gb::after{content:"";position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:12%;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gb.p1::after{background:#1b1b1d}
+.gb.p2::after{background:#f6f3ea}
+
+/* Zähl-Leisten */
+.zaehlK{position:absolute;display:none;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);z-index:7;
+  padding:0 calc(var(--u)*2);border-radius:calc(var(--u)*1.6);background:linear-gradient(180deg,#3a2414,#1c0f07);
+  border:1px solid rgba(230,190,110,.6);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#ffeec4}
+.zaehlK.an{display:flex}
+.zaehlK .tx{display:flex;flex-direction:column;min-width:0}
+.zaehlK .tx b{font:600 max(14px,calc(var(--u)*2.1))/1.2 var(--serif);color:var(--gold);white-space:nowrap}
+.zaehlK .tx small{font:500 max(12px,calc(var(--u)*1.45))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zaehlK button{flex:none;height:max(34px,calc(var(--u)*5.2));padding:0 1.1em;border-radius:99px;font:600 max(13px,calc(var(--u)*1.7))/1 var(--sans,Jost,sans-serif)}
+
+/* Passen-Knopf in der Leiste */
+.passK{flex:none;align-self:stretch;padding:0 1.3em;border-radius:99px;border:1px solid rgba(230,190,110,.6);background:rgba(255,240,210,.06);
+  color:#f0d9a0;font:600 max(13px,calc(var(--u)*2))/1 var(--sans,Jost,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.passK:disabled{opacity:.35}
+.passK:not(:disabled):active{transform:scale(.95)}
+
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:6;
+  padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);background:rgba(24,12,5,.9);border:1px solid rgba(230,190,110,.6);
+  color:#ffeec4;font:600 max(16px,calc(var(--u)*2.3))/1.25 var(--serif);text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#meldung small{display:block;font:500 max(13px,calc(var(--u)*1.6))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ende .elo2{margin-top:calc(var(--u)*1);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .elo2 b{color:var(--gold)}
+#ende .stand{font:700 max(22px,calc(var(--u)*3.4))/1.1 var(--serif);color:var(--gold);margin:calc(var(--u)*.6) 0}

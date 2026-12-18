@@ -78,6 +78,19 @@ function vierBild() {
   }
   return s + `<path d="M${X(1) - 8} ${Y(0) + 8}L${X(4) + 8} ${Y(3) - 8}" stroke="#e0a020" stroke-width="4" stroke-linecap="round" opacity=".9"/></svg>`;
 }
+// Go-Ausschnitt: n×n Kreuzungen; b = schwarz, w = weiss, f = Freiheit/Auge (grün)
+function goBild(n, teile) {
+  const S = 34, W = (n - 1) * S, M = 22;
+  let s = `<svg viewBox="${-M} ${-M} ${W + 2 * M} ${W + 2 * M}" aria-hidden="true"><rect x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}" rx="6" fill="#dcae63"/>`;
+  for (let i = 0; i < n; i++) s += `<path d="M${i * S} 0V${W}M0 ${i * S}H${W}" stroke="#3a2410" stroke-width="1.4"/>`;
+  teile.forEach(t => {
+    const x = t.x * S, y = t.y * S;
+    if (t.t === 'b') s += `<circle cx="${x}" cy="${y}" r="15" fill="#1d1d20"/>`;
+    else if (t.t === 'w') s += `<circle cx="${x}" cy="${y}" r="15" fill="#f6f3ea" stroke="#9b917c" stroke-width="1"/>`;
+    else if (t.t === 'f') s += `<circle cx="${x}" cy="${y}" r="6" fill="#2e8b57" stroke="#fff" stroke-width="1.5"/>`;
+  });
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -355,6 +368,30 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
   {t: 'So geht’s am Tisch', h: ul(
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+go: {titel: 'Go', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Ihr setzt abwechselnd je einen Stein auf eine <b>Kreuzung</b> der Linien. <b>Schwarz</b> beginnt. Gesetzte Steine bleiben liegen, bis sie geschlagen werden.',
+    'Am Schluss zählt die <b>Fläche</b>: eigene Steine plus leere Punkte, die nur von eigenen Steinen umschlossen sind.',
+    'Weiss bekommt <b>6½ Punkte</b> dazu, weil Schwarz beginnt. So gibt es nie ein Unentschieden.')},
+  {t: 'Freiheiten und Schlagen', h: bild(goBild(5, [{x: 2, y: 2, t: 'w'}, {x: 1, y: 2, t: 'b'}, {x: 3, y: 2, t: 'b'}, {x: 2, y: 1, t: 'b'}, {x: 2, y: 3, t: 'f'}]), 'Der weisse Stein hat nur noch eine Freiheit (grün). Setzt Schwarz dorthin, ist er geschlagen.') + ul(
+    'Die freien Nachbarpunkte eines Steins – oben, unten, links, rechts – heissen <b>Freiheiten</b>. Steine, die sich entlang der Linien berühren, bilden eine <b>Gruppe</b> und teilen ihre Freiheiten.',
+    'Nimmst du einer Gruppe die <b>letzte Freiheit</b>, wird sie vom Brett genommen. Die Zahl in der Leiste zeigt die gefangenen Steine.',
+    'Du darfst nicht dorthin setzen, wo dein Stein sofort <b>keine Freiheit</b> hätte – ausser er schlägt damit gegnerische Steine.')},
+  {t: 'Ko, Passen und Zählen', h: ul(
+    '<b>Ko:</b> Hat der Gegner eben einen einzelnen Stein geschlagen, darfst du nicht <b>sofort</b> zurückschlagen, wenn dadurch dieselbe Stellung wieder entstünde. Spiel zuerst woanders.',
+    'Siehst du keinen sinnvollen Zug mehr, tippst du <b>«Passen»</b>. Passen beide nacheinander, wird gezählt.',
+    'Beim Zählen tippt ihr Gruppen an, die <b>tot</b> sind (nicht mehr zu retten) – sie bekommen ein rotes Kreuz und zählen für den Gegner. Kleine Quadrate zeigen, wem ein leerer Punkt gehört. Mit «Fertig» steht das Ergebnis fest.')},
+  {t: 'Tipps zum Lernen', h: bild(goBild(5, [{x: 1, y: 0, t: 'b'}, {x: 0, y: 1, t: 'b'}, {x: 1, y: 1, t: 'b'}, {x: 2, y: 1, t: 'b'}, {x: 3, y: 1, t: 'b'}, {x: 3, y: 0, t: 'b'}, {x: 0, y: 2, t: 'w'}, {x: 1, y: 2, t: 'w'}, {x: 2, y: 2, t: 'w'}, {x: 3, y: 2, t: 'w'}, {x: 4, y: 1, t: 'w'}, {x: 4, y: 0, t: 'w'}, {x: 0, y: 0, t: 'f'}, {x: 2, y: 0, t: 'f'}]), 'Zwei getrennte Augen (grün): Weiss kann keines füllen – die schwarze Gruppe lebt für immer.') + ul(
+    'Fang mit <b>9 × 9</b> an – die Partie ist kurz und übersichtlich. 19 × 19 ist das grosse Brett für lange Abende.',
+    '<b>Ecken zuerst</b>, dann Ränder, dann die Mitte: In der Ecke umschliesst du mit wenigen Steinen viel Gebiet.',
+    'Eine Gruppe lebt sicher, wenn sie <b>zwei getrennte Augen</b> hat.',
+    'Hat eine Gruppe nur noch <b>eine Freiheit</b> (Atari), rette sie sofort – oder gib sie bewusst auf.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Finger auf das Brett legen – ein <b>Fadenkreuz</b> zeigt die Kreuzung. Schieben zum Korrigieren, <b>loslassen</b> setzt den Stein.',
+    'Der Ring markiert den <b>letzten Zug</b>. Der Knopf <b>«Passen»</b> steht in deiner Leiste.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
 ]},
 

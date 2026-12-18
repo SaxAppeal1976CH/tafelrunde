@@ -34,6 +34,7 @@ const GAMES = [
   {id: 'puzzle', n: 'Puzzle', c: 'familie', p: '1–4', m: '10–60', d: 'Ein eigenes Foto wird zum Puzzle. Alle puzzeln gleichzeitig mit.'},
   {id: 'vier', n: 'Vier in einer Reihe', c: 'klassiker', p: '2', m: '5–15', d: 'Steine oben in den Rahmen werfen – wer zuerst vier in einer Linie hat, waagrecht, senkrecht oder schräg, gewinnt.'},
   {id: 'reversi', n: 'Reversi', c: 'klassiker', p: '2', m: '15–30', d: 'Gegnerische Steine zwischen zwei eigene nehmen – dann wenden sie sich und wechseln die Farbe. Am Schluss zählt, wer mehr hat.'},
+  {id: 'go', n: 'Go', c: 'klassiker', p: '2', m: '20–60', d: 'Steine auf die Kreuzungen setzen, Gebiet umschliessen und Gruppen ohne Freiheit schlagen – auf 9 × 9, 13 × 13 oder 19 × 19.'},
   {id: 'jass', n: 'Jass', c: 'karten', p: '2–4', m: '30–60', d: 'Schieber und Differenzler. Stich und Punkte auf dem Tisch, die eigenen Karten auf dem Handy.'},
   {id: 'poker', n: 'Poker', c: 'karten', p: '2–6', m: '30–90', d: 'Texas Hold’em mit Chips auf dem Tisch, die Karten bleiben verdeckt auf dem Handy.'}
 ];
@@ -223,7 +224,7 @@ fit.innerHTML = ['tl', 'tr', 'br', 'bl'].map(k => `<i class="cn ${k}">${cornerSV
 // ---------- Plättchen ----------
 const SPK = '<svg class="spk" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10L1.5 -1.5L10 0L1.5 1.5L0 10L-1.5 1.5L-10 0L-1.5 -1.5Z" fill="#fff6d8"/><circle r="2.2" fill="#fff"/></svg>';
 const gem = id => `<svg class="gem" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.3" fill="url(#gBrass)"/><circle cx="10" cy="10" r="6.5" fill="url(#${id})"/><ellipse cx="8" cy="7.3" rx="2.3" ry="1.4" fill="#fff" opacity=".6"/></svg>`;
-const FERTIG = {schach: 'spiele/schach.html', muehle: 'spiele/muehle.html', wuerfel: 'spiele/wuerfel.html', paare: 'spiele/paare.html', eile: 'spiele/eile.html', dame: 'spiele/dame.html', puzzle: 'spiele/puzzle.html', backgammon: 'spiele/backgammon.html', halma: 'spiele/halma.html', carrom: 'spiele/carrom.html', vier: 'spiele/vier.html', reversi: 'spiele/reversi.html'};
+const FERTIG = {schach: 'spiele/schach.html', muehle: 'spiele/muehle.html', wuerfel: 'spiele/wuerfel.html', paare: 'spiele/paare.html', eile: 'spiele/eile.html', dame: 'spiele/dame.html', puzzle: 'spiele/puzzle.html', backgammon: 'spiele/backgammon.html', halma: 'spiele/halma.html', carrom: 'spiele/carrom.html', vier: 'spiele/vier.html', reversi: 'spiele/reversi.html', go: 'spiele/go.html'};
 const tileHTML = (g, i, oben) =>
   `<button class="tile${oben ? ' oben' : ''}${FERTIG[g.id] ? '' : ' bald'}" data-i="${i}" style="--bp:${Math.round(rnd(i + 40) * 100)}% ${Math.round(rnd(i + 60) * 100)}%;--acc:url(#${CATS[g.c].g});--tint:${rnd(i + 80) < .5 ? `rgba(0,0,0,${(.04 + rnd(i + 90) * .1).toFixed(3)})` : `rgba(255,170,90,${(.02 + rnd(i + 90) * .05).toFixed(3)})`}" aria-label="${g.n}, ${CATS[g.c].n}, ${g.p} Spieler">` +
   gem(CATS[g.c].g) + SPK + `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true">${window.ART[g.id]}</svg>` +

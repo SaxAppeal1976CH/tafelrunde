@@ -206,10 +206,19 @@ window.ART = (() => {
   reversi += E(41, 57, 2.6, 7, 'c l t') + P('M43.6 57H44.6', 'l t');
   reversi += P('M30 22Q41 10 52 22', 'l') + P('M47.6 21.4L52 22L52.8 17.4', 'l');
 
+  // ---------- Go: Brett mit Linien, ein weisser Stein wird eingeschlossen, letzter Zug mit Ring ----------
+  let go = E(50, 93, 36, 3.6, 'sh');
+  go += R(18, 26, 64, 64, 3, 'c l') + P('M26 34V82M38 34V82M50 34V82M62 34V82M74 34V82M26 34H74M26 46H74M26 58H74M26 70H74M26 82H74', 'l t');
+  go += C(38, 46, 1.6, 'f') + C(62, 70, 1.6, 'f');
+  const GS = (x, y, k) => C(x, y, 5.2, k + ' l t');
+  go += GS(38, 58, 'd') + GS(62, 58, 'd') + GS(50, 46, 'd') + GS(26, 70, 'd') + GS(50, 70, 'd');
+  go += GS(50, 58, 'hi') + GS(74, 46, 'hi') + GS(62, 82, 'hi') + GS(74, 70, 'hi');
+  go += C(50, 70, 8.6, 'l t') + P('M50 18V10M42 20L38 14M58 20L62 14', 'l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go
   };
 })();
