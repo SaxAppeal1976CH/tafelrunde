@@ -358,6 +358,26 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
 ]},
 
+reversi: {titel: 'Reversi', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Am Schluss hat gewonnen, wer <b>mehr Steine seiner Farbe</b> auf dem Brett hat.',
+    'Jeder Stein hat eine <b>helle</b> und eine <b>dunkle</b> Seite. Zu Beginn liegen vier Steine über Kreuz in der Mitte. <b>Dunkel</b> beginnt.')},
+  {t: 'Setzen und Wenden', h: bild(gitter(6, [{x: 0, y: 2, t: 'land'}, {x: 1, y: 2, t: 'w'}, {x: 2, y: 2, t: 'w'}, {x: 3, y: 2, t: 'b'}, {x: 0, y: 3, t: 'b'}], [[0, 2, 3, 2]]), 'Dunkel setzt links: die zwei hellen Steine dazwischen werden dunkel') + ul(
+    'Du setzt einen Stein so, dass zwischen ihm und einem <b>eigenen Stein</b> eine lückenlose Reihe <b>gegnerischer Steine</b> liegt – waagrecht, senkrecht oder schräg.',
+    'Alle so eingeschlossenen Steine werden <b>gewendet</b> und gehören jetzt dir – auch in mehreren Richtungen gleichzeitig.',
+    'Ein Zug muss <b>mindestens einen</b> Stein wenden. Geht das nirgends, setzt du aus und der Gegner ist nochmals dran.',
+    'Können <b>beide nicht mehr</b> setzen, ist die Partie zu Ende. Dann wird gezählt.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Die <b>Ecken</b> sind Gold wert: Ein Stein in der Ecke kann nie mehr gewendet werden.',
+    'Meide die Felder <b>direkt neben einer freien Ecke</b> – sie schenken dem Gegner oft die Ecke.',
+    'Viele Steine früh sind <b>nicht</b> wichtig. Wichtiger ist, dass du viele Zugmöglichkeiten hast und der Gegner wenige.',
+    'Ränder sind stark, aber nur, wenn der Gegner dich dort nicht einschliessen kann.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Kleine Punkte zeigen, <b>wo du setzen kannst</b>. Feld antippen – die Steine wenden sich von selbst.',
+    'Der kleine goldene Punkt markiert den <b>letzten Zug</b>.',
+    `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
 bloecke: {titel: 'Fallblöcke', kapitel: [
   {t: 'Ziel', h: ul(
     'Von oben fallen <b>Blöcke aus vier Quadraten</b> in den Schacht.',

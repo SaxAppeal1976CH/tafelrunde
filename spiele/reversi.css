@@ -1,0 +1,45 @@
+/* Reversi: Nussbaumrahmen mit grünem Leder und Goldprägung, zweiseitige gedrechselte Steine, die sich wenden */
+#brett{position:absolute;--q:60px;--fr:30px}
+#holz{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--fr)*.35);box-shadow:0 22px 40px rgba(0,0,0,.6)}
+#marken,#steine{position:absolute;inset:0;pointer-events:none}
+.st,.mk{position:absolute;left:0;top:0;width:var(--q);height:var(--q);
+  transform:translate3d(calc(var(--fr) + var(--q) * var(--x)),calc(var(--fr) + var(--q) * var(--y)),0)}
+
+.st::before{content:"";position:absolute;inset:13%;border-radius:50%;transform:translateY(calc(var(--q)*.05));
+  box-shadow:0 calc(var(--q)*.04) calc(var(--q)*.1) rgba(0,0,0,.6)}
+.st .hub{position:absolute;inset:0}
+.st .in{position:absolute;inset:11%}
+/* Wenden: Stein kippt (wird schmal), in der Mitte wechselt die sichtbare Seite */
+.st.wend .in{animation:kipp .46s ease-in-out}
+@keyframes kipp{50%{transform:scaleX(.05)}}
+.st .f{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,var(--gl),rgba(255,255,255,0) 34%),
+    radial-gradient(circle,rgba(0,0,0,0) 48%,var(--r) 50%,rgba(0,0,0,0) 54%),
+    repeating-radial-gradient(circle,var(--a) 0 8%,var(--r2) 8.6% 9.8%,var(--a) 10.4% 19%),var(--a);
+  box-shadow:inset 0 0 0 calc(var(--q)*.03) var(--k),inset 0 calc(var(--q)*-.05) calc(var(--q)*.08) rgba(0,0,0,.35)}
+.st .f.h{--a:#f1e0b8;--r:rgba(150,110,60,.45);--r2:#d8bd8a;--k:#a98450;--gl:rgba(255,255,255,.6)}
+.st .f.d{--a:#2e1a12;--r:rgba(120,80,50,.55);--r2:#4a2c1e;--k:#120804;--gl:rgba(255,220,190,.3);opacity:0;transition:opacity 0s .22s}
+.st.d .f.d{opacity:1}
+.st.wend .hub{animation:hebe .48s ease-in-out}
+@keyframes hebe{50%{transform:scale(1.16)}}
+.st.neu .hub{animation:setz .34s cubic-bezier(.2,1.2,.4,1)}
+@keyframes setz{from{transform:scale(1.4);opacity:0}}
+.mk.zug::after{content:"";position:absolute;left:50%;top:50%;width:24%;height:24%;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--c);opacity:.55;box-shadow:0 0 0 calc(var(--q)*.02) rgba(255,226,140,.55);animation:zugP 1.6s ease-in-out infinite}
+.mk.zug.p1{--c:#2e1a12}
+.mk.zug.p2{--c:#f1e0b8}
+@keyframes zugP{50%{transform:translate(-50%,-50%) scale(1.25);opacity:.8}}
+.mk.letzt::after{content:"";position:absolute;left:50%;top:50%;width:14%;height:14%;transform:translate(-50%,-50%);border-radius:50%;
+  background:#e8b84c;box-shadow:0 0 calc(var(--q)*.1) rgba(255,210,110,.9);z-index:3}
+#steine{z-index:1}
+#marken{z-index:2}
+.mk.tipp{background:rgba(120,220,255,.22);box-shadow:inset 0 0 0 calc(var(--q)*.04) rgba(140,230,255,.85);border-radius:12%}
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:6;
+  padding:calc(var(--q)*.22) calc(var(--q)*.45);border-radius:calc(var(--q)*.2);background:rgba(24,12,5,.9);border:1px solid rgba(230,190,110,.6);
+  color:#ffeec4;font:600 max(16px,calc(var(--q)*.3))/1.25 var(--serif);text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#meldung small{display:block;font:500 max(13px,calc(var(--q)*.2))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ende .elo2{margin-top:calc(var(--u)*1);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .elo2 b{color:var(--gold)}
+#ende .stand{font:700 max(22px,calc(var(--u)*3.4))/1.1 var(--serif);color:var(--gold);margin:calc(var(--u)*.6) 0}

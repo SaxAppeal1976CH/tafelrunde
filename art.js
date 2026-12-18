@@ -198,10 +198,18 @@ window.ART = (() => {
   vier += P(`M${n(VX(0) - 4)} ${n(VY(0) + 4)}L${n(VX(3) + 4)} ${n(VY(3) - 4)}`, 'l');
   vier += C(VX(4), 17, 5.4, 'c l t') + C(VX(4), 17, 2.5, 'l t') + P(`M${n(VX(4))} 3.5V8.5M${n(VX(4) - 5)} 6V9.5M${n(VX(4) + 5)} 6V9.5`, 'l t');
 
+  // ---------- Reversi: Lederfeld, eingeschlossene Reihe, ein Stein wendet sich ----------
+  let reversi = E(50, 89, 36, 3.6, 'sh');
+  reversi += R(14, 30, 72, 54, 3, 'g l') + P('M32 30V84M50 30V84M68 30V84M14 48H86M14 66H86', 'l t');
+  const RS = (x, y, k) => C(x, y, 7, k + ' l t') + C(x, y, 3.4, 'l t');
+  reversi += RS(23, 57, 'c') + RS(59, 57, 'd') + RS(77, 57, 'c') + RS(41, 39, 'd') + RS(77, 39, 'd') + RS(59, 75, 'c') + RS(23, 75, 'd');
+  reversi += E(41, 57, 2.6, 7, 'c l t') + P('M43.6 57H44.6', 'l t');
+  reversi += P('M30 22Q41 10 52 22', 'l') + P('M47.6 21.4L52 22L52.8 17.4', 'l');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi
   };
 })();
