@@ -439,6 +439,24 @@ minen: {titel: 'Minensuche', kapitel: [
     'Eine <b>1</b> mit nur einem verdeckten Nachbarn: Dort liegt die Mine sicher.',
     'Eine Zahl, deren Minen schon alle markiert sind: Die übrigen Nachbarn sind <b>sicher</b>.',
     `${knopf('Tipp')} deckt ein sicheres Feld auf und lässt es kurz aufleuchten.`)}
+]},
+
+zahlen: {titel: 'Zahlenschieber', kapitel: [
+  {t: 'So wird gespielt', h: ul(
+    '<b>Wische</b> nach links, rechts, oben oder unten: <b>Alle Steine</b> rutschen so weit wie möglich in diese Richtung.',
+    'Treffen zwei <b>gleiche Zahlen</b> aufeinander, verschmelzen sie zu einem Stein mit der <b>doppelten Zahl</b> (2 + 2 = 4, 4 + 4 = 8 …).',
+    'Nach jedem Zug erscheint irgendwo ein neuer Stein (meist eine 2, manchmal eine 4).',
+    'Mit Tastatur: Pfeiltasten.')},
+  {t: 'Punkte und Ende', h: ul(
+    'Jede Verschmelzung bringt so viele <b>Punkte</b> wie die neue Zahl.',
+    'Ist das Feld voll und kein Wischen verschmilzt mehr etwas, ist das Spiel vorbei.',
+    '<b>Rekord</b> = meiste Punkte (auf beiden Feldgrössen).')},
+  {t: 'Hilfen', h: ul(
+    `${knopf('↶')} nimmt den letzten Zug zurück – höchstens <b>3-mal</b> pro Spiel.`,
+    '<b>4 × 4</b> ist knapp und spannend, <b>5 × 5</b> lässt mehr Platz für lange Spiele.')},
+  {t: 'Kniffe', h: ul(
+    'Halte die <b>grösste Zahl in einer Ecke</b> und baue die nächstkleineren daneben auf.',
+    'Wische möglichst nur in <b>zwei oder drei Richtungen</b> – so bleibt die Ecke stabil.')}
 ]}
 };
 
