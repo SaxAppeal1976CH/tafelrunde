@@ -479,6 +479,26 @@ sudoku: {titel: 'Sudoku', kapitel: [
   {t: 'Kniffe', h: ul(
     'Suche eine Ziffer, die in einem Kästchen nur noch an <b>einer</b> Stelle passt.',
     'Oder ein Feld, in das nur noch <b>eine</b> Ziffer passt – Notizen helfen dabei.')}
+]},
+
+bildraetsel: {titel: 'Bilderrätsel', kapitel: [
+  {t: 'Idee', h: ul(
+    'Im Gitter versteckt sich ein <b>Bild</b>. Die <b>Zahlen am Rand</b> verraten, welche Felder gefüllt sind.',
+    'Jede Zahl ist ein <b>Block</b> von gefüllten Feldern am Stück. «3 1» heisst: erst 3 gefüllte Felder, dann mindestens eine Lücke, dann 1 gefülltes Feld.',
+    'Die Reihenfolge der Zahlen stimmt mit der Reihenfolge der Blöcke überein (links nach rechts, oben nach unten).')},
+  {t: 'Bedienung', h: ul(
+    '<b>Tippen</b> füllt ein Feld, nochmals tippen leert es.',
+    '<b>Ziehen</b> füllt eine ganze Strecke in einer Reihe oder Spalte.',
+    `Mit ${knopf('✕')} setzt du <b>Kreuze</b> auf Felder, die sicher leer bleiben.`,
+    'Stimmt eine Reihe oder Spalte, werden ihre Zahlen blass.',
+    `${knopf('↶')} nimmt den letzten Schritt zurück.`)},
+  {t: 'Grössen und Rekord', h: ul(
+    '<b>Klein</b> (5 × 5) zum Aufwärmen, <b>Mittel</b> (10 × 10) mit echten Bildern, <b>Gross</b> (15 × 15) für Ausdauernde.',
+    '<b>Rekord</b> = schnellste Zeit auf <b>Mittel</b> ohne Tipp.',
+    `${knopf('Tipp')} korrigiert ein falsches oder füllt ein fehlendes Feld.`)},
+  {t: 'Kniffe', h: ul(
+    'Grosse Zahlen zuerst: Eine 8 in einer Zehnerreihe füllt die <b>mittleren 6 Felder</b> sicher.',
+    'Ist eine Reihe fertig, alle übrigen Felder <b>ankreuzen</b> – das hilft bei den Spalten.')}
 ]}
 };
 
