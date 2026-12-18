@@ -263,10 +263,18 @@ window.ART = (() => {
   }
   solitaer += C(50, 50, 4.6, 'l t') + C(50, 68, 3.7, 'r') + C(48.9, 66.7, 1, 'hi') + P('M55 66Q66 59 55 52', 'l') + P('M58.6 51.4L55 52L56.8 55.3', 'l t');
 
+  // ---------- Patience: drei gefächerte Karten, vorne ein Herz-Ass ----------
+  let patience = E(50, 92, 30, 3, 'sh');
+  patience += G('rotate(-16 50 84)', R(30, 20, 40, 58, 5, 'd l'));
+  patience += G('rotate(14 50 84)', R(30, 20, 40, 58, 5, 'd l'));
+  patience += R(30, 24, 40, 58, 5, 'c l') + R(34, 28, 32, 50, 3, 'l t');
+  patience += P('M50 64C48 61 40 57 40 51.5C40 48 42.5 46 45 46C47 46 49 47.3 50 49C51 47.3 53 46 55 46C57.5 46 60 48 60 51.5C60 57 52 61 50 64Z', 'r');
+  patience += P('M35.5 37.5L38 31L40.5 37.5M36.4 35.4H39.6', 'l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience
   };
 })();

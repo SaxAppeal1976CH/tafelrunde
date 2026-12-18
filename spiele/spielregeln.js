@@ -178,6 +178,16 @@ function solitaerBild(teile) {
   s += `<path d="M${xs[0]} 46Q150 0 ${xs[2] - 6} 44" fill="none" stroke="#3d8a3d" stroke-width="4" stroke-linecap="round"/><path d="M${xs[2] - 20} 34L${xs[2] - 5} 45L${xs[2] - 23} 49" fill="none" stroke="#3d8a3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
   return s + '</svg>';
 }
+// Patience-Skizze: eine Reihe absteigend rot/schwarz und eine Ablage mit Ass und Zwei
+function patienceBild() {
+  const karte = (x, y, rang, sym, rot, w = 46, h = 64) => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="6" fill="#fffaf0" stroke="#bfa57a" stroke-width="1.5"/>` +
+    `<text x="6" y="17" font-size="15" font-weight="700" font-family="Cinzel, Georgia, serif" fill="${rot ? '#bf1f2f' : '#1b1714'}">${rang}</text><text x="${w - 7}" y="17" font-size="14" text-anchor="end" fill="${rot ? '#bf1f2f' : '#1b1714'}">${sym}</text></g>`;
+  let s = '<svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" rx="12" fill="#1f4d31"/>';
+  s += karte(20, 14, 'K', '♠', false) + karte(20, 38, 'D', '♥', true) + karte(20, 62, 'B', '♣', false) + karte(20, 86, '10', '♦', true);
+  s += `<rect x="200" y="14" width="46" height="64" rx="6" fill="none" stroke="rgba(235,215,160,.5)" stroke-dasharray="4 3"/>` + karte(200, 14, 'A', '♥', true) + karte(206, 22, '2', '♥', true);
+  s += '<text x="74" y="150" font-size="13" fill="#e9d3a0">Reihe: absteigend, rot auf schwarz</text><text x="186" y="104" font-size="13" fill="#e9d3a0">Ablage: Ass, 2, 3 …</text>';
+  return s + '</svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -456,6 +466,38 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+patience: {titel: 'Patience', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Alle 52 Karten sollen auf die <b>vier Ablagen</b> oben rechts – je eine Farbe, vom <b>Ass bis zum König</b>.',
+    'Man spielt allein. Nicht jede Verteilung geht auf – dann einfach neu geben.')},
+  {t: 'Die Auslage', h: bild(patienceBild(), 'Links eine Reihe, rechts eine Ablage.') + ul(
+    '<b>Sieben Reihen</b>: in der ersten 1 Karte, in der letzten 7. Nur die unterste ist offen.',
+    'Oben links liegt der <b>Stapel</b> mit den übrigen Karten, daneben die gezogenen Karten.',
+    'Oben rechts sind die <b>vier Ablagen</b>.')},
+  {t: 'Legen', h: ul(
+    'In den Reihen legt man <b>absteigend</b> und <b>abwechselnd rot und schwarz</b>: auf eine schwarze 8 eine rote 7.',
+    'Man darf auch ganze offene Folgen verschieben.',
+    'Wird eine verdeckte Karte frei, dreht sie sich von selbst um.',
+    'In eine <b>leere Reihe</b> darf nur ein <b>König</b>.',
+    'Auf die Ablagen kommt zuerst das <b>Ass</b>, dann 2, 3 … bis König – immer dieselbe Farbe.')},
+  {t: 'Der Stapel', h: ul(
+    'Stapel antippen: <b>eine Karte</b> (leichter) oder <b>drei Karten</b> (klassisch) werden aufgedeckt – das wählst du auf der Startkarte.',
+    'Nur die oberste gezogene Karte ist spielbar.',
+    'Ist der Stapel leer, dreht ein Tippen die gezogenen Karten wieder um – so oft du willst.')},
+  {t: 'Bedienen', h: ul(
+    'Karte <b>antippen</b>: Sie springt an den besten Platz – zuerst auf eine Ablage, sonst in eine passende Reihe.',
+    'Oder die Karte (mit allem darunter) <b>ziehen</b> und loslassen.',
+    'Sind alle Karten offen und der Stapel leer, legt sich der Rest <b>von selbst</b> ab.')},
+  {t: 'Hilfe', h: ul(
+    `${knopf('Zurück')} nimmt Züge zurück – so oft du willst.`,
+    `${knopf('Tipp')} zeigt einen sinnvollen Zug. Gibt es keinen mehr, sagt er es dir.`,
+    'Merke: Zuerst Karten aus den Reihen mit vielen verdeckten Karten befreien.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Auf der Startkarte wählst du, wer spielt, und ob du <b>oben</b> oder <b>unten</b> sitzt – die Karten drehen sich zu dir.',
+    'Die Uhr läuft ab dem ersten Zug. Deine <b>Bestzeit</b> kommt in die Rangliste.',
+    `Im Menü ${knopf('⋯')}: Neu geben, Dasselbe Spiel von vorn, Spielregeln.`)}
 ]},
 
 solitaer: {titel: 'Solitär', kapitel: [
