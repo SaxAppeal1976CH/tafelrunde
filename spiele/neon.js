@@ -100,11 +100,11 @@ function menue(anker, eintraege, rot = 0) {
 
 // ---------- Schlusskarte ----------
 // {titel, text, zeilen:[{name, wert, neu, farbe}], doppelt: true = je eine Karte für unten und oben}
-function ende({titel, text = '', zeilen = [], doppelt = false, nochmal, neu}) {
+function ende({titel, text = '', zeilen = [], doppelt = false, nochmal, neu, nochmalText = 'Nochmal', neuText = 'Neue Wahl'}) {
   const o = el('div', 'nende');
   const karte = rot => `<div class="karte2"${rot ? ' style="transform:rotate(180deg)"' : ''}><h2>${esc(titel)}</h2>${text ? `<p>${text}</p>` : ''}` +
     (zeilen.length ? '<table>' + zeilen.map(z => `<tr><td><span style="color:${z.farbe || '#e6f2ff'}">●</span> ${esc(z.name)}${z.neu ? '<span class="neu">REKORD</span>' : ''}</td><td class="w">${esc(z.wert)}</td></tr>`).join('') + '</table>' : '') +
-    '<div class="acts"><button class="ghost" data-e="sammlung">Zur Sammlung</button><button class="ghost" data-e="neu">Neue Wahl</button><button class="brass" data-e="nochmal">Nochmal</button></div></div>';
+    `<div class="acts"><button class="ghost" data-e="sammlung">Zur Sammlung</button><button class="ghost" data-e="neu">${esc(neuText)}</button><button class="brass" data-e="nochmal">${esc(nochmalText)}</button></div></div>`;
   o.innerHTML = doppelt ? `<div style="display:grid;grid-template-rows:1fr 1fr;height:100%;width:100%;place-items:center">${karte(true)}${karte(false)}</div>` : karte(false);
   document.body.appendChild(o);
   requestAnimationFrame(() => o.classList.add('on'));
@@ -153,5 +153,23 @@ const ICON = {
 };
 const knopf = (a, icon, label) => `<button class="nknopf" data-a="${a}" aria-label="${esc(label)}">${ICON[icon] || icon}</button>`;
 
-window.Neon = {startkarte, menue, ende, rekord, geloest, duell, gegenueber, zeit, ICON, knopf, FARBEN, cap};
+// ---------- Bedienleiste der Rätsel: unten, am Tisch zu zweit auch oben (gedreht) ----------
+// cfg: {links:[{a, icon, n}], werte:[{k, n}], rechts:[...]}, klick(a, rot, knopfElement)
+function hud(cfg, klick) {
+  const zwei = gegenueber();
+  const html = () => '<div class="hgr">' + (cfg.links || []).map(b => knopf(b.a, b.icon, b.n)).join('') + '</div>' +
+    '<div class="hwerte">' + (cfg.werte || []).map(w => `<div class="hwert" data-k="${w.k}"><small>${esc(w.n)}</small><b>–</b></div>`).join('') + '</div>' +
+    '<div class="hgr">' + (cfg.rechts || []).map(b => knopf(b.a, b.icon, b.n)).join('') + '</div>';
+  const els = [document.getElementById('hud'), document.getElementById('hud2')];
+  els.forEach((e, i) => {
+    if (!e) return;
+    e.innerHTML = i && !zwei ? '' : html();
+    e.classList.toggle('an', !i || zwei);
+    e.onclick = ev => { const b = ev.target.closest('button[data-a]'); if (b) { ton.knopf(); klick(b.dataset.a, i ? 180 : 0, b); } };
+  });
+  document.body.classList.toggle('zweiseitig', zwei);
+  return {set(k, v) { document.querySelectorAll(`.nhud .hwert[data-k="${k}"] b`).forEach(b => { b.textContent = v; }); }};
+}
+
+window.Neon = {startkarte, menue, ende, rekord, geloest, duell, gegenueber, zeit, ICON, knopf, FARBEN, cap, hud};
 })();

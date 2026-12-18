@@ -351,6 +351,26 @@ bloecke: {titel: 'Fallblöcke', kapitel: [
     'Halte den Boden <b>flach</b> und lass keine Löcher unter Blöcken.',
     'Lass am Rand eine <b>schmale Lücke</b> frei: Der lange Block passt hinein und räumt vier Reihen.',
     `Im Menü ${knopf('⋯')}: Pause, Neu starten, Spielregeln.`)}
+]},
+
+lichtstrahl: {titel: 'Lichtstrahl', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Am Rand sitzt eine <b>Lichtquelle</b>. Ihr Strahl läuft geradeaus über das Feld.',
+    'Lenke den Strahl so, dass er <b>alle Kristalle</b> trifft – dann leuchten sie auf.',
+    'Leuchten alle Kristalle gleichzeitig, ist die Stufe <b>gelöst</b>.')},
+  {t: 'So wird gespielt', h: ul(
+    '<b>Spiegel antippen</b>: Er dreht sich um eine Vierteldrehung und lenkt den Strahl in die andere Richtung.',
+    'Der Strahl läuft <b>durch Kristalle hindurch</b> und wird von Spiegeln abgelenkt.',
+    '<b>Mauern</b> halten den Strahl auf.',
+    'Nicht jeder Spiegel gehört zur Lösung – manche sind nur Ablenkung.')},
+  {t: 'Stufen und Rekord', h: ul(
+    'Jede Stufe ist für alle gleich. Mit jeder Stufe wird das Feld <b>grösser</b>, es gibt mehr Spiegel, Kristalle und Mauern.',
+    'Die App merkt sich, wo du stehst: Beim nächsten Mal geht es bei deiner Stufe weiter.',
+    'Dein <b>Rekord</b> ist die höchste gelöste Stufe – sichtbar in der Rangliste.')},
+  {t: 'Hilfen', h: ul(
+    `${knopf('Tipp')} dreht einen falsch stehenden Spiegel richtig und lässt ihn kurz aufleuchten.`,
+    `${knopf('↺')} stellt die Stufe auf den Anfang zurück.`,
+    'Tipp: Verfolge den Strahl von der Quelle aus und richte <b>Spiegel für Spiegel</b> nach dem nächsten Kristall.')}
 ]}
 };
 
