@@ -418,6 +418,27 @@ farbflut: {titel: 'Farbflut', kapitel: [
   {t: 'Kniffe', h: ul(
     'Nicht nur auf die grösste Beute schauen: Welche Farbe öffnet den Weg <b>ins Innere</b> des Felds?',
     'Zu zweit: Dem Gegner die Farbe <b>wegschnappen</b>, die er gerade braucht.')}
+]},
+
+minen: {titel: 'Minensuche', kapitel: [
+  {t: 'Idee', h: ul(
+    'Unter den Feldern liegen <b>Minen</b> versteckt. Jedes offene Feld zeigt eine <b>Zahl</b>: So viele Minen liegen in den <b>8 Feldern rundherum</b>.',
+    'Ein leeres Feld (ohne Zahl) hat keine Minen ringsum – dann öffnet sich die ganze Umgebung von selbst.')},
+  {t: 'Allein', h: ul(
+    '<b>Tippen</b> deckt ein Feld auf. Der <b>erste Tipp</b> ist immer sicher.',
+    '<b>Lange drücken</b> setzt eine Fahne auf eine vermutete Mine (nochmals lange drücken: weg). Oder den Knopf <b>Fahne</b> einschalten – dann setzt jedes Tippen eine Fahne.',
+    'Tippst du auf eine offene Zahl, um die schon genug Fahnen stehen, öffnen sich die übrigen Nachbarn auf einmal.',
+    'Gewonnen, wenn alle Felder <b>ohne Mine</b> offen sind. Erwischst du eine Mine, ist die Runde vorbei.',
+    '<b>Rekord</b> = schnellste Zeit auf Grösse <b>Mittel</b> ohne Tipp.')},
+  {t: 'Minenjagd (zu zweit)', h: ul(
+    'Hier sucht ihr die Minen absichtlich! Ihr tippt <b>abwechselnd</b> ein Feld an.',
+    'Ist dort eine <b>Mine</b>, gehört sie dir (in deiner Farbe) und du <b>darfst nochmal</b>.',
+    'Ist dort keine Mine, öffnet sich das Feld – und der andere ist dran. Die Zahlen helfen beiden.',
+    'Wer <b>mehr als die Hälfte</b> der Minen hat, gewinnt. Der Computer spielt in drei Stärken.')},
+  {t: 'Kniffe', h: ul(
+    'Eine <b>1</b> mit nur einem verdeckten Nachbarn: Dort liegt die Mine sicher.',
+    'Eine Zahl, deren Minen schon alle markiert sind: Die übrigen Nachbarn sind <b>sicher</b>.',
+    `${knopf('Tipp')} deckt ein sicheres Feld auf und lässt es kurz aufleuchten.`)}
 ]}
 };
 

@@ -48,4 +48,5 @@
 .fbar.dran .pkopf{border-color:#3ee6ff;box-shadow:0 0 30px rgba(62,230,255,.45)}
 .fbar.cpu .pads{pointer-events:none}
 .fbar.cpu .pkopf .nknopf{display:none}
+.pkopf .nknopf.an{background:linear-gradient(160deg,rgba(255,95,122,.55),rgba(150,90,255,.4));border-color:#ff8aa0;color:#fff;box-shadow:0 0 18px rgba(255,95,122,.5)}
 @media (max-width:640px){.pads{gap:6px}.pad{width:46px;height:46px}}

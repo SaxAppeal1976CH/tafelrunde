@@ -149,6 +149,7 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
   zurueck: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  fahne: '<svg viewBox="0 0 24 24"><path d="M6 21.5V3.5"/><path d="M6 4.5h12l-3.2 4.2L18 13H6"/></svg>',
   tipp: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5z"/></svg>'
 };
 const knopf = (a, icon, label) => `<button class="nknopf" data-a="${a}" aria-label="${esc(label)}">${ICON[icon] || icon}</button>`;
