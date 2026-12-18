@@ -540,6 +540,27 @@ tictac: {titel: 'Super-Tic-Tac-Toe', kapitel: [
   {t: 'Kniffe', h: ul(
     'Schau vor jedem Zug, <b>wohin du den anderen schickst</b> – nie in ein Feld, das er sofort gewinnen kann.',
     'Wer den anderen in ein entschiedenes Feld schickt, gibt ihm <b>freie Wahl</b>. Das ist meist ein Geschenk.')}
+]},
+
+aufgaben: {titel: 'Schach-Aufgaben', kapitel: [
+  {t: 'Aufgabe', h: ul(
+    'Du spielst <b>Weiss</b> und bist am Zug. Setze Schwarz <b>matt</b>.',
+    '<b>Matt in 1</b>: Der erste Zug muss matt setzen.',
+    '<b>Matt in 2</b>: Dein erster Zug bereitet vor, Schwarz antwortet (der Computer wählt die zäheste Verteidigung), dein zweiter Zug setzt matt.',
+    'Jede Aufgabe hat <b>genau einen</b> richtigen ersten Zug.')},
+  {t: 'Bedienung', h: ul(
+    '<b>Figur antippen</b>: die möglichen Zielfelder leuchten. Dann das Zielfeld antippen – oder die Figur direkt hinziehen.',
+    'Ein falscher Zug wird rot markiert und zurückgenommen. Er zählt als <b>Fehler</b>.',
+    'Gelb umrandet: das letzte Zugpaar.')},
+  {t: 'Stufen und Sterne', h: ul(
+    'Zuerst kommen die Aufgaben <b>Matt in 1</b>, danach <b>Matt in 2</b>, nach und nach kniffliger (erst Schachgebote, dann Schlagzüge, zuletzt stille Züge).',
+    'Ohne Fehler und Tipp: ★★★, mit bis zu zwei: ★★, sonst ★.',
+    '<b>Rekord</b> = höchste gelöste Stufe. Überspringen zählt nicht.')},
+  {t: 'Tipp', h: ul(
+    `${knopf('Tipp')} einmal: Die richtige Figur leuchtet gelb. Zweimal: auch das Zielfeld.`)},
+  {t: 'Kniffe', h: ul(
+    'Zuerst schauen, wohin der schwarze König noch <b>fliehen</b> kann.',
+    'Bei Matt in 2 ist der beste erste Zug oft <b>kein Schach</b>: Er nimmt dem König das letzte Fluchtfeld oder droht ein Matt, das Schwarz nicht mehr verhindern kann.')}
 ]}
 };
 
