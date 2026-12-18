@@ -122,6 +122,27 @@ function taflBild(w, h, teile, pfeil) {
   if (pfeil) s += `<path d="${pfeil}" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return s + '</svg>';
 }
+// Domino-Skizze: Steine in einer Reihe; [a, b] waagrecht, Pasch [a, a] quer; x = Ziehen-Symbol
+function dominoBild(steine, notiz) {
+  const AU = {0: [], 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]]};
+  const hW = 30;
+  let x = 10, inner = '';
+  const augen = (v, cx, cy, quer) => AU[v].map(([i, j]) => `<circle cx="${cx + (quer ? j : i) * 8 - 8}" cy="${cy + (quer ? i : j) * 8 - 8}" r="3" fill="#1a1410"/>`).join('');
+  steine.forEach(([a, b]) => {
+    if (a === b) {
+      inner += `<rect x="${x}" y="8" width="${hW}" height="${2 * hW}" rx="5" fill="#f4ead2" stroke="#8d7a55" stroke-width="1.5"/><path d="M${x + 4} ${8 + hW}H${x + hW - 4}" stroke="#7a6440" stroke-width="1.5"/>`;
+      inner += augen(a, x + hW / 2, 8 + hW / 2) + augen(b, x + hW / 2, 8 + hW * 1.5);
+      x += hW + 2;
+    } else {
+      inner += `<rect x="${x}" y="${8 + hW / 2}" width="${2 * hW}" height="${hW}" rx="5" fill="#f4ead2" stroke="#8d7a55" stroke-width="1.5"/><path d="M${x + hW} ${8 + hW / 2 + 4}V${8 + hW * 1.5 - 4}" stroke="#7a6440" stroke-width="1.5"/>`;
+      inner += augen(a, x + hW / 2, 8 + hW, true) + augen(b, x + hW * 1.5, 8 + hW, true);
+      x += 2 * hW + 2;
+    }
+  });
+  const W = x + 8 + (notiz ? 70 : 0);
+  if (notiz) inner += `<text x="${x + 6}" y="${8 + hW + 5}" font-size="15" font-weight="700" fill="#c0392b">${notiz}</text>`;
+  return `<svg viewBox="0 0 ${W} ${2 * hW + 16}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${2 * hW + 16}" rx="8" fill="#1f4d36"/>${inner}</svg>`;
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -400,6 +421,32 @@ vier: {titel: 'Vier in einer Reihe', kapitel: [
     'Spalte <b>antippen</b> – der Stein fällt hinein. Oder Finger auf das Brett legen, zur Spalte ziehen und loslassen.',
     'Sitzt ihr euch gegenüber, liegt der Rahmen <b>quer</b>: Beide sehen ihn von der Seite, die Steine fallen zur Seite.',
     `Im Menü ${knopf('⋯')}: Tipp, Zug zurück, Aufgeben, Neue Partie.`)}
+]},
+
+domino: {titel: 'Domino', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Gespielt wird mit 28 Steinen (Doppel-Sechs). Zu zweit bekommt jeder <b>7 Steine</b>, zu dritt und zu viert je <b>5</b>. Der Rest ist der <b>Vorrat</b>.',
+    'Wer zuerst <b>alle Steine gelegt</b> hat, gewinnt die Runde und bekommt die <b>Augen der anderen</b> als Punkte.',
+    'Es wird gespielt, bis jemand die Zielpunkte (50, 100 oder 150) erreicht.')},
+  {t: 'Anlegen', h: bild(dominoBild([[6, 3], [3, 3], [3, 5], [5, 1]]), 'Gleiche Augen liegen aneinander. Ein Pasch (3|3) liegt quer.') + ul(
+    'Lege einen Stein an eines der <b>beiden offenen Enden</b> – die Augenzahl muss gleich sein.',
+    'Ein <b>Pasch</b> (beide Hälften gleich) liegt quer zur Reihe.')},
+  {t: 'Ziehen und Passen', h: ul(
+    'Passt kein Stein, ziehst du aus dem <b>Vorrat</b>, bis einer passt.',
+    'Ist der Vorrat leer, musst du <b>passen</b>.',
+    'Kann niemand mehr legen, ist die Runde <b>blockiert</b>: Wer die wenigsten Augen in der Hand hat, gewinnt und bekommt die Augen der anderen. Bei Gleichstand gibt es keine Punkte.')},
+  {t: 'Wer beginnt?', h: ul(
+    'In der ersten Runde beginnt, wer den <b>höchsten Pasch</b> hat (sonst den höchsten Stein) – und legt genau diesen Stein.',
+    'Danach beginnt jeweils der <b>Sieger der letzten Runde</b> mit einem beliebigen Stein.')},
+  {t: 'Tipps zum Lernen', h: ul(
+    'Werde <b>schwere Steine</b> mit vielen Augen früh los – sie zählen sonst für die anderen.',
+    'Behalte Zahlen, von denen du <b>viele Steine</b> hast. So kannst du später noch anlegen.',
+    'Musste jemand ziehen, fehlt ihm diese Zahl. Lass genau diese Zahl <b>offen</b>, dann muss er wieder ziehen.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Steine, die passen, <b>heben sich hervor</b>. Antippen genügt.',
+    'Passt ein Stein an beide Enden, zeigen <b>zwei helle Plätze</b>, wo er hin kann – den gewünschten antippen.',
+    'Spielen mehrere Menschen, liegen die Steine verdeckt und drehen sich um, wenn du dran bist.',
+    `Im Menü ${knopf('⋯')}: Tipp, Neue Partie.`)}
 ]},
 
 tafl: {titel: 'Wikinger-Schach', kapitel: [

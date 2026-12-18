@@ -237,10 +237,18 @@ window.ART = (() => {
   [[3, 2], [3, 4], [2, 3], [4, 3]].forEach(([x, y]) => { tafl += C(TZ(x), TY(y), 3.7, 'hi l t'); });
   tafl += C(50, 48, 4.6, 'hi l') + P('M46.4 49.6L45.8 45L48 46.8L50 43.8L52 46.8L54.2 45L53.6 49.6Z', 'f');
 
+  // ---------- Domino: stehender Stein, angelegter Stein, verdeckter Stein ----------
+  let domino = E(52, 93, 32, 3, 'sh');
+  domino += R(58, 14, 24, 46, 5, 'd l') + C(70, 37, 2, 'f');
+  domino += R(24, 18, 24, 48, 5, 'hi l') + P('M27 42H45', 'l') + C(36, 42, 1.6, 'f');
+  [[30, 24], [36, 30], [42, 36], [30, 48], [42, 48], [30, 60], [42, 60]].forEach(([x, y]) => { domino += C(x, y, 2.6, 'd'); });
+  domino += R(24, 66, 48, 24, 5, 'hi l') + P('M48 69V87', 'l') + C(48, 78, 1.6, 'f');
+  [[30, 72], [42, 72], [30, 84], [42, 84], [54, 72], [66, 84]].forEach(([x, y]) => { domino += C(x, y, 2.6, 'd'); });
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino
   };
 })();
