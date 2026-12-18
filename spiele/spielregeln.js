@@ -561,6 +561,24 @@ aufgaben: {titel: 'Schach-Aufgaben', kapitel: [
   {t: 'Kniffe', h: ul(
     'Zuerst schauen, wohin der schwarze König noch <b>fliehen</b> kann.',
     'Bei Matt in 2 ist der beste erste Zug oft <b>kein Schach</b>: Er nimmt dem König das letzte Fluchtfeld oder droht ein Matt, das Schwarz nicht mehr verhindern kann.')}
+]},
+
+farbfolge: {titel: 'Farbfolge', kapitel: [
+  {t: 'So geht es', h: ul(
+    'Die Farbfelder leuchten <b>nacheinander</b> auf, jedes mit eigenem Ton. Gut merken!',
+    'Steht in der Mitte «Du bist dran», tippst du die Folge <b>in der gleichen Reihenfolge</b> nach.',
+    'Richtig? Dann kommt <b>eine Farbe dazu</b> und die ganze Folge wird wieder gezeigt – etwas schneller.',
+    'Ein falscher Tipp oder <b>10 Sekunden</b> ohne Tipp beenden die Folge. Die richtige Farbe leuchtet dann kurz auf.')},
+  {t: 'Allein', h: ul(
+    'Wähle <b>4 Farben</b> (leichter) oder <b>6 Farben</b>.',
+    '<b>Rekord</b> = längste richtig nachgetippte Folge mit 6 Farben.')},
+  {t: 'Zu zweit', h: ul(
+    'Jeder hat seinen <b>eigenen Farbring</b>. Beide sehen die gleiche Folge und tippen <b>gleichzeitig</b> nach.',
+    'Wer danebentippt, ist raus. Schafft der andere die Runde, gewinnt er.',
+    'Tippen beide in der gleichen Runde daneben, gewinnt, wer weiter gekommen ist. Gleich weit: unentschieden.')},
+  {t: 'Kniffe', h: ul(
+    'Sprich die Farben leise mit oder merke dir die <b>Melodie</b> – Töne bleiben besser hängen.',
+    'Fasse die Folge in <b>Dreiergruppen</b> zusammen: «Rosa-Gelb-Grün, Blau-Blau-Lila».')}
 ]}
 };
 

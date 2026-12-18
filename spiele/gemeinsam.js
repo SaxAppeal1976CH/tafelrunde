@@ -200,7 +200,8 @@ const ton = {
   // Würfel: Klappern im Becher, Aufprall auf Samt
   rassel: (n = 9) => { for (let i = 0; i < n; i++) { const d = i * .045 + Math.random() * .03; noise(.02, .09 + Math.random() * .06, 'bandpass', 2200 + Math.random() * 1600, 0, d, 2.2); tone(900 + Math.random() * 700, .02, 'triangle', .012, d); } },
   klack: (v = 1) => { tone(150 + Math.random() * 40, .07, 'sine', .16 * v); noise(.025, .14 * v, 'bandpass', 1300 + Math.random() * 500, 0, 0, 1.6); },
-  eintrag: () => { tone(523, .5, 'sine', .07); tone(784, .6, 'sine', .05, .07); noise(.06, .05, 'highpass', 3000); }
+  eintrag: () => { tone(523, .5, 'sine', .07); tone(784, .6, 'sine', .05, .07); noise(.06, .05, 'highpass', 3000); },
+  note: (fr, dur = .4, vol = .1) => { tone(fr, dur, 'sine', vol, 0, .008); tone(fr * 2, dur * .6, 'triangle', vol * .22, 0, .008); }
 };
 function tonAn(v) { if (v != null) { AU.on = v; store.set('tafelrunde.ton2', v); } return AU.on; }
 document.addEventListener('pointerdown', () => ac(), {passive: true});
