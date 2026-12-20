@@ -1,5 +1,5 @@
 /* Wissen · Sonnensystem */
-:root{--gold:#e6c483;--gold2:rgba(230,196,131,.3);--text:#f4ecdc;--leise:#b9b2a6;--glas:rgba(11,13,28,.74);--r:22px;--rand:clamp(12px,2.2vmin,26px);--tafel:clamp(380px,27vw,500px)}
+:root{--gold:#e6c483;--gold2:rgba(230,196,131,.3);--text:#f4ecdc;--leise:#c8c1b4;--glas:rgba(11,13,28,.74);--r:22px;--rand:clamp(12px,2.2vmin,26px);--tafel:clamp(380px,27vw,500px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#04050d;color:var(--text);font:400 17px/1.5 Jost,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -25,13 +25,18 @@ body.laden #vorhang{opacity:1}
 .rund:active,.pille:active{transform:scale(.94)}
 .pille{height:52px;padding:0 20px 0 16px;border-radius:99px;display:flex;align-items:center;gap:10px;background:var(--glas);border:1px solid var(--gold2);font-weight:500;font-size:17px;white-space:nowrap;transition:background .2s,transform .12s,color .2s,border-color .2s;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .pille svg{width:24px;height:24px;color:var(--gold)}
-.pille.offen,.pille.schalt.an{border-color:var(--gold);background:rgba(72,56,26,.72)}
+.pille.offen{border-color:var(--gold);background:rgba(72,56,26,.72)}
+/* Ein/Aus: kleiner Schieber statt goldener Fläche */
+.pille.schalt{position:relative;padding-right:14px}
+.pille.schalt::after{content:"";width:30px;height:18px;border-radius:99px;flex:none;background:radial-gradient(circle at 9px 9px,#fff 0 6px,transparent 6.600px),rgba(255,255,255,.18);transition:background .2s}
+.pille.schalt.an::after{background:radial-gradient(circle at 21px 9px,#fff 0 6px,transparent 6.600px),#c99c52}
 .pille.schalt:not(.an){color:var(--leise)}
 .pille.schalt:not(.an) svg{color:var(--leise)}
 .pille.klein{padding:0 20px;height:48px}
 .pille.voll{background:linear-gradient(180deg,#f1d79f,#c99c52);color:#23180a;border-color:transparent;font-weight:600;justify-content:center;width:100%}
 
 #zeit{position:fixed;z-index:20;left:var(--rand);bottom:var(--rand)}
+#zeit::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--rand));bottom:calc(-1*var(--rand));width:620px;height:320px;background:radial-gradient(ellipse at 0 100%,rgba(3,4,11,.92),rgba(3,4,11,.66) 42%,rgba(3,4,11,0) 71%);pointer-events:none}
 #zeit .datum b{display:block;font:500 clamp(21px,2.9vmin,32px)/1.1 Cinzel,serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000;white-space:nowrap}
 #zeit .datum small{display:block;color:var(--gold);font-size:16px;margin:5px 0 12px;text-shadow:0 1px 8px #000}
 .steuer{display:flex;align-items:center;gap:10px}
@@ -48,10 +53,14 @@ body.pause .is{display:inline}body.pause .ip{display:none}
 #leiste button.an canvas{transform:scale(1.14) translateY(-3px)}
 
 #marken{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;transition:opacity .6s}
-.marke{position:absolute;left:0;top:0;will-change:transform;font-size:16px;font-weight:500;letter-spacing:.02em;white-space:nowrap;color:#f3ead8;text-shadow:0 0 8px #000,0 1px 3px #000;transition:opacity .3s}
+.marke{position:absolute;left:0;top:0;will-change:transform;font-size:16px;line-height:1.2;font-weight:500;letter-spacing:.02em;white-space:nowrap;color:#f3ead8;text-shadow:0 0 8px #000,0 1px 3px #000;transition:opacity .3s}
+.zeig{position:absolute;left:0;top:-.6px;height:1.2px;transform-origin:0 50%;background:rgba(243,234,216,.78);box-shadow:0 0 3px #000;will-change:transform}
 .marke.klein{font-size:14px;color:#cfc8ba}
 .marke.tier{font:500 15px/1 Cinzel,serif;letter-spacing:.12em;color:rgba(230,196,131,.85)}
 .marke.gross{font-size:17px;color:#ffe6b0}
+.marke.drin{color:#3a1b02;font-weight:600;text-shadow:0 0 7px rgba(255,226,150,.95),0 0 3px rgba(255,226,150,.95)}
+#satz{position:fixed;z-index:18;left:var(--rand);width:min(430px,calc(100vw - 2*var(--rand)));margin:4px 0 0;font-size:18px;line-height:1.42;color:#fff6e4;text-shadow:0 1px 8px #000;opacity:0;transition:opacity .7s;pointer-events:none}
+#satz.an{opacity:1}
 
 #tafel{position:fixed;z-index:30;right:var(--rand);top:calc(var(--rand) + 68px);bottom:calc(var(--rand) + 122px);width:var(--tafel);border-radius:var(--r);background:linear-gradient(170deg,rgba(18,20,39,.985),rgba(8,9,20,.985));border:1px solid var(--gold2);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;transform:translateX(40px);pointer-events:none;overflow:hidden}
@@ -59,6 +68,19 @@ body.pause .is{display:inline}body.pause .ip{display:none}
 #tafel .zu{position:absolute;right:14px;top:14px;z-index:2;width:46px;height:46px}
 #tafel .inhalt{position:absolute;inset:0;overflow-y:auto;padding:26px 26px 30px;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;-webkit-user-select:none}
 #tafel .inhalt::-webkit-scrollbar{display:none}
+/* weicher Auslauf unten; Knöpfe bleiben unten stehen */
+#tafel:not(.pf)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(9,10,23,0),rgba(9,10,23,.98));pointer-events:none}
+#tafel.pf .inhalt{padding-bottom:0}
+#tafel.pf .pfeile{position:sticky;bottom:0;z-index:1;margin:0 -26px;padding:18px 26px 24px;background:linear-gradient(rgba(9,10,24,0),#090a18 14px)}
+#tafel.kurz{bottom:auto}
+#tafel.kurz .inhalt{position:relative;inset:auto;max-height:calc(100vh - 2*var(--rand) - 190px)}
+#tafel.kurz::after{display:none}
+@media (min-width:1001px) and (orientation:landscape){#tafel.passt{bottom:auto}#tafel.passt .inhalt{position:relative;inset:auto;max-height:calc(100vh - 2*var(--rand) - 190px)}}
+.monde{display:flex;justify-content:space-around;margin:14px 0 2px}.monde figure{margin:0;font-size:15px;color:#b9b2a6}.monde span{display:grid;place-items:center;margin:0 auto 10px;border-radius:50%;outline:1.5px dashed rgba(230,196,131,.5);outline-offset:3px}.monde canvas{grid-area:1/1;margin:-20px}.monde b{display:block;font-size:17px;color:#ffe9bd;font-weight:500}
+.warn{margin:10px 0 4px;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,140,90,.55);background:rgba(255,110,60,.10);color:#ffd2b8;font-weight:500}
+.blick{text-align:center}.blick:empty{display:none}
+.blick small{display:block;font-size:16px;color:#ffe9bd}
+.scheibe{display:block;width:100%;border-radius:16px;background:#0c0e1f;margin:4px 0 8px}
 #tafel .art{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);padding-right:60px}
 #tafel h2{margin:6px 60px 10px 0;font:500 clamp(28px,3.700vmin,40px)/1.08 Cinzel,serif;letter-spacing:.02em}
 #tafel h3{margin:26px 0 10px;font:600 17px/1.2 Jost;color:var(--gold);letter-spacing:.02em}
@@ -67,12 +89,12 @@ body.pause .is{display:inline}body.pause .ip{display:none}
 .reiter{display:flex;gap:4px;margin:0 -8px 18px;flex-wrap:wrap}
 .reiter button{height:44px;padding:0 12px;border-radius:99px;color:#d3cabb;font-weight:500;font-size:15.500px;border:1px solid transparent;transition:background .2s}
 .reiter button.an{background:rgba(230,196,131,.16);color:#ffe9bd;border-color:var(--gold2)}
-.fakten{display:grid;grid-template-columns:auto 1fr;gap:0 18px;margin:0}
+.fakten{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0}
 .fakten dt,.fakten dd{padding:10px 0;margin:0;border-top:1px solid rgba(255,255,255,.08)}
 .fakten dt{color:var(--leise)}
-.fakten dd{font-weight:500;text-align:right}
+.fakten dd{font-weight:500;text-align:right;padding-left:18px}
 .fakten dt:first-of-type,.fakten dt:first-of-type+dd{border-top:0}
-.fakten dd small{display:block;font-weight:400;color:var(--leise);font-size:15px}
+.fakten dd small{display:block;font-weight:400;color:var(--leise);font-size:16px}
 .jetzt{margin:20px 0 4px;padding:16px 18px;border-radius:16px;background:rgba(230,196,131,.09);border:1px solid rgba(230,196,131,.2)}
 .jetzt b{display:block;font:500 27px/1.15 Cinzel,serif;font-variant-numeric:tabular-nums;color:#ffe9bd}
 .jetzt small{font-size:15px;color:#d5ccbc;display:block}
@@ -158,22 +180,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .pfeile .pille{flex:1;justify-content:center;padding:0 10px;font-size:16px}
 
 .pille i{font-style:normal}
-@media (max-width:1250px){#kopf nav .pille{flex-direction:column;justify-content:center;gap:3px;height:60px;min-width:86px;padding:0 10px;border-radius:20px}#kopf nav .pille span{font-size:13px;line-height:1}#kopf nav .pille i{display:none}#kopf nav .pille svg{width:25px;height:25px}}
+@media (max-width:1250px){#kopf nav .pille{flex-direction:column;justify-content:center;gap:3px;height:60px;min-width:86px;padding:0 10px;border-radius:20px}#kopf nav .pille span{font-size:13px;line-height:1}#kopf nav .pille i{display:none}#kopf nav .pille svg{width:25px;height:25px}.pille.schalt::after{position:absolute;right:9px;top:8px;width:8px;height:8px;background:rgba(255,255,255,.28)}.pille.schalt.an::after{background:var(--gold);box-shadow:0 0 8px var(--gold)}}
 @media (max-width:1000px),(orientation:portrait){
   #leiste{left:0;right:0;bottom:calc(var(--rand) + 4px);max-width:none;overflow-x:auto;padding:0 12px;scrollbar-width:none;touch-action:pan-x}
   #leiste::-webkit-scrollbar{display:none}
   #leiste button{flex:none;width:74px}
-  #zeit{bottom:calc(var(--rand) + 112px)}
+  #zeit{bottom:calc(var(--rand) + 112px)}#zeit::before{display:none}
   body.tafel #zeit,body.tafel #leiste{opacity:0;pointer-events:none}
   #tafel{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:56vh;transform:translateY(60px)}
+  #tafel.kurz{height:auto;top:auto;bottom:10px}#tafel.kurz .inhalt{max-height:56vh}
+  #satz{font-size:16px}
 }
 @media (max-width:640px){
   body{font-size:16px}
   #kopf{gap:10px;flex-wrap:wrap}#kopf nav{width:100%;margin:0;justify-content:space-between;gap:6px}#kopf nav .pille{flex:1;min-width:0;height:56px;padding:0;border-radius:18px}#kopf nav .pille span{font-size:11.5px}
   .rund{width:46px;height:46px}.pille{height:46px}
-  #tafel .inhalt{padding:20px 18px 24px}
+  #tafel .inhalt{padding:20px 18px 24px}#tafel.pf .inhalt{padding-bottom:0}#tafel.pf .pfeile{margin:0 -18px;padding:18px 18px 16px}
+  .marke{font-size:14px}.marke.gross{font-size:15px}.marke.tier{font-size:11.5px;letter-spacing:.08em}
 }
 @media (max-height:520px) and (orientation:landscape){
-  #tafel{top:10px;bottom:10px;height:auto;left:auto;right:10px;width:46vw}
+  #tafel{top:10px;bottom:10px;height:auto;left:auto;right:10px;width:46vw}#tafel.kurz{top:10px;bottom:auto}#tafel.kurz .inhalt{max-height:calc(100vh - 20px)}
   #leiste{display:none}#zeit{bottom:var(--rand)}body.tafel #kopf nav{opacity:0;pointer-events:none}
 }

@@ -10,34 +10,40 @@ const PL = H.NAMEN, GR = {sonne: 2.6, merkur: .3, venus: .47, erde: .5, mars: .3
 const LOOK = {
   sonne: {art: 3}, merkur: {relief: 1.1, satt: .9, ton: [1.22, 1.12, 1.02]}, venus: {art: 2, satt: .85, ton: [1.06, .98, .88], luft: [1, .83, .5], luftS: .7, hoehe: .016, platt: 0},
   erde: {art: 1, satt: 1.05, luft: [.30, .56, 1], luftS: 1.3, hoehe: .0125, platt: .00335}, mond: {relief: 1.5, satt: .5, ton: [1.05, 1.02, .98]}, mars: {relief: .6, satt: .84, ton: [.90, .90, .86], luft: [1, .62, .42], luftS: .42, hoehe: .016, platt: .0059},
-  jupiter: {art: 2, satt: 1.18, ton: [1.08, .98, .86], luft: [1, .82, .62], luftS: .28, hoehe: .012, platt: .0649}, saturn: {art: 2, satt: 1.12, ton: [1.06, .97, .82], luft: [1, .88, .62], luftS: .28, hoehe: .012, platt: .098, ring: 2},
-  uranus: {art: 2, satt: 1.2, ton: [.66, .76, .80], luft: [.6, .95, 1], luftS: .5, hoehe: .02, platt: .0229, ring: 1}, neptun: {art: 2, satt: .74, ton: [1.15, 1.2, 1.12], luft: [.45, .65, 1], luftS: .6, hoehe: .022, platt: .0171}
+  jupiter: {art: 2, satt: 1.18, ton: [1.08, .98, .86], luft: [1, .82, .62], luftS: .18, hoehe: .008, platt: .0649}, saturn: {art: 2, satt: 1.12, ton: [1.06, .97, .82], luft: [1, .88, .62], luftS: .15, hoehe: .007, platt: .098, ring: 2},
+  uranus: {art: 2, satt: 1.2, ton: [.66, .76, .80], luft: [.6, .95, 1], luftS: .36, hoehe: .011, platt: .0229, ring: 1}, neptun: {art: 2, satt: .74, ton: [1.15, 1.2, 1.12], luft: [.45, .65, 1], luftS: .42, hoehe: .013, platt: .0171}
 };
 const FARBE = {merkur: [.72, .66, .6], venus: [1, .82, .5], erde: [.42, .72, 1], mars: [1, .5, .32], jupiter: [.95, .72, .5], saturn: [.95, .84, .56], uranus: [.55, .92, .95], neptun: [.42, .58, 1], mond: [.8, .8, .85], sonne: [1, .78, .4]};
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mix = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((x, i) => mix(x, b[i], t)), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const plus = (a, b) => a.map((x, i) => x + b[i]), minus = (a, b) => a.map((x, i) => x - b[i]), mal = (a, s) => a.map(x => x * s), {eins, kreuz, len} = G;
 const K0 = .42, G0 = 1.7; // Stauchung der Abstände und Vergrösserung in der Übersicht
-const reiz = x => x.toLocaleString('de-CH').replace('.', ',').replace(/[’']/g, '\u2009');
+const reiz = x => x.toLocaleString('de-CH').replace('.', ',').replace(/[’']/g, '\u202F');
 const dauerText = l => { const s = Math.round(l), m = Math.round(l / 60); return l < 2 ? l.toFixed(1).replace('.', ',') + ' Sekunden' : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 
 // ---------- Zustand ----------
 const jetzt = () => H.tage(Date.now());
 const TEMPO = [[1 / 86400, 'Echtzeit'], [1 / 24, '1 Stunde'], [1, '1 Tag'], [7, '1 Woche'], [30.4375, '1 Monat'], [365.25, '1 Jahr']];
 const Z = {d: jetzt(), stufe: 2, pause: false, dreh: jetzt(), sprung: null, mondD: 0};
-const V = {ziel: 'sonne', fokus: null, dist: 300, gier: -1.9, nick: 1.25, k: K0, gr: G0, ox: 0, oy: 0, flug: null, ruhe: 0, mitte: [0, 0, 0], schwung: 0, szene: null};
+const V = {ziel: 'sonne', fokus: null, dist: 300, gier: -1.9, nick: 1.25, k: K0, gr: G0, ox: 0, oy: 0, flug: null, ruhe: 0, mitte: [0, 0, 0], schwung: 0, szene: null, geo: 0, kreis: 1, nahD: 0};
 const AN = Object.assign({milch: true, bahnen: true, namen: true, echt: false, steine: true}, store.get('ansicht', {})); AN.echt = false;
-const FOV = .7; let milchS = AN.milch ? 1 : 0, kiste = {}, zeitS = 0, EREIGNISSE = null, offen = null;
+const FOV = .52; let milchS = AN.milch ? 1 : 0, kiste = {}, zeitS = 0, EREIGNISSE = null, offen = null;
 
 // ---------- Orte im Bild ----------
 const karte = (p, k) => { const r = len(p); return mal(p, 55 * Math.pow(r / 30.07, k) / r); };
 // Beim Heranzoomen schrumpfen die übrigen Körper, sonst hängen sie riesig im Hintergrund
 const FX = {}; const radius = n => GR[n] * V.gr * (FX[n] == null ? 1 : FX[n]);
 const nahSzene = s => s && (s.sofi || s.mofi || s.achse || s.regen || s.apophis || s.art === 'supermond');
-function groessen(dt) { const f = V.fokus || (nahSzene(V.szene) ? 'erde' : null), e = f === 'erde' || f === 'mond'; for (const n in GR) { const z = !f ? (n === 'sonne' && V.szene && V.szene.sf ? V.szene.sf : n === 'sonne' && V.k < .7 ? .8 : 1) : n === f || (e && (n === 'erde' || n === 'mond')) ? 1 : n === 'sonne' ? .3 : .13; FX[n] = FX[n] == null ? z : FX[n] + (z - FX[n]) * Math.min(1, dt * 2.6); } }
+function groessen(dt) { const f = V.fokus || (nahSzene(V.szene) ? 'erde' : null), e = f === 'erde' || f === 'mond'; for (const n in GR) { const s = V.szene, z = !f ? (n === 'sonne' && s && s.sf ? s.sf : n === 'sonne' && V.k < .7 ? .8 : s && s.geo && GEO[n] || 1) : n === f || (e && (n === 'erde' || n === 'mond')) ? 1 : n === 'sonne' ? .3 : s ? .0005 : .13; FX[n] = FX[n] == null ? z : FX[n] + (z - FX[n]) * Math.min(1, dt * 2.6); } }
+const GEO = {merkur: 1.25, mars: 1.15, jupiter: .72, saturn: .62, uranus: .0005, neptun: .0005};
+// Himmelskreis: Die Richtungen von der Erde aus stimmen genau, nur die Abstände sind zusammengedrückt
+const geoR = n => V.kreis * (.15 + .75 * Math.log(1 + n / .3) / 3.63), geoE = () => ease(V.geo);
+const geoGr = () => V.kreis / 46 * (innerWidth < 640 ? 3.5 : 2.4);
+const g0 = () => hochkant() ? 2.15 : G0;
 const mondFern = () => V.szene && V.szene.mond || 3.4 / Math.pow(Math.max(1, V.gr), 1.2);
 function orte() {
   const o = {sonne: [0, 0, 0]}; kiste.helio = {sonne: [0, 0, 0]};
   for (const p of PL) { const v = H.planet(p, Z.d); kiste.helio[p] = v; o[p] = karte(v, V.k); }
+  if (V.geo > 0) { const g = geoE(), E = kiste.helio.erde; for (const p of ['sonne', ...PL]) if (p !== 'erde') { const r = minus(kiste.helio[p], E), n = len(r); o[p] = mixv(o[p], plus(o.erde, mal(r, geoR(n) / n)), g); } }
   const s = V.szene, R = radius('erde');
   if (s && s.sofi) { const q = H.schatten(Z.d); kiste.schatten = q; o.mond = plus(o.erde, mal(minus(q.c, mal(q.n, s.mond)), R)); }
   else if (s && s.mofi) { const q = H.erdschatten(Z.d); kiste.schatten = q; o.mond = plus(o.erde, mal(plus(q.c, mal(q.n, s.mond)), R)); }
@@ -58,11 +64,11 @@ const sonnenwinkel = p => { const v = H.planet(p === 'mond' ? 'erde' : p, Z.spru
 function zuPlanet(p) {
   if (p === 'mond') { const m = H.mond(Z.d); } V.szene = null; V.fokus = p; offen = null; leisteZeigen(); planetTafel(p);
   const f = frei(), R = GR[p] * (AN.echt ? .11 : 1), ext = p === 'saturn' ? 2.05 : p === 'sonne' ? 1.5 : 1.34, d = R * ext / (Math.tan(FOV / 2) * Math.min(f.w, f.h)) * 1.02;
-  fliege({ziel: p, dist: Math.max(d, R * 3), gier: p === 'sonne' ? V.gier : sonnenwinkel(p) + .82, nick: p === 'saturn' ? .30 : p === 'uranus' ? .12 : .16}, V.dist / d > 5 ? 2.7 : 2.2);
+  V.nahD = d; fliege({ziel: p, dist: Math.max(d, R * 3), gier: p === 'sonne' ? V.gier : sonnenwinkel(p) + .82, nick: p === 'saturn' ? .30 : p === 'uranus' ? .12 : .16}, V.dist / d > 5 ? 2.7 : 2.2);
   G.scharf(p); if (p === 'erde') { G.scharf('erde_nacht'); G.scharf('erde_wolken'); } if (p === 'mond' || p === 'jupiter' || p === 'mars') G.scharf('mond');
 }
 function zurUebersicht(dauer) { V.fokus = null; V.szene = null; leisteZeigen(); tafelZu(true); uebersicht({}, dauer || 2.2); }
-function uebersicht(z, dauer) { fliege(Object.assign({ziel: 'sonne', dist: ueberDist(), nick: uNick(), gr: AN.echt ? .11 : G0}, z), dauer); }
+function uebersicht(z, dauer) { fliege(Object.assign({ziel: 'sonne', dist: ueberDist(), nick: uNick(), gr: AN.echt ? .11 : g0()}, z), dauer); }
 function springe(d, dauer, danach) { Z.sprung = {von: Z.d, nach: klemm(d, -73000, 45000), t: 0, dauer: dauer == null ? klemm(.8 + Math.log10(1 + Math.abs(d - Z.d)) * .75, .8, 3.8) : dauer, danach}; }
 
 // ---------- Szenen für besondere Stellungen ----------
@@ -71,41 +77,54 @@ function szene(e) {
   const nah = (f, g, n, o = {}) => { const fr = frei(); return Object.assign({ziel: 'erde', k: K0, gr: 1, dist: R * f / (Math.tan(FOV / 2) * Math.min(fr.w, fr.h)), gier: w + g, nick: n}, o); };
   // Rahmen in AE um die Erde, echte Abstände: Linien von der Erde stimmen dann genau
   const gross = (f, n = 1.02) => { const F = f * 55 / 30.07; s.kreis = F * 1.0; s.sf = f > 8 ? .26 : .42; return {ziel: 'erde', k: 1, gr: F / 46 * (f > 8 ? 1.5 : 2.6), dist: passt(F * 1.1, n), gier: w + Math.PI, nick: n}; };
+  // Blick von oben auf den Himmelskreis um die Erde
+  const geo = n => { const F = 22.3; s.geo = true; s.kreis = V.kreis = F; s.sf = .42; return {ziel: 'erde', k: 1, gr: geoGr(), dist: passt(F * 1.1, n), gier: w + Math.PI, nick: n}; };
   if (a === 'sonnenfinsternis') { s.sofi = true; s.mond = 3.6; z = nah(2.35, 1.02, .26, {ziel: 'mitte'}); }
   else if (a === 'mondfinsternis') { s.mofi = true; s.mond = 4.2; z = nah(2.7, 2.1, .30, {ziel: 'mitte'}); }
   else if (a === 'jahreszeit') { s.achse = true; z = nah(1.55, (e.q % 2 ? Math.PI / 2 : Math.PI / 2 - .25) * (e.q === 1 ? 1 : 1), .04); }
-  else if (a === 'supermond') { s.mond = 3.2; z = nah(3.6, .75, .25); }
+  else if (a === 'supermond') { s.mond = 3.0; s.weg = true; z = nah(2.9, .75, .25); }
   else if (a === 'schnuppen') { s.regen = true; z = nah(1.9, .9, .2); }
-  else if (a === 'apophis') { s.apophis = true; z = nah(5.2, .8, .55); }
-  else if (a === 'halley') { s.halley = true; const n = .55; z = {ziel: 'sonne', k: K0, gr: G0, dist: passt(48, n), nick: n, gier: .61}; }
+  else if (a === 'apophis') { s.apophis = true; z = nah(6.3, .8, .62); }
+  else if (a === 'halley') { s.halley = true; const n = .62; z = {ziel: 'sonne', k: K0, gr: 1.25, dist: passt(24, n), nick: n, gier: .61}; }
   else if (a === 'sonnennah' || a === 'sonnenfern') { s.strecke = true; z = gross(1.35, .9); z.ziel = 'sonne'; s.kreis = 0; }
-  else if (a === 'venus' || a === 'transit') { s.zu = [e.p || 'venus', 'sonne']; z = gross(1.9, .95); }
-  else if (a === 'opposition') { s.zu = [e.p]; s.gegen = true; z = gross(Math.max(1.6, e.ae * 1.32)); }
-  else if (a === 'begegnung') { s.zu = [e.p, e.q]; const v = H.planet('erde', e.d); z = gross(Math.max(1.5, ...s.zu.map(p => len(minus(H.planet(p, e.d), v)))) * 1.3); }
-  else if (a === 'parade') { s.zu = H.HELLE.slice(); z = gross(12.2, 1.1); }
-  else if (a === 'tag') { z = {ziel: 'sonne', gr: G0, dist: passt(48, .85), nick: .85}; }
+  else if (a === 'venus' || a === 'transit') { s.zu = [e.p || 'venus', 'sonne']; s.nur = ['merkur', 'venus', 'erde']; z = gross(1.9, .95); }
+  else if (a === 'opposition') { s.zu = [e.p]; s.gegen = true; s.nur = PL.slice(0, PL.indexOf(e.p) + 1); z = gross(Math.max(2.75, e.ae + 2.05)); }
+  else if (a === 'begegnung') { s.zu = [e.p, e.q]; z = geo(1.1); }
+  else if (a === 'parade') { s.zu = H.HELLE.slice(); z = geo(1.15); }
+  else if (a === 'tag') { z = {ziel: 'sonne', gr: g0(), dist: passt(48, .85), nick: .85}; }
   V.szene = s; return z;
 }
+// Jahreszeiten am Nachmittag zeigen, dann liegt die Schweiz im Bild
+const zeitVon = e => { const g = besterBlick(e); if (g) return g.t; if (e.art !== 'jahreszeit') return e.d; const t = dat(e.d); t.setHours(15, 20, 0, 0); return H.tage(t.getTime()); };
 function zeigeEreignis(e) {
-  ereignisTafel(e); const z = szene(e); Z.pause = true; pauseZeigen(); springe(e.d); leisteZeigen(); fliege(z, Math.max(2.2, Z.sprung.dauer));
+  ereignisTafel(e); const z = szene(e); Z.pause = true; pauseZeigen(); springe(zeitVon(e)); leisteZeigen(); fliege(z, Math.max(2.2, Z.sprung.dauer));
   if (z.ziel !== 'sonne' && z.k === K0) { G.scharf('erde'); G.scharf('erde_nacht'); G.scharf('erde_wolken'); G.scharf('mond'); }
 }
 
 // ---------- Beschriftung ----------
-const MK = new Map(); let belegt = [];
-function marke(id, text, p, art = '', versatz = 0, aus = false) {
+const MK = new Map(), spaeter = []; let belegt = [];
+const ueberMarke = (ax, ay, bx, by) => { for (let t = .12; t < .97; t += .07) { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; if (belegt.some(q => x > q[0] && x < q[2] && y > q[1] && y < q[3])) return true; } return false; };
+const strecke = (ax, ay, bx, by, o) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, t = klemm(((o.x - ax) * dx + (o.y - ay) * dy) / l, 0, 1); return Math.hypot(ax + dx * t - o.x, ay + dy * t - o.y); };
+function marke(id, text, p, art = '', versatz = 0, aus = false, gern = -1) {
   let m = MK.get(id); if (!m) { m = {e: document.createElement('div')}; marken.appendChild(m.e); MK.set(id, m); }
   if (m.text !== text) { m.e.textContent = text; m.text = text; m.b = 0; } const kl = 'marke ' + art; if (m.kl !== kl) { m.e.className = kl; m.kl = kl; m.b = 0; }
   if (!m.b) { m.b = m.e.offsetWidth; m.h = m.e.offsetHeight; }
-  let x = p.x - m.b / 2, y = p.y + versatz; let da = p.w > 0 && p.x > -60 && p.x < G.S.W + 60 && p.y > -40 && p.y < G.S.H + 40;
-  if (da) { const P = [[x, y]]; if (aus) P.push([x, p.y - versatz - m.h], [p.x + versatz + 2, p.y - m.h / 2], [p.x - versatz - m.b - 2, p.y - m.h / 2]); da = false; const alt = m.lage || 0;
-    for (const i of P.map((_, j) => j).sort((a, b) => (a === alt ? -1 : a) - (b === alt ? -1 : b))) { const u = klemm(P[i][0], 6, Math.max(6, G.S.W - m.b - 6)), v = P[i][1], r = [u - 3, v - 1, u + m.b + 3, v + m.h + 1]; if (belegt.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; belegt.push(r); x = u; y = v; m.lage = i; da = true; break; } }
-  m.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.e.style.opacity = da ? 1 : 0; m.n = bildNr;
+  const tol = /gross|tier/.test(art) ? 50 : -8, eig = aus && (kiste.orte || []).find(o => o.n === id), fremd = o => o !== eig && !(eig && eig.teil && eig.teil.has(o.n)); let nah = 1;
+  let x = p.x - m.b / 2, y = p.y + versatz; let da = p.w > 0 && p.x > -tol && p.x < G.S.W + tol && p.y > -tol && p.y < G.S.H + tol;
+  if (da) { const P = [[x, y]]; if (aus) P.push([x, p.y - versatz - m.h], [p.x + versatz + 2, p.y - m.h / 2], [p.x - versatz - m.b - 2, p.y - m.h / 2], [p.x - versatz * .7 - m.b, p.y + versatz * .5], [p.x + versatz * .7, p.y + versatz * .5], [p.x - versatz * .7 - m.b, p.y - versatz * .5 - m.h], [p.x + versatz * .7, p.y - versatz * .5 - m.h]); nah = P.length; if (eig) for (const r of [24, 44, 68, 96, 128]) for (let i = 0; i < 16; i++) { const c = Math.cos(i * Math.PI / 8), s = Math.sin(i * Math.PI / 8), R = versatz + r; P.push([p.x + c * R + (c - 1) * m.b / 2, p.y + s * R + (s - 1) * m.h / 2]); }
+    da = false; let notP = null; const alt = m.lage || 0, rang = j => j === gern ? -2 : j === alt ? (j < nah ? -1 : nah - .5) : j, ab = (r, o) => Math.hypot(Math.max(r[0] + 3 - o.x, 0, o.x - r[2] + 3), Math.max(r[1] + 1 - o.y, 0, o.y - r[3] + 1)) - o.r;
+    for (const i of P.map((_, j) => j).sort((a, b) => rang(a) - rang(b))) { const u = klemm(P[i][0], 6, Math.max(6, G.S.W - m.b - 6)), v = P[i][1], r = [u - 3, v - 1, u + m.b + 3, v + m.h + 1]; if (!aus && id.startsWith('m:') && Math.abs(u - P[i][0]) > 3) continue; if (belegt.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; if (eig && i < nah) { const e0 = ab(r, eig); if (kiste.orte.some(o => fremd(o) && ab(r, o) < e0 - .5)) continue; }
+      if (eig && i >= nah) { const qx = klemm(p.x, u - 2, u + m.b + 2), qy = klemm(p.y, v + 3, v + m.h - 3); if (ueberMarke(p.x, p.y, qx, qy)) continue; if (kiste.orte.some(o => fremd(o) && (strecke(p.x, p.y, qx, qy, o) < o.r + 5 || ab(r, o) < 4))) { const kr = kiste.orte.filter(o => fremd(o) && strecke(p.x, p.y, qx, qy, o) < o.r + 5); if (!kiste.orte.some(o => fremd(o) && ab(r, o) < 2) && kr.every(o => o.r < 12) && (!notP || kr.length < notP[4])) notP = [i, u, v, r, kr.length]; continue; } } belegt.push(r); x = u; y = v; m.lage = i; da = true; break; }
+    if (!da && notP) { belegt.push(notP[3]); x = notP[1]; y = notP[2]; m.lage = notP[0]; da = true; } }
+  if (da) m.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.e.style.opacity = da ? 1 : 0; m.n = bildNr;
+  const l = da && eig && m.lage >= nah; if (l && !m.l) { m.l = document.createElement('div'); m.l.className = 'zeig'; marken.appendChild(m.l); } if (m.l) { m.l.style.opacity = l ? 1 : 0; if (l) { const dx = klemm(p.x, x - 2, x + m.b + 2) - p.x, dy = klemm(p.y, y + 3, y + m.h - 3) - p.y, n = Math.hypot(dx, dy) || 1, a = eig.r + 2; m.l.style.width = Math.max(0, n - a - 2).toFixed(1) + 'px'; m.l.style.transform = `translate(${(p.x + dx / n * a).toFixed(1)}px,${(p.y + dy / n * a).toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`; } }
 }
 let bildNr = 0;
 // Flächen der Bedienung: dort keine Namen
 const BEDIEN = ['#tafel', '#zeit .datum', '#zeit .steuer', '#leiste', '#kopf .titel', '#kopf nav'].map(x => document.querySelector(x));
 function sperren() { return BEDIEN.filter(e => e && (e !== tafel || tafel.classList.contains('offen')) && getComputedStyle(e.closest('#zeit,#leiste,#kopf') || e).opacity > .05).map(e => { const r = e.getBoundingClientRect(); return [r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]; }).filter(r => r[2] - r[0] > 12); }
+// liegt ein Punkt hinter Tafel, Datum oder Knöpfen?
+const verdeckt = p => (kiste.sperr || []).some(r => p.x > r[0] && p.x < r[2] && p.y > r[1] && p.y < r[3]);
 function lochVon(p) { const o = kiste.liste.find(x => x.n === p); if (!o || o.w <= o.R) return null; const q = G.aufBild(o.C), m = G.gl.drawingBufferWidth / G.S.W, F = G.S.H / 2 / G.S.tan, n = o.w * o.w - o.R * o.R, r = o.R * F / Math.sqrt(n); if (!(q.w > 0 && r > 2)) return null;
   const dx = q.x - (G.S.ox * .5 + .5) * G.S.W, dy = q.y - (.5 - G.S.oy * .5) * G.S.H, l = Math.hypot(dx, dy) || 1e-6, L = l / F * o.w, a = o.R * Math.sqrt(Math.max(1e-9, n + L * L)) / n * F, v = L * o.R * o.R / (o.w * n) * F, ux = dx / l, uy = dy / l;
   return {p: [(q.x + ux * v) * m, (G.S.H - q.y - uy * v) * m, r * m], e: [ux, -uy, r / a]}; }
@@ -122,14 +141,15 @@ function malen(dt) {
   G.groesse(); bahnen(); zeitS += dt; const O = orte(), M = V.mitte, S = G.S, rel = p => minus(p, M), s = V.szene, nahErde = nahSzene(s);
   const zb = k => ({k: V.k, mitte: M, zeit: zeitS, breit: k || 1.1});
   G.kamera(V.dist, V.gier, V.nick, FOV, V.ox, V.oy); milchS += ((AN.milch ? 1 : 0) - milchS) * Math.min(1, dt * 3); G.anfang(milchS);
-  const sonneC = rel(O.sonne), Rs = radius('sonne'), fern = len(minus(sonneC, S.auge)); G.korona(sonneC, Rs, zeitS, V.fokus === 'sonne' ? 1 : V.fokus ? 1.3 : 1.7);
+  const sonneC = rel(O.sonne), Rs = radius('sonne'), fern = len(minus(sonneC, S.auge)); G.korona(sonneC, Rs, zeitS, V.fokus === 'sonne' ? .62 : V.fokus ? 1.3 : 1.7);
   // Körper von hinten nach vorne
   const L = [], dazu = (n, C, R, x) => L.push(Object.assign({n, C, R, w: len(minus(C, S.auge))}, x));
-  for (const n of ['sonne', ...PL]) dazu(n, rel(O[n]), radius(n), Object.assign({name: n, achsen: H.achsen(n, Z.dreh)}, LOOK[n]));
+  for (const n of ['sonne', ...PL]) if (!(s && s.nur && n !== 'sonne' && !s.nur.includes(n)) && !((nahErde && n !== 'sonne' && n !== 'erde' || s && s.geo && GEO[n] < .01) && radius(n) < .01)) dazu(n, rel(O[n]), radius(n), Object.assign({name: n, achsen: H.achsen(n, Z.dreh)}, LOOK[n]));
   const mondSicht = (V.k < .7 || V.fokus === 'erde' || V.fokus === 'mond' || nahErde) && !(s && (s.apophis || s.achse || s.regen)); if (mondSicht) dazu('mond', rel(O.mond), s && (s.sofi || s.mofi) ? radius('erde') * .2725 : radius('mond'), Object.assign({name: 'mond', achsen: H.achsen('mond', Z.mondD || Z.d)}, LOOK.mond));
   const ML = V.fokus && D.MONDE[V.fokus]; if (ML) { const P = H.achsen(V.fokus, Z.dreh), R = radius(V.fokus); ML.forEach((m, i) => { const w = kiste.mz / m[3] * 6.28318 + i * 2.1, C = plus(rel(O[V.fokus]), plus(mal(P0(V.fokus)[0], Math.cos(w) * R * m[1]), mal(P0(V.fokus)[1], Math.sin(w) * R * m[1])));
     dazu('m:' + m[0], C, R * m[2] * 1.25, {name: m[5], achsen: P, ton: m[4], satt: m[5] === 'venus' ? .6 : .2, relief: m[5] === 'mond' ? 1.2 : 0, text: m[0]}); }); }
   L.sort((a, b) => b.w - a.w); kiste.liste = L;
+  const vorher = V.fokus && V.fokus !== 'sonne'; if (vorher) bahnenMalen(O, rel, s, ML, nahErde); if (s) lichtMalen(s, O, rel);
   for (const o of L) {
     const px = o.R * S.H / 2 / S.tan / o.w; o.px = px; if (o.n.startsWith('m:') && px < .3) continue; o.sonne = o.n === 'sonne' ? [1, 0, 0] : eins(minus(sonneC, o.C)); if (o.n === 'erde') o.wolke = (Z.dreh * .02) % 1;
     if (s && s.sofi) { const q = kiste.schatten; if (o.n === 'erde' || o.n === 'mond') o.sonne = mal(q.n, -1); if (o.n === 'erde' && q) o.schatten = {c: q.c, n: q.n, r: .065}; }
@@ -138,44 +158,85 @@ function malen(dt) {
     if (px < 5 && o.n !== 'mond' && !o.n.startsWith('m:') && o.n !== 'sonne') G.punkt(o.C, o.w * S.tan * 2 / S.H * klemm(9 - px, 4, 9), mal(FARBE[o.n], .85 - px * .1));
   }
   if (AN.steine && !s && !V.fokus) G.brocken(V.k, M, Z.d / 365.25, .55); else if (AN.steine && s && s.halley) G.brocken(V.k, M, Z.d / 365.25, .3);
-  if (AN.bahnen && !nahErde) for (const p of PL) { if (p === 'erde' && V.fokus === 'mond') continue; const f = FARBE[p], f2 = V.fokus ? (p === V.fokus ? .20 : V.fokus === 'sonne' ? .12 : .04) : s ? .34 : .46; G.zieh(BAHN[p], Object.assign(zb(V.fokus ? 1 : 1.5), {farbe: [f[0], f[1], f[2], f2], phase: H.phase(p, Z.d), spur: V.fokus ? 0 : 5.5, loch: lochVon(p)})); }
+  if (!vorher) bahnenMalen(O, rel, s, ML, nahErde);
+  namenMalen(dt, L, s, O, rel, nahErde);
+}
+// Bahnen: beim Planeten hinter allen Körpern, sonst laufen sie quer darüber
+function bahnenMalen(O, rel, s, ML, nahErde) {
+  const g1 = 1 - geoE(), zb = k => ({k: V.k, mitte: V.mitte, zeit: zeitS, breit: k || 1.1});
+  if (AN.bahnen && !nahErde && g1 > .02) for (const p of PL) { if (p === 'erde' && V.fokus === 'mond' || s && s.nur && !s.nur.includes(p)) continue; const f = FARBE[p], f2 = V.fokus ? (p === V.fokus ? .20 : V.fokus === 'sonne' ? .12 : .022) : s ? .34 : .46; G.zieh(BAHN[p], Object.assign(zb(V.fokus ? 1 : 1.5), {farbe: [f[0], f[1], f[2], f2 * g1], phase: H.phase(p, Z.d), spur: V.fokus ? 0 : 5.5, loch: lochVon(p)})); }
   // Mondbahnen in der Nahansicht
   if (AN.bahnen && ML) { const A = P0(V.fokus), R = radius(V.fokus), c = rel(O[V.fokus]); ML.forEach((m, i) => G.zieh(dyn('mb' + i, Array.from({length: 97}, (_, j) => { const w = j / 96 * 6.28318; return plus(c, plus(mal(A[0], Math.cos(w) * R * m[1]), mal(A[1], Math.sin(w) * R * m[1]))); })), {roh: true, farbe: [.8, .74, .6, .16], breit: 1})); }
   if (AN.bahnen && V.fokus === 'erde') { const R = radius('erde') * 3.4, pk = Array.from({length: 97}, (_, j) => plus(rel(O.erde), mal(eins(H.mond(Z.d + (j / 96 - .5) * 27.3).v), R))); G.zieh(dyn('mb0', pk), {roh: true, farbe: [.8, .8, .9, .2], breit: 1}); }
+}
+function namenMalen(dt, L, s, O, rel, nahErde) {
   if ((kiste.sperrT = (kiste.sperrT || 0) - dt) <= 0) { kiste.sperrT = .3; kiste.sperr = sperren(); } belegt = kiste.sperr.slice(); bildNr++;
-  if (s) szeneMalen(s, O, rel);
+  const weit2 = !nahErde && !V.fokus, SO = L.find(x => x.n === 'sonne'), so = SO && G.aufBild(SO.C), echt = AN.echt && !s && !V.fokus;
+  if (AN.namen && weit2 && SO && SO.px >= 27) marke('sonne', K.sonne.n, so, 'drin', -12);
   // Namen
   // Platz der Planetenscheiben freihalten
-  if (!s && !V.fokus) for (const o of L) if (o.n !== 'mond' && !o.n.startsWith('m:')) { const p = G.aufBild(o.C), r = Math.max(o.px * .8, 3); belegt.push([p.x - r, p.y - r, p.x + r, p.y + r]); }
+  kiste.orte = []; if (weit2) for (const o of L) if (o.n !== 'mond' && !o.n.startsWith('m:')) { const p = G.aufBild(o.C), r = Math.max(o.px * .8, 3), rx = o.n === 'saturn' ? r * 2.1 : r; belegt.push([p.x - rx, p.y - r, p.x + rx, p.y + r]); kiste.orte.push({n: o.n, x: p.x, y: p.y, r: Math.max(o.px, 4) * (o.n === 'saturn' ? 1.7 : 1)}); }
+  if (nahErde) for (const o of L) if (o.n === 'erde' || o.n === 'mond') { const p = G.aufBild(o.C), r = o.px + 3; if (o.n === 'mond') kiste.mondPx = o.px; belegt.push([p.x - r, p.y - r, p.x + r, p.y + r]); }
+  if (s) szeneMalen(s, O, rel);
+  // echte Abstände: Die vier inneren Planeten stehen fast aufeinander, darum ein gemeinsamer Name
+  const eng = echt && so ? ['merkur', 'venus', 'erde', 'mars'].filter(n => { const o = L.find(x => x.n === n), p = o && G.aufBild(o.C); return p && Math.hypot(p.x - so.x, p.y - so.y) < 58; }) : [];
+  if (AN.namen && eng.length > 1) marke('eng', eng.map(n => K[n].n).join(' · '), so, '', 34);
   const FK = V.fokus && L.find(x => x.n === V.fokus), fp = FK && G.aufBild(FK.C);
-  if (AN.namen) for (const n of ['sonne', 'erde', 'jupiter', 'saturn', 'venus', 'mars', 'uranus', 'neptun', 'merkur']) {
-    const o = L.find(x => x.n === n); if (!o || V.fokus === n || (nahErde && n !== 'erde') || (V.fokus && o.w > V.dist * 40 && n !== 'sonne')) continue; if (nahErde && s.achse) continue;
-    const p = G.aufBild(o.C); if (fp && o.w > FK.w && Math.hypot(p.x - fp.x, p.y - fp.y) < FK.px * (V.fokus === 'saturn' ? 2.2 : 1) + 24) continue; marke(n, K[n].n, p, V.fokus ? 'klein' : '', Math.max(o.px, 4) * (n === 'saturn' ? 1.25 : 1) + 7, !s);
+  // wo es eng ist, zuerst beschriften
+  const REIH = ['sonne', 'erde', 'mars', 'jupiter', 'saturn', 'venus', 'merkur', 'uranus', 'neptun'], gedr = n => { const a = kiste.orte.find(o => o.n === n); return a ? kiste.orte.filter(o => o !== a && Math.hypot(o.x - a.x, o.y - a.y) < 46).length : 0; };
+  // Planeten, die fast aufeinander stehen: ein gemeinsamer Name in Reihenfolge
+  const kl = weit2 && !echt ? kiste.orte.filter(o => o.n !== 'sonne' && K[o.n]) : [], grp = kl.map((_, i) => i), wurzel = i => grp[i] === i ? i : (grp[i] = wurzel(grp[i])), haufen = new Map(), imHaufen = new Set();
+  kl.forEach((x, i) => kl.forEach((y, j) => { if (i < j && Math.hypot(x.x - y.x, x.y - y.y) < 10) grp[wurzel(i)] = wurzel(j); }));
+  kl.forEach((x, i) => { const w = wurzel(i); if (!haufen.has(w)) haufen.set(w, []); haufen.get(w).push(x); });
+  if (AN.namen) for (const h of haufen.values()) if (h.length > 1) { h.sort((x, y) => x.x - y.x); h.forEach(o => imHaufen.add(o.n)); const cx = h.reduce((q, o) => q + o.x, 0) / h.length, cy = h.reduce((q, o) => q + o.y, 0) / h.length, rr = Math.max(...h.map(o => Math.hypot(o.x - cx, o.y - cy) + o.r)), id = 'hf:' + h.map(o => o.n).join(); kiste.orte.push({n: id, x: cx, y: cy, r: rr, teil: new Set(h.map(o => o.n))}); marke(id, h.map(o => K[o.n].n).join(' · '), {x: cx, y: cy, w: 1}, '', rr + 7, true); }
+  if (AN.namen) for (const n of weit2 ? REIH.slice().sort((x, y) => gedr(y) - gedr(x)) : REIH) {
+    const o = L.find(x => x.n === n); if (!o || V.fokus === n || imHaufen.has(n) || (eng.length > 1 && eng.includes(n)) || (n === 'sonne' && weit2 && (o.px >= 27 || (!s && !echt))) || (nahErde && n !== 'erde') || (V.fokus && o.w > V.dist * 40 && n !== 'sonne')) continue; if (nahErde && s.achse) continue;
+    const p = G.aufBild(o.C); if (verdeckt(p) || fp && Math.hypot(p.x - fp.x, p.y - fp.y) < FK.px * (V.fokus === 'saturn' ? 2.2 : 1) + 62) continue; const dx = so ? p.x - so.x : 0, gern = n === 'sonne' ? (echt ? 1 : 0) : weit2 && so && ['merkur', 'venus', 'erde', 'mars'].includes(n) && !(s && s.geo && n === 'erde') ? (Math.abs(dx) > SO.px * .6 ? (dx > 0 ? 2 : 3) : p.y < so.y ? 1 : 0) : -1;
+    marke(n, K[n].n, p, V.fokus ? 'klein' : '', Math.max(o.px, 4) * (n === 'saturn' ? (weit2 ? 1.7 : 1.25) : 1) + 7, weit2, gern);
   }
-  for (const o of L) if (o.n.startsWith('m:') && o.px > .8) marke(o.n, o.text, G.aufBild(o.C), 'klein', o.px + 5); else if (o.n === 'mond' && V.fokus !== 'mond' && (V.fokus === 'erde' || nahErde && !s.achse && !s.regen && !s.apophis)) marke('mond', 'Mond', G.aufBild(o.C), '', o.px + 7);
-  for (const [id, m] of MK) if (m.n !== bildNr) { m.e.remove(); MK.delete(id); }
+  // Sternbild-Namen zuletzt: Planeten-Namen gehen vor
+  for (const f of spaeter.splice(0)) f();
+  for (const o of L) if (o.n.startsWith('m:') && o.px > .8) { const p = G.aufBild(o.C); if (!verdeckt(p) && !(fp && o.w > FK.w && Math.hypot(p.x - fp.x, p.y - fp.y) < FK.px + 4)) marke(o.n, o.text, p, 'klein', o.px + 5); } else if (o.n === 'mond' && V.fokus !== 'mond' && (V.fokus === 'erde' || nahErde && !s.achse && !s.regen && !s.apophis)) marke('mond', 'Mond', G.aufBild(o.C), '', o.px + 7);
+  for (const [id, m] of MK) if (m.n !== bildNr) { m.e.remove(); if (m.l) m.l.remove(); MK.delete(id); }
 }
 const P0cache = {}; function P0(p) { if (!P0cache[p]) { const z = H.pol(p), x = eins(kreuz([0, 1, 0], z)); P0cache[p] = [x, kreuz(z, x)]; } return P0cache[p]; }
+const QF = () => kiste.schatten;
+function lichtMalen(s, O, rel) {
+  if (!(s.sofi || s.mofi)) return; const E = rel(O.erde), R = radius('erde'), q = QF(), hell = a => [1, .84, .56, a], anz = (x, b) => plus(E, mal(q.n, R * x));
+  if (s.sofi) { const M = rel(O.mond), Z2 = plus(E, mal(q.c, R)); G.band(anz(-9), anz(5.5), R * 2.3, R * 2.1, hell(.27), hell(0), 0); G.band(E, anz(5.5), R, R * .6, [1, 1, 1, .85], [1, 1, 1, .8], 1, true); G.band(M, Z2, R * .2725, R * .56, [1, 1, 1, .5], [1, 1, 1, .25], .6, true); G.band(M, Z2, R * .2725, R * .06, [1, 1, 1, .97], [1, 1, 1, .9], 1, true); }
+  else { G.band(anz(-7), anz(9), R * 2.6, R * 2.6, hell(.24), hell(.16), 0); G.band(E, anz(9), R, R * 2.0, [1, 1, 1, .5], [1, 1, 1, .4], .5, true); G.band(E, anz(9), R, R * .42, [1, 1, 1, .96], [1, 1, 1, .8], 1, true); G.band(E, anz(9), R * .96, R * .4, [.9, .22, .12, .10], [.9, .22, .12, .03], .15); }
+}
+// Sonnenstrahlen mit Pfeilspitze; l zeigt zur Sonne
+function strahlen(E, R, l, liste) {
+  const f = [1, .75, .35, .8], px = G.aufBild(E).px * R, pf = Math.max(.12, 8 / px), br = px < 130 ? 1.2 : 2; liste.forEach(([h, a, b], i) => { const z = plus(E, plus(mal(l, R * b), [0, 0, h * R])); G.zieh(dyn('so' + i, [plus(E, plus(mal(l, R * a), [0, 0, h * R])), z]), {roh: true, farbe: f, breit: br, strich: Math.max(2, (a - b) * px / (px < 130 ? 34 : 92)), zeit: zeitS});
+    for (const v of [-1, 1]) G.zieh(dyn('sp' + i + v, [plus(z, plus(mal(l, R * pf), [0, 0, v * R * pf * .5])), z]), {roh: true, farbe: f, breit: br + .2}); });
+}
+// Punkt auf der Erdkugel
+function aufErde(E, R, br, lg) { const A = H.achsen('erde', Z.dreh), b = br * Math.PI / 180, l = lg * Math.PI / 180, n = plus(plus(mal(A[0], Math.cos(b) * Math.cos(l)), mal(A[1], Math.cos(b) * Math.sin(l))), mal(A[2], Math.sin(b))); return {p: plus(E, mal(n, R * 1.01)), vorn: n.reduce((x, y, i) => x + y * eins(minus(G.S.auge, E))[i], 0)}; }
 function szeneMalen(s, O, rel) {
   const E = rel(O.erde), So = rel(O.sonne), gold = a => [1, .82, .5, a], R = radius('erde');
   if (s.kreis) { // Tierkreis um die Erde
     const r = s.kreis; G.zieh(dyn('t1', kreisP(E, r, 180)), {roh: true, farbe: gold(.5), breit: 1.4}); G.zieh(dyn('t2', kreisP(E, r * 1.09, 180)), {roh: true, farbe: gold(.22), breit: 1});
     H.BILDER.forEach(([w, n], i) => { const q = H.BILDER[(i + 1) % 13][0], b = ((q - w) % 360 + 360) % 360, a = w * Math.PI / 180, m = (w + b / 2) * Math.PI / 180; G.zieh(dyn('tk' + i, [plus(E, [Math.cos(a) * r, Math.sin(a) * r, 0]), plus(E, [Math.cos(a) * r * 1.09, Math.sin(a) * r * 1.09, 0])]), {roh: true, farbe: gold(.5), breit: 1.2});
-      if (AN.namen) marke('z' + n, n, G.aufBild(plus(E, [Math.cos(m) * r * 1.16, Math.sin(m) * r * 1.16, 0])), 'tier', -8); });
-    for (const p of s.zu || []) { const v = eins(minus(O[p], O.erde)), f = FARBE[p]; G.zieh(dyn('l' + p, [E, plus(E, mal(v, s.gegen || p !== 'sonne' ? r : len(minus(O[p], O.erde))))]), {roh: true, farbe: [f[0], f[1], f[2], .62], breit: 2}); if (p !== 'sonne') G.punkt(plus(E, mal(v, r)), r * .045, mal(f, .9)); }
+      if (AN.namen) { const pz = G.aufBild(plus(E, [Math.cos(m) * r * 1.16, Math.sin(m) * r * 1.16, 0])); spaeter.push(() => marke('z' + n, n, pz, 'tier', -8)); } });
+    for (const p of s.zu || []) { const v = eins(minus(O[p], O.erde)), f = FARBE[p]; G.zieh(dyn('l' + p, [E, plus(E, mal(v, s.gegen || p !== 'sonne' ? r : len(minus(O[p], O.erde))))]), {roh: true, farbe: [f[0], f[1], f[2], s.geo && s.zu.length > 2 ? .42 : .62], breit: innerWidth < 640 ? 1.4 : 2}); if (p !== 'sonne') G.punkt(plus(E, mal(v, r)), r * .045, mal(f, .9)); }
     if (s.gegen) G.zieh(dyn('lg', [E, So]), {roh: true, farbe: gold(.8), breit: 2.2, strich: 14, zeit: 0});
   }
   if (s.strecke) { G.zieh(dyn('st', [So, E]), {roh: true, farbe: gold(.9), breit: 2.2}); marke('km', reiz(Math.round(len(kiste.helio.erde) * 149.5978707 * 10) / 10) + ' Mio. km', G.aufBild(mal(plus(So, E), .5)), 'gross', 8); }
   if (s.achse) { const z = H.pol('erde'); G.zieh(dyn('a1', [plus(E, mal(z, -R * 1.42)), plus(E, mal(z, R * 1.42))]), {roh: true, farbe: gold(1), breit: 2.4}); marke('np', 'Nordpol', G.aufBild(plus(E, mal(z, R * 1.5))), 'gross', -22);
     const A = H.achsen('erde', 0), k = Array.from({length: 97}, (_, j) => { const w = j / 96 * 6.28318; return plus(E, plus(mal(A[0], Math.cos(w) * R * 1.004), mal(A[1], Math.sin(w) * R * 1.004))); }); G.zieh(dyn('aq', k), {roh: true, farbe: gold(.7), breit: 1.6});
-    const l = eins(minus(So, E)), q = eins(kreuz(l, [0, 0, 1])); for (let i = -2; i <= 2; i++) G.zieh(dyn('so' + i, [plus(E, plus(mal(l, R * 2.6), [0, 0, i * R * .42])), plus(E, plus(mal(l, R * 1.18), [0, 0, i * R * .42]))]), {roh: true, farbe: [1, .75, .35, .75], breit: 2, strich: 4, zeit: zeitS}); marke('sl', 'Sonnenlicht', G.aufBild(plus(E, plus(mal(l, R * 2), [0, 0, R * 1.12]))), 'gross', -10); }
-  if (s.sofi) { const q = kiste.schatten, M = rel(O.mond), a = plus(E, mal(q.c, R)), f = [.5, .62, 1], g = q.c.reduce((x, y) => x + y * y, 0), ziel = plus(a, mal(q.n, g < 1 ? -Math.sqrt(1 - g) * R : 0)); G.band(M, ziel, R * .2725, R * .56, [...f, .12], [...f, 0]); G.band(M, ziel, R * .2725, R * .05, [...f, .36], [...f, .03]); }
-  if (s.mofi) { const q = kiste.schatten, e2 = plus(E, mal(q.n, R * s.mond * 2.1)), f = [.95, .34, .2]; G.band(E, e2, R, R * 1.4, [.5, .6, 1, .06], [.5, .6, 1, 0]); G.band(E, e2, R, R * .54, [...f, .20], [...f, 0]); }
-  if (s.regen) { const w = H.planet('erde', Z.d), v = eins([w[1], -w[0], .25]), a = eins(kreuz(v, [0, 0, 1])), b = kreuz(a, v); for (let i = 0; i < 46; i++) { const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1, y = (Math.sin(i * 78.233) * 12543.123 % 1 + 1) % 1, t = ((zeitS * (.16 + x * .12) + y) % 1), p = plus(E, plus(plus(mal(a, (x - .5) * 5 * R), mal(b, (y - .5) * 4.2 * R)), mal(v, (2.8 - t * 5.6) * -R))), n = len(minus(p, E)) / R, al = Math.sin(t * Math.PI) * (n < 1.05 ? 0 : .75);
-      if (al > .02) G.zieh(dyn('r' + i, [p, plus(p, mal(v, -R * (.18 + x * .3)))]), {roh: true, farbe: n < 1.25 ? [1, .72, .35, al * 1.2] : [.7, .82, 1, al], breit: 1.5}); } }
-  if (s.apophis) { const v = eins([.3, -1, .12]), a = eins(kreuz(v, [0, 0, 1])), p0 = plus(E, mal(a, R * 5.96)), q = t => { const b = t * t * .05; return plus(p0, plus(mal(v, t * R), mal(a, -b * R))); }; G.zieh(dyn('ap', Array.from({length: 61}, (_, i) => q((i - 30) * .3))), {roh: true, farbe: gold(.8), breit: 2}); const t = ((zeitS * .12) % 1 - .5) * 14, p = q(t); G.punkt(p, R * .16, [1, .9, .7]); marke('ap', 'Apophis', G.aufBild(p), 'gross', 10); marke('ap2', '32\u2009000 km', G.aufBild(plus(E, mal(a, R * 3.4))), 'klein', 8); G.zieh(dyn('ap2', [plus(E, mal(a, R)), p0]), {roh: true, farbe: gold(.4), breit: 1.2, strich: 12}); }
+    const l = eins(minus(So, E)); strahlen(E, R, l, [-2, -1, 0, 1, 2].map(i => [i * .42, 2.6, 1.18])); marke('sl', 'Sonnenlicht', G.aufBild(plus(E, plus(mal(l, R * 2), [0, 0, R * 1.12]))), 'gross', -10); const c = aufErde(E, R, 46.9, 8.2); if (c.vorn > .16) { G.punkt(c.p, R * .05, [1, .25, .2]); marke('ch', 'Schweiz', G.aufBild(c.p), 'gross', 9, true); } }
+  if (s.sofi) { const l = mal(QF().n, -1), m = s.mond; strahlen(E, R, l, [[-1, m + 1.5, 1.25], [-.55, m + 1.5, 1.2], [0, m + 1.5, m + .42], [.55, m + 1.5, 1.2], [1, m + 1.5, 1.25]]); marke('sl', 'Sonnenlicht', G.aufBild(plus(E, plus(mal(l, R * (m + .55)), [0, 0, R * 1.0]))), 'gross', -36); }
+  if (s.mofi) { const l = mal(QF().n, -1), n = QF().n; strahlen(E, R, l, [-2, -1, 0, 1, 2].map(i => [i * .42, 3.1, 1.62 - Math.abs(i) * .09])); marke('sl', 'Sonnenlicht', G.aufBild(plus(E, plus(mal(l, R * 1.9), [0, 0, R * 1.12]))), 'gross', -10); marke('sch', 'Schatten der Erde', G.aufBild(plus(E, plus(mal(n, R * 2.5), [0, 0, R * .55]))), 'klein', -8); }
+  if (s.weg) { const v = eins(minus(O.mond, O.erde)); G.zieh(dyn('wg', [plus(E, mal(v, R * 1.07)), plus(E, mal(v, R * (s.mond - .33)))]), {roh: true, farbe: gold(.9), breit: 2, strich: 12}); marke('wg', reiz(Math.round(s.e.km)) + ' km', G.aufBild(plus(E, mal(v, R * s.mond))), 'gross', -((kiste.mondPx || 20) + 34)); }
+  if (s.regen) { const w = H.planet('erde', Z.d), v = eins([w[1], -w[0], .25]), a = eins(kreuz(v, [0, 0, 1])), b = kreuz(a, v); for (let i = 0; i < 46; i++) { const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1, y = (Math.sin(i * 78.233) * 12543.123 % 1 + 1) % 1, t = ((zeitS * (.16 + x * .12) + y) % 1), p = plus(E, plus(plus(mal(a, (x - .5) * 5 * R), mal(b, (y - .5) * 4.2 * R)), mal(v, (2.8 - t * 5.6) * -R))), n = len(minus(p, E)) / R, q = (Math.sin(i * 39.425) * 9631.7 % 1 + 1) % 1, al = Math.pow(Math.sin(t * Math.PI), 1.4) * (n < 1.05 ? 0 : .35 + .65 * q * q), e2 = plus(p, mal(v, -R * (.22 + q * q * .95)));
+      if (al > .02 && !verdeckt(G.aufBild(p)) && !verdeckt(G.aufBild(e2))) { const f = n < 1.25 ? [1, .74, .4] : [.74, .86, 1], w = R * (.006 + .008 * q); G.band(p, e2, w, w * .15, [...f, al], [...f, 0], 0); G.punkt(p, w * 2.6, mal(f, al)); } } }
+  if (s.apophis) { const v = eins([.3, -1, .12]), a = eins(kreuz(v, [0, 0, 1])), p0 = plus(E, mal(a, R * 5.96)), q = t => { const b = t * t * .05; return plus(p0, plus(mal(v, t * R), mal(a, -b * R))); }; const W = Array.from({length: 57}, (_, i) => q((i - 28) * .32)), fa = i => gold(.95 * Math.pow(Math.max(0, 1 - Math.pow((i - 28) / 28, 2)), 1.2)); for (let i = 0; i < 56; i++) G.band(W[i], W[i + 1], R * .026, R * .026, fa(i), fa(i + 1), 0);
+    const A = H.achsen('erde', 0), k = Array.from({length: 121}, (_, j) => { const w = j / 120 * 6.28318; return plus(E, plus(mal(A[0], Math.cos(w) * R * 6.62), mal(A[1], Math.sin(w) * R * 6.62))); }); G.zieh(dyn('sat', k), {roh: true, farbe: [.55, .78, 1, .55], breit: 1.5, strich: 90, zeit: 0}); const pk = k.map(c => G.aufBild(c)), bot = pk.reduce((a, c) => c.y > a.y ? c : a), xs = pk.map(c => c.x), ys = pk.map(c => c.y), aa = (Math.max(...xs) - Math.min(...xs)) / 2, bb = (Math.max(...ys) - Math.min(...ys)) / 2, ms = MK.get('sat') || {}, qq = Math.min(.97, ((ms.b || 230) / 2 + 12) / aa), u = {x: bot.x, y: bot.y - bb * (1 - Math.sqrt(1 - qq * qq)) - 8, w: 1}; if (bot.w > 0 && !verdeckt({x: u.x, y: u.y - 8})) marke('sat', 'Fernseh-Satelliten, 36\u202F000 km hoch', u, 'klein', -(ms.h || 14));
+    const t = ((zeitS * .12) % 1 - .5) * 14, p = q(t); G.punkt(p, R * .16, [1, .9, .7]); marke('ap', 'Apophis', G.aufBild(p), 'gross', 10); marke('ap2', '32\u202F000 km', G.aufBild(plus(E, mal(a, R * 3.4))), 'klein', 8); G.zieh(dyn('ap2', [plus(E, mal(a, R)), p0]), {roh: true, farbe: gold(.4), breit: 1.2, strich: 12}); }
   if (s.halley) { if (!halley) halley = G.linie(Array.from({length: 721}, (_, i) => H.ausElementen([HAL[0], HAL[1], HAL[2], 0, HAL[5] + 111.33, HAL[5]], i / 720 * 6.28318))); G.zieh(halley, {k: V.k, mitte: V.mitte, farbe: [.6, .9, 1, .8], breit: 1.8});
-    const h = halleyOrt(Z.d), p = rel(karte(h, V.k)), l = eins(minus(p, So)); G.band(p, plus(p, mal(l, 15)), .25, 2.2, [.65, .9, 1, .85], [.35, .65, 1, 0]); G.band(p, plus(p, mal(l, 11)), .12, .7, [.9, 1, 1, .8], [.6, .85, 1, 0]); G.punkt(p, 1.5, [.9, 1, 1]); marke('hal', 'Halley', G.aufBild(p), 'gross', 12); }
+    const h = halleyOrt(Z.d), p = rel(karte(h, V.k)), l = eins(minus(p, So)); const hv = eins(minus(rel(karte(halleyOrt(Z.d - 1), V.k)), p)), st = t => plus(p, plus(mal(l, t * 15), mal(hv, t * t * 5.5))), N = 18; for (let i = 0; i < N; i++) { const t = i / N, u = (i + 1) / N, c = (x, a) => [1, .86, .62, a * Math.pow(1 - x, 1.6)]; G.band(st(t), st(u), .22 + t * 3.1, .22 + u * 3.1, c(t, 1.05), c(u, 1.05), .0); }
+    G.band(p, plus(p, mal(l, 23)), .2, 1.7, [.5, .78, 1, 1], [.3, .55, 1, 0], .08); G.band(p, plus(p, mal(l, 16)), .07, .35, [.85, .97, 1, .9], [.5, .8, 1, 0], .2); G.punkt(p, 1.9, [.75, .95, 1]); G.punkt(p, .7, [1, 1, 1]); marke('hal', 'Halley', G.aufBild(p), 'gross', 14, true); }
 }
 
 // ---------- Ablauf ----------
@@ -185,7 +246,7 @@ function bild(now) {
 }
 const rate = () => Z.pause ? 0 : TEMPO[Math.abs(Z.stufe)][0] * (Z.stufe < 0 ? -1 : 1);
 function rechne(dt) {
-  const v0 = Z.d; groessen(dt);
+  const v0 = Z.d; groessen(dt); { const z = V.szene && V.szene.geo ? 1 : 0; V.geo = klemm(V.geo + klemm(z - V.geo, -dt / 1.7, dt / 1.7), 0, 1); }
   if (Z.sprung) { const s = Z.sprung; s.t += dt; const e = ease(Math.min(1, s.t / s.dauer)); Z.d = mix(s.von, s.nach, e); if (s.t >= s.dauer) { Z.d = s.nach; Z.sprung = null; Z.dreh = Z.d; if (s.danach) s.danach(); } }
   else { Z.d += rate() * dt; if (Z.d < -73000 || Z.d > 45000) { Z.d = klemm(Z.d, -73000, 45000); Z.pause = true; pauseZeigen(); } }
   // Drehung höchstens 1 Stunde pro Sekunde, sonst flimmern die Planeten
@@ -209,7 +270,9 @@ function rechne(dt) {
 const datumF = new Intl.DateTimeFormat('de-CH', {day: 'numeric', month: 'long', year: 'numeric'}), zeitF = new Intl.DateTimeFormat('de-CH', {hour: '2-digit', minute: '2-digit'}), tagF = new Intl.DateTimeFormat('de-CH', {weekday: 'long'});
 const dat = d => new Date(H.ms(d)), zeitText = d => zeitF.format(dat(d)), datumText = d => datumF.format(dat(d));
 let altD = '', altT = '';
+const satz = document.createElement('p'); satz.id = 'satz'; const SATZ = ['Echte Abstände: So leer ist das All. Die Planeten sind trotzdem noch über hundertmal zu gross gezeichnet, sonst sähe man sie gar nicht.', 'Der Mond ist hier viel näher gezeichnet. In Wirklichkeit hätten 30 Erden dazwischen Platz.']; body.appendChild(satz);
 function texte() {
+  const sn = V.szene && (V.szene.sofi || V.szene.mofi || V.szene.weg), sa = !!((AN.echt && !V.fokus && !V.szene || sn) && !(offen && hochkant())), st0 = SATZ[sn ? 1 : 0]; if (sa && satz.textContent !== st0) satz.textContent = st0; if (sa !== satz.classList.contains('an')) { satz.style.top = kopf.offsetHeight + 'px'; satz.classList.toggle('an', sa); }
   const a = datumText(Z.d); if (a !== altD) { altD = a; $('#datum').textContent = a; }
   const st = TEMPO[Math.abs(Z.stufe)][1], r = Math.abs(Z.stufe) < 2 || Z.pause ? zeitText(Z.d) + ' Uhr' : '', t = Z.sprung ? 'Zeitreise …' : Z.pause ? 'Angehalten · ' + r : Z.stufe === 0 ? 'Echtzeit · ' + r : `1 Sekunde = ${st}${Z.stufe < 0 ? ' zurück' : ''}${r ? ' · ' + r : ''}`;
   if (t !== altT) { altT = t; $('#tempo').textContent = t; } if (offen && offen.live) offen.live();
@@ -228,8 +291,8 @@ const los = e => { if (!zeiger.delete(e.pointerId)) return; spann = 0; if (tipp 
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (!V.flug) zoom(Math.exp(klemm(e.deltaY, -120, 120) * .0016)); }, {passive: false});
 function zoom(f) {
-  V.ruhe = 0; if (V.fokus) { const R = radius(V.fokus); V.dist = Math.max(R * (V.fokus === 'saturn' ? 2.7 : 1.75), V.dist * f); if (V.dist > R * (V.fokus === 'sonne' ? 16 : 13) && f > 1) { ton.wisch(); zurUebersicht(); } }
-  else if (V.szene) V.dist = klemm(V.dist * f, radius('erde') * 2, 400); else V.dist = klemm(V.dist * f, 7, 420);
+  V.ruhe = 0; if (V.fokus) { const R = radius(V.fokus); V.dist = Math.max(R * (V.fokus === 'saturn' ? 2.7 : 1.75), V.dist * f); if (V.dist > Math.max(R * (V.fokus === 'sonne' ? 20 : 17), V.nahD * 1.45) && f > 1) { ton.wisch(); zurUebersicht(); } }
+  else if (V.szene) V.dist = klemm(V.dist * f, radius('erde') * 2, 640); else V.dist = klemm(V.dist * f, 9, 680);
 }
 function antippen(x, y) {
   let b = null; for (const o of kiste.liste || []) { if (o.n.startsWith('m:')) continue; const p = G.aufBild(o.C); if (p.w < 0) continue; const d = Math.hypot(p.x - x, p.y - y) - o.px, g = o.n === 'mond' ? 16 : 34; if (d < g && (!b || d < b.d)) b = {n: o.n, d}; }
@@ -237,7 +300,7 @@ function antippen(x, y) {
 }
 
 // ---------- Tafeln ----------
-function tafelAuf(html, o) { const neu = !tafel.classList.contains('offen'); innen.innerHTML = html; innen.scrollTop = 0; tafel.classList.add('offen'); body.classList.add('tafel'); offen = o || {}; document.querySelectorAll('#kopf .pille').forEach(b => b.classList.toggle('offen', b.dataset.a === offen.art)); if (neu && !V.fokus && !V.szene) uebersicht({nick: V.nick}, 1.3); }
+function tafelAuf(html, o) { const neu = !tafel.classList.contains('offen'); innen.innerHTML = html; innen.scrollTop = 0; tafel.classList.add('offen'); body.classList.add('tafel'); offen = o || {}; tafel.classList.toggle('pf', !!$('.pfeile', innen)); tafel.classList.toggle('kurz', !!offen.kurz); tafel.classList.remove('passt'); document.querySelectorAll('#kopf .pille').forEach(b => b.classList.toggle('offen', b.dataset.a === offen.art)); if (neu && !V.fokus && !V.szene) uebersicht({nick: V.nick}, 1.3); }
 function tafelZu(nur) { tafel.classList.remove('offen'); body.classList.remove('tafel'); offen = null; document.querySelectorAll('#kopf .pille').forEach(b => b.classList.remove('offen')); if (!nur) zurUebersicht(V.fokus || V.szene ? 2.2 : 1.3); }
 const kopie = (n, px) => { const c = document.createElement('canvas'); c.width = c.height = Math.round(px * Math.min(2, devicePixelRatio || 1)); const q = kiste.bilder[n]; if (q) c.getContext('2d').drawImage(q, 0, 0, c.width, c.height); c.style.width = c.style.height = px + 'px'; return c; };
 const bilderSetzen = () => innen.querySelectorAll('[data-bild]').forEach(e => e.replaceWith(kopie(e.dataset.bild, +e.dataset.px || 42)));
@@ -249,11 +312,11 @@ function planetTafel(p, tab = 'brief') {
   tafelAuf(`<div class="art">${k.typ}</div><h2>${k.n}</h2><p class="lead">${k.satz}</p><div class="reiter">${T2.map(([a, n]) => `<button data-t="${a}">${n}</button>`).join('')}</div><div class="blatt"></div><div class="pfeile"><button class="pille" data-p="${vor}">‹ ${K[vor].n}</button><button class="pille" data-p="${nach}">${K[nach].n} ›</button></div>`, {art: 'planet', p});
   const blatt = $('.blatt', innen);
   const zeig = t => {
-    innen.querySelectorAll('.reiter button').forEach(b => b.classList.toggle('an', b.dataset.t === t)); offen.live = null; let h = '';
-    if (t === 'brief') {
-      const r = k.r * 2 / 12756.2, gr = r >= 1 ? `${r > 20 ? Math.round(r) : r.toFixed(1).replace('.', ',')}-mal so breit wie die Erde` : `${Math.round(r * 100)} % der Erdbreite`, m = p === 'sonne' ? '333\u2009000-mal so schwer wie die Erde' : k.m >= 2 ? `${String(k.m).replace('.', ',')}-mal so schwer wie die Erde` : p === 'erde' ? '' : p === 'mond' ? 'ein Einundachtzigstel der Erde' : `${Math.round(k.m * 100)} % der Erde`;
-      h = `<dl class="fakten"><dt>Grösse</dt><dd>${reiz(Math.round(k.r * 2))} km<small>${p === 'erde' ? 'Durchmesser' : gr}</small></dd><dt>Gewicht</dt><dd>${k.kg}${m ? `<small>${m}</small>` : ''}</dd><dt>Tempo</dt><dd>${k.v ? `${kmh(k.v)} km/h<small>${p === 'mond' ? 'auf seiner Bahn um die Erde' : 'auf der Bahn um die Sonne'}</small>` : k.f.tempo}</dd><dt>${p === 'sonne' ? 'Drehung' : 'Ein Tag'}</dt><dd>${k.f.tag}</dd><dt>${p === 'sonne' ? 'Reise' : p === 'mond' ? 'Umlauf' : 'Ein Jahr'}</dt><dd>${k.f.jahr}</dd><dt>Temperatur</dt><dd>${k.f.temp}</dd>${k.f.sonne ? `<dt>Zur Sonne</dt><dd>${k.f.sonne}</dd>` : ''}<dt>${p === 'sonne' ? 'Familie' : 'Monde'}</dt><dd>${k.f.monde}</dd></dl>`;
-      if (p !== 'erde') h += `<h3>Abstand zur Erde</h3><div class="jetzt"><b id="jkm"></b><small id="jl"></small><small id="jf"></small></div>${k.nah ? `<p style="margin-top:8px">Am nächsten ${p === 'mond' ? '356\u2009000 km, am weitesten 407\u2009000 km' : `${reiz(k.nah)}, am weitesten ${reiz(k.fern)} Mio. km`}.</p>` : ''}`;
+    innen.querySelectorAll('.reiter button').forEach(b => b.classList.toggle('an', b.dataset.t === t)); offen.live = null; tafel.classList.toggle('passt', t !== 'brief'); let h = '';
+    if (t === 'brief') { h = '';
+      const r = k.r * 2 / 12756.2, gr = r >= 1 ? `${r > 20 ? Math.round(r) : r.toFixed(1).replace('.', ',')}-mal so breit wie die Erde` : `${Math.round(r * 100)} % der Erdbreite`, m = p === 'sonne' ? '333\u202F000-mal so schwer wie die Erde' : k.m >= 2 ? `${String(k.m).replace('.', ',')}-mal so schwer wie die Erde` : p === 'erde' ? '' : p === 'mond' ? 'ein Einundachtzigstel der Erde' : `${Math.round(k.m * 100)} % der Erde`;
+      if (p !== 'erde') h += `<h3 style="margin-top:4px">Abstand zur Erde</h3><div class="jetzt"><b id="jkm"></b><small id="jl"></small><small id="jf"></small></div>${k.nah ? `<p style="margin-top:8px">Am nächsten ${p === 'mond' ? '356\u202F000 km, am weitesten 407\u202F000 km' : `${reiz(k.nah)}, am weitesten ${reiz(k.fern)} Mio. km`}.</p>` : ''}`;
+      h += `<dl class="fakten"><dt>Grösse</dt><dd>${reiz(Math.round(k.r * 2))} km<small>${p === 'erde' ? 'Durchmesser' : gr}</small></dd><dt>Gewicht</dt><dd>${k.kg}${m ? `<small>${m}</small>` : ''}</dd><dt>Tempo</dt><dd>${k.v ? `${kmh(k.v)} km/h<small>${p === 'mond' ? 'auf seiner Bahn um die Erde' : 'auf der Bahn um die Sonne'}</small>` : k.f.tempo}</dd><dt>${p === 'sonne' ? 'Drehung' : 'Ein Tag'}</dt><dd>${k.f.tag}</dd><dt>${p === 'sonne' ? 'Reise' : p === 'mond' ? 'Umlauf' : 'Ein Jahr'}</dt><dd>${k.f.jahr}</dd><dt>Temperatur</dt><dd>${k.f.temp}</dd>${k.f.sonne ? `<dt>Zur Sonne</dt><dd>${k.f.sonne}</dd>` : ''}<dt>${p === 'sonne' ? 'Familie' : 'Monde'}</dt><dd>${k.f.monde}</dd></dl>`;
       if (p !== 'erde') h += `<h3>Im Vergleich zur Erde</h3><div class="vergleich" id="vgl"></div>`;
       if (p !== 'erde') h += `<h3>Wie schwer wärst du dort?</h3><div class="gewicht"><button class="rund" data-g="-5" aria-label="weniger">−</button><div><b id="g1"></b><small>auf der Erde</small></div><div><b id="g2"></b><small>auf ${p === 'sonne' ? 'der Sonne' : p === 'venus' ? 'der Venus' : p === 'mond' ? 'dem Mond' : k.n}</small></div><button class="rund" data-g="5" aria-label="mehr">+</button></div>`;
     } else if (t === 'bau') {
@@ -275,9 +338,9 @@ function planetTafel(p, tab = 'brief') {
 }
 // Querschnitt: Kugel mit herausgeschnittenem Viertel
 function schnitt(k) {
-  const R = 118, cx = 150, cy = 132, S2 = k.schicht.slice().reverse(), id = 'sg' + Math.round(k.r); let d = '', t = '';
+  const R = 112, cx = 114, cy = 131, S2 = k.schicht.slice().reverse(), id = 'sg' + Math.round(k.r); let d = '', t = '';
   S2.forEach((s, i) => { const r = Math.max(s[0] * R, 3); d += `<path d="M${cx} ${cy}V${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z" fill="${s[3]}"/><path d="M${cx} ${cy}V${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z" fill="url(#${id}b)"/>`; });
-  const n = k.schicht.length; k.schicht.forEach((s, i) => { const u = i ? k.schicht[i - 1][0] : 0, rm = (u + s[0]) / 2 * R, w = (-78 + i * (60 / Math.max(1, n - 1))) * -1 * Math.PI / 180, y = 34 + (n - 1 - i) * 33, a = .30 + (n - 1 - i) * .02, x1 = cx + Math.cos(.62 + i * .06) * rm, y1 = cy - Math.sin(.62 + i * .06) * rm; t += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L286 ${y}H296" stroke="#f4e6c8" stroke-opacity=".75" stroke-width="1.1"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.6" fill="#fff6dc" stroke="none"/><text x="301" y="${y + 5}" fill="#f4ecdc" stroke="none" font-size="14.5" font-family="Jost">${s[1]}</text>`; });
+  const n = k.schicht.length; k.schicht.forEach((s, i) => { const u = i ? k.schicht[i - 1][0] : 0, rm = (u + s[0]) / 2 * R, w = (-78 + i * (60 / Math.max(1, n - 1))) * -1 * Math.PI / 180, y = 34 + (n - 1 - i) * 33, a = .30 + (n - 1 - i) * .02, x1 = cx + Math.cos(.62 + i * .06) * rm, y1 = cy - Math.sin(.62 + i * .06) * rm; t += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L244 ${y}H254" stroke="#f4e6c8" stroke-opacity=".75" stroke-width="1.1"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.6" fill="#fff6dc" stroke="none"/><text x="260" y="${y + 6}" fill="#f8f1e2" stroke="none" font-size="17.5" font-family="Jost">${s[1]}</text>`; });
   return `<svg class="schnitt" viewBox="0 0 470 262"><defs><radialGradient id="${id}a" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#02030a" stop-opacity=".85"/></radialGradient><radialGradient id="${id}b" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="${k.farbe}" stroke="none"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}a)" stroke="none"/><g stroke="none">${d}</g>${t}</svg>`;
 }
 
@@ -313,39 +376,62 @@ function kalenderTafel() {
 }
 function ereignisTafel(e) {
   const b = e.b, i = EREIGNISSE.filter(x => gruppe === 'tipp' ? istTipp(x) : x.b.gruppe === gruppe), n = i[i.indexOf(e) + 1], t = inTagen(e.d);
-  tafelAuf(`<div class="art">${tagF.format(dat(e.d))}, ${datumText(e.d)}</div><h2>${esc(b.titel)}</h2><p class="lead">${esc(b.kurz)}${t ? ` · ${t}` : ''}</p><h3>Was ist daran besonders?</h3><p>${esc(b.warum)}</p><h3>${e.art === 'jahreszeit' || e.art === 'sonnennah' || e.art === 'sonnenfern' ? 'Was heisst das für uns?' : e.alt ? 'Und sonst?' : 'So siehst du es'}</h3><p>${esc(b.sehen)}</p><div class="pfeile"><button class="pille" data-z="liste">‹ Kalender</button>${n ? '<button class="pille" data-z="weiter">Nächstes ›</button>' : ''}</div>`, {art: 'kalender', e});
+  tafelAuf(`<div class="art">${tagF.format(dat(e.d))}, ${datumText(e.d)}</div><h2>${esc(b.titel)}</h2><p class="lead">${esc(b.kurz)}${t ? ` · ${t}` : ''}</p>${e.art === 'sonnenfinsternis' && e.ch > .02 && !e.alt ? '<p class="warn">Nie ohne Schutzbrille in die Sonne schauen!</p>' : ''}<h3>Was ist daran besonders?</h3><p>${esc(b.warum)}</p><h3>${e.art === 'jahreszeit' || e.art === 'sonnennah' || e.art === 'sonnenfern' ? 'Was heisst das für uns?' : e.alt ? 'Und sonst?' : 'So siehst du es'}</h3><p>${esc(b.sehen)}</p><div class="blick"></div><div class="pfeile"><button class="pille" data-z="liste">‹ Kalender</button>${n ? '<button class="pille" data-z="weiter">Nächstes ›</button>' : ''}</div>`, {art: 'kalender', e, kurz: true}); himmelDazu(e);
   innen.querySelectorAll('[data-z]').forEach(x => { x.onclick = () => { ton.knopf(); if (x.dataset.z === 'weiter') zeigeEreignis(n); else { const r = kiste.roll || 0; kalenderTafel(); innen.scrollTop = r; } }; });
 }
 
 // ---------- Heute am Himmel ----------
 function heuteTafel() {
-  V.fokus = null; V.szene = {art: 'heute', zu: H.HELLE.slice()}; leisteZeigen(); Z.pause = false; Z.stufe = 0; pauseZeigen(); springe(jetzt(), 1.2); const d = jetzt(), m = H.mondphase(d);
-  const tage = new Date(), mittag = new Date(tage.getFullYear(), tage.getMonth(), tage.getDate() - (tage.getHours() < 6 ? 1 : 0), 12).getTime(), d0 = H.tage(mittag), sh = t => { const e = H.planet('erde', t, true); return H.hoehe([-e[0], -e[1], -e[2]], t).h; }; let auf = d0 + 1, ab = d0; for (let i = 0; i < 288; i++) { const t = d0 + i / 288; if (sh(t) > -.8 && sh(t + 1 / 288) <= -.8) ab = t; if (sh(t) <= -.8 && sh(t + 1 / 288) > -.8) auf = t; }
+  V.fokus = null; V.szene = {art: 'heute', zu: H.HELLE.slice(), geo: true, sf: .42, kreis: 22.3}; V.kreis = 22.3; leisteZeigen(); Z.pause = false; Z.stufe = 0; pauseZeigen(); springe(jetzt(), 1.2); const d = jetzt(), m = H.mondphase(d);
+  const tage = new Date(), mittag = new Date(tage.getFullYear(), tage.getMonth(), tage.getDate() - (tage.getHours() < 6 ? 1 : 0), 12).getTime(), d0 = H.tage(mittag), sh = sonnenHoehe; let auf = d0 + 1, ab = d0; for (let i = 0; i < 288; i++) { const t = d0 + i / 288; if (sh(t) > -.8 && sh(t + 1 / 288) <= -.8) ab = t; if (sh(t) <= -.8 && sh(t + 1 / 288) > -.8) auf = t; }
   const PN = m.hell < .03 ? 'Neumond' : m.hell > .97 ? 'Vollmond' : Math.abs(m.hell - .5) < .06 ? (m.zu ? 'Halbmond, zunehmend' : 'Halbmond, abnehmend') : (m.zu ? 'zunehmend' : 'abnehmend') + `, ${Math.round(m.hell * 100)} % hell`;
   const zeile = p => { const n = H.nacht(p, d), st = H.sternbild(H.laenge(H.geo(p, d))); return `<li><button data-p="${p}" class="${n ? '' : 'aus'}"><span data-bild="${p}" data-px="42"></span><span><b>${K[p].n}</b><small>${p === 'mond' ? PN : `im Sternbild ${st}`}</small></span><em>${n ? `${zeitText(n.von)}–${zeitText(n.bis)}<small>am höchsten im ${H.richtung(n.az)}</small>` : 'nicht zu sehen<small>zu nah bei der Sonne</small>'}</em></button></li>`; };
   tafelAuf(`<div class="art">Himmel über der Schweiz</div><h2>${tage.getHours() >= 5 && tage.getHours() < 12 ? 'Kommende Nacht' : 'Heute Nacht'}</h2><canvas class="himmel"></canvas><input type="range" min="0" max="1000" aria-label="Uhrzeit"><p id="hz" style="text-align:center;margin:-4px 0 6px;color:#ffe9bd;font-weight:500"></p><ul class="sicht">${['mond', ...H.HELLE].map(zeile).join('')}</ul><p class="quelle">Gerechnet für klare Sicht in der Mitte der Schweiz. Berge können etwas verdecken.</p>`, {art: 'heute'});
   bilderSetzen(); const c = $('.himmel', innen), sl = $('input', innen), W = innen.clientWidth - 52 || 400, Hh = Math.round(W * .62), q = Math.min(2, devicePixelRatio || 1); c.width = W * q; c.height = Hh * q; c.style.height = Hh + 'px';
   const mal2 = () => { const t = mix(ab + .01, auf - .01, sl.value / 1000); himmelBild(c.getContext('2d'), W, Hh, q, t, sh(t), m); $('#hz').textContent = zeitText(t) + ' Uhr'; }; const j = jetzt(); sl.value = j > ab && j < auf ? (j - ab) / (auf - ab) * 1000 : 130; sl.oninput = mal2; mal2();
   innen.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { ton.knopf(); zuPlanet(b.dataset.p); }; });
-  const F = 12.2 * 55 / 30.07; V.szene.kreis = F; V.szene.sf = .26; fliege({ziel: 'erde', k: 1, gr: F / 46 * 1.5, dist: passt(F * 1.1, 1.05), nick: 1.05}, 2.4);
+  const F = V.kreis; fliege({ziel: 'erde', k: 1, gr: geoGr(), dist: passt(F * 1.1, 1.05), nick: 1.05}, 2.4);
 }
-function himmelBild(x, W, Hh, q, t, so, m) {
+const sonnenHoehe = t => { const e = H.planet('erde', t, true); return H.hoehe([-e[0], -e[1], -e[2]], t).h; };
+// bester Zeitpunkt am Tag des Ereignisses, um die Planeten bei uns zu sehen
+function besterBlick(e) {
+  if (e.blick !== undefined) return e.blick; e.blick = null; const P = e.art === 'parade' ? H.HELLE : e.art === 'begegnung' ? [e.p, e.q] : e.art === 'opposition' ? [e.p] : e.art === 'venus' ? ['venus'] : null; if (!P || e.alt) return null; const m0 = dat(e.d); m0.setHours(0, 0, 0, 0); const t0 = H.tage(m0.getTime()); let g = null;
+  for (const [gr, min] of [[-6, 3], [-4, 1.2], [-2, .4]]) { g = null; for (let i = 0; i < 288; i++) { const t = t0 + i / 288; if (sonnenHoehe(t) > gr) continue; const E = H.planet('erde', t), O = P.map(p => H.hoehe(H.geo(p, t, E), t)), h = Math.min(...O.map(o => o.h)); if (!g || h > g.h) g = {t, h, O}; } if (g && g.h >= min) break; g = null; }
+  return e.blick = g;
+}
+// Bild vom Himmel zum besten Zeitpunkt der Nacht, für Ereignisse mit Planeten; bei der Sonnenfinsternis die Sonne, wie man sie bei uns sieht
+function himmelDazu(e) {
+  const w = $('.blick', innen); if (!w) return;
+  if (e.art === 'sonnenfinsternis' && e.ch > .02 && e.ch < .995) { const A = x => { const a = Math.acos(klemm(x / 2, 0, 1)); return (2 * a - Math.sin(2 * a)) / Math.PI; }; let a = 0, b = 2; for (let i = 0; i < 30; i++) { const c = (a + b) / 2; if (A(c) > e.ch) a = c; else b = c; } const s = a * 46;
+    w.innerHTML = `<svg class="scheibe" viewBox="0 0 300 130"><defs><radialGradient id="sfg"><stop offset="0" stop-color="#fff3c4"/><stop offset=".7" stop-color="#ffcf6a"/><stop offset="1" stop-color="#f08a28"/></radialGradient><radialGradient id="sfh"><stop offset=".5" stop-color="#ffb24a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb24a" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="65" r="80" fill="url(#sfh)" stroke="none"/><circle cx="150" cy="65" r="46" fill="url(#sfg)" stroke="none"/><circle cx="${150 + s * .8}" cy="${65 + s * .6}" r="46" fill="#0c0e1f" stroke="none"/></svg><small>So viel fehlt bei uns von der Sonne</small>`; return; }
+  if (e.art === 'supermond') { const D1 = Math.min(150, (innen.clientWidth - 70) * .36), q = e.km / 406000, bild = (D2, b, s2) => `<figure><span style="width:${D1}px;height:${D1}px"><i data-bild="vollmond" data-px="${(D2 / .868).toFixed(1)}"></i></span><b>${b}</b>${s2}</figure>`; w.innerHTML = `<div class="monde">${bild(D1, reiz(Math.round(e.km)) + ' km', 'dieser Vollmond')}${bild(D1 * q, '406\u202F000 km', 'kleinster Vollmond')}</div>`; bilderSetzen(); return; }
+  const g = besterBlick(e);
+  if (!g) return; const mi = g.O[0].az, da = g.O.map(o => ((o.az - mi + 540) % 360) - 180), lo = Math.min(...da), ho = Math.max(...da), mx = Math.max(...g.O.map(o => o.h)), v = .56, az = (mi + (lo + ho) / 2 + 360) % 360, aw = klemm(Math.max(34, (ho - lo) * 1.9, mx * 1.28 / (.86 * v)), 34, 240);
+  w.innerHTML = `<small>${zeitText(g.t)} Uhr, Blick nach ${H.richtung(az)}</small><canvas class="himmel"></canvas>`; const c = $('canvas', w), W = innen.clientWidth - 52 || 400, Hh = Math.round(W * v), q = Math.min(2, devicePixelRatio || 1); c.width = W * q; c.height = Hh * q; c.style.height = Hh + 'px';
+  himmelBild(c.getContext('2d'), W, Hh, q, g.t, sonnenHoehe(g.t), H.mondphase(g.t), {mi: az, aw, hm: aw * .86 * v});
+}
+function himmelBild(x, W, Hh, q, t, so, m, B) {
   x.setTransform(q, 0, 0, q, 0, 0); const hor = Hh * .86, f = klemm((so + 18) / 18, 0, 1), g = x.createLinearGradient(0, 0, 0, hor), F = (a, b) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join()})`; g.addColorStop(0, F([5, 7, 22], [38, 62, 120])); g.addColorStop(.6, F([12, 17, 46], [96, 110, 160])); g.addColorStop(1, F([26, 32, 70], [244, 150, 84])); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
-  const X = az => (az - 60) / 240 * W, Y = h => hor - h / 78 * hor; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 130; i++) { x.globalAlpha = (1 - f) * (.2 + r() * .6); x.fillStyle = '#fff'; x.fillRect(r() * W, r() * hor * .95, r() < .12 ? 1.8 : 1.1, 1.1); } x.globalAlpha = 1;
+  const b0 = B || {mi: 180, aw: 240, hm: 78}, rel0 = az => ((az - b0.mi + 540) % 360) - 180, X = az => W / 2 + rel0(az) / b0.aw * W, Y = h => hor - h / b0.hm * hor, NL = []; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 130; i++) { x.globalAlpha = (1 - f) * (.2 + r() * .6); x.fillStyle = '#fff'; x.fillRect(r() * W, r() * hor * .95, r() < .12 ? 1.8 : 1.1, 1.1); } x.globalAlpha = 1;
   const e = H.planet('erde', t), G2 = {merkur: 2.4, venus: 5, mars: 3.2, jupiter: 4.2, saturn: 2.9}; x.font = '500 13px Jost, sans-serif'; x.textAlign = 'center';
-  for (const p of ['mond', ...H.HELLE]) { const o = H.hoehe(H.geo(p, t, e), t); if (o.h < -1 || o.az < 56 || o.az > 304) continue; const px = X(o.az), py = Y(o.h);
+  for (const p of ['mond', ...H.HELLE]) { const o = H.hoehe(H.geo(p, t, e), t); if (o.h < (B ? -1 : p === 'merkur' ? 5 : 8) || Math.abs(rel0(o.az)) > b0.aw * .517) continue; const px = X(o.az), py = Y(o.h);
     if (p === 'mond') { const R = 10; x.save(); x.translate(px, py); x.shadowColor = '#ffeec8'; x.shadowBlur = 16; x.fillStyle = 'rgba(70,74,100,.9)'; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill(); x.shadowBlur = 0; x.rotate((o.az - 180) / 180 * .8); const k = Math.cos(m.w * Math.PI / 180), se = m.zu ? 1 : -1; x.fillStyle = '#fdf3da'; x.beginPath(); x.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, se < 0); x.ellipse(0, 0, Math.abs(k) * R, R, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === (se > 0)); x.fill(); x.restore(); }
     else { const w = x.createRadialGradient(px, py, 0, px, py, G2[p] * 4); w.addColorStop(0, '#fff'); w.addColorStop(.2, K[p].farbe); w.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = w; x.beginPath(); x.arc(px, py, G2[p] * 4, 0, 7); x.fill(); }
-    x.fillStyle = 'rgba(255,248,230,.95)'; x.fillText(K[p].n, klemm(px, 26, W - 26), py - (p === 'mond' ? 16 : 11)); }
-  const berg = (h, a, c2, sa) => { x.fillStyle = c2; x.beginPath(); x.moveTo(0, Hh); for (let i = 0; i <= W; i += 3) { const u = i / W * 9 + sa; x.lineTo(i, hor + h - (Math.abs(Math.sin(u * 1.3)) * .5 + Math.abs(Math.sin(u * 2.9 + 1)) * .3 + Math.abs(Math.sin(u * 6.1)) * .14) * a); } x.lineTo(W, Hh); x.fill(); }; berg(6, Hh * .10, `rgba(20,24,52,${.95})`, 1); berg(14, Hh * .075, '#0a0c1e', 4.4);
-  x.fillStyle = '#e6c483'; x.font = '600 14px Jost, sans-serif'; [[90, 'Osten'], [180, 'Süden'], [270, 'Westen']].forEach(([a, n]) => x.fillText(n, X(a), Hh - 9));
+    NL.push([px, py, K[p].n, p === 'mond' ? 17 : 12]); }
+  const berg = (h, a, c2, sa) => { x.fillStyle = c2; x.beginPath(); x.moveTo(0, Hh); for (let i = 0; i <= W + 3; i += 3) { const u = i / W * 9 + sa; x.lineTo(i, hor + h - (Math.abs(Math.sin(u * 1.3)) * .5 + Math.abs(Math.sin(u * 2.9 + 1)) * .3 + Math.abs(Math.sin(u * 6.1)) * .14) * a); } x.lineTo(W, Hh); x.fill(); }; berg(6, Hh * .10, `rgba(20,24,52,${.95})`, 1); berg(14, Hh * .075, '#0a0c1e', 4.4);
+  if (!B) { x.fillStyle = 'rgba(255,248,230,.95)'; x.font = '500 13px Jost, sans-serif'; for (const [px, py, n, r] of NL) { const w = x.measureText(n).width; x.fillText(n, klemm(px, w / 2 + 4, W - w / 2 - 4), Math.min(py - r + 1, hor - 4)); } }
+  // im Ausschnitt stehen die Namen neben den Punkten und weichen einander aus
+  if (B) { x.font = '500 14px Jost, sans-serif'; x.textAlign = 'left'; x.fillStyle = 'rgba(255,248,230,.96)'; NL.sort((a, b) => a[1] - b[1]); const voll = NL.map(([px, py, , r]) => [px - r + 3, py - r + 3, px + r - 3, py + r - 3]);
+    for (const [px, py, n, r] of NL) { const w = x.measureText(n).width, P = [[px + r, py - 7], [px - r - w, py - 7], [px - w / 2, py + r], [px - w / 2, py - r - 14], [px + r * .7, py + r * .7], [px - r * .7 - w, py + r * .7], [px + r * .7, py - r * .7 - 14], [px - r * .7 - w, py - r * .7 - 14], [px + r, py + r + 10], [px - r - w, py + r + 10]];
+      const ok = ([a, b]) => a > 4 && a + w < W - 4 && b > 2 && b + 14 < hor + 4 && !voll.some(v => a < v[2] + 2 && a + w > v[0] - 2 && b < v[3] && b + 14 > v[1]), p = P.find(ok) || P[0]; voll.push([p[0], p[1], p[0] + w, p[1] + 14]); x.fillText(n, p[0], p[1] + 12); } x.textAlign = 'center'; }
+  x.fillStyle = '#e6c483'; x.font = '600 14px Jost, sans-serif'; if (B) x.fillText(H.richtung(b0.mi), W / 2, Hh - 9); else [[90, 'Osten'], [180, 'Süden'], [270, 'Westen']].forEach(([a, n]) => x.fillText(n, X(a), Hh - 9));
 }
 
 // ---------- Geburtstag ----------
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 function geburtstagTafel() {
   const g = store.get('geburtstag', [1, 0, 1980]), j1 = new Date().getFullYear(), rad = (n, w) => `<div class="rad" data-r="${n}">${w.map(x => `<div>${x}</div>`).join('')}</div>`;
-  tafelAuf(`<div class="art">Geburtstag</div><h2>Dein Himmel</h2><p class="lead">Stell dein Geburtsdatum ein. Dann siehst du, wie die Planeten an diesem Tag standen.</p><div class="raeder">${rad('t', Array.from({length: 31}, (_, i) => i + 1))}${rad('m', MONATE)}${rad('j', Array.from({length: j1 - 1899}, (_, i) => 1900 + i))}</div><button class="pille voll" data-los>Zeig mir meinen Himmel</button><p class="quelle">Das Datum bleibt nur auf diesem Gerät.</p>`, {art: 'geburtstag'});
+  tafelAuf(`<div class="art">Geburtstag</div><h2>Dein Himmel</h2><p class="lead">Stell dein Geburtsdatum ein. Dann siehst du, wie die Planeten an diesem Tag standen.</p><div class="raeder">${rad('t', Array.from({length: 31}, (_, i) => i + 1))}${rad('m', MONATE)}${rad('j', Array.from({length: j1 - 1899}, (_, i) => 1900 + i))}</div><button class="pille voll" data-los>Zeig mir meinen Himmel</button><p class="quelle">Das Datum bleibt nur auf diesem Gerät.</p>`, {art: 'geburtstag', kurz: true});
   const R = n => $(`[data-r="${n}"]`, innen); R('t').scrollTop = (g[0] - 1) * 44; R('m').scrollTop = g[1] * 44; R('j').scrollTop = (g[2] - 1900) * 44;
   innen.querySelectorAll('.rad').forEach(r => r.addEventListener('click', e => { const i = [...r.children].indexOf(e.target); if (i >= 0) r.scrollTo({top: i * 44, behavior: 'smooth'}); }));
   $('[data-los]', innen).onclick = () => { ton.tipp(); const l = n => Math.round(R(n).scrollTop / 44), j = 1900 + l('j'), m = l('m'), t = Math.min(l('t') + 1, new Date(j, m + 1, 0).getDate()); store.set('geburtstag', [t, m, j]); geburtstagZeigen(t, m, j); };
@@ -362,7 +448,7 @@ function geburtstagZeigen(t, m, j) {
 // ---------- Ansicht ----------
 function ansichtTafel() {
   const S2 = [['milch', 'Milchstrasse', 'Das Band aus Milliarden Sternen'], ['bahnen', 'Umlaufbahnen', 'Die Wege um die Sonne'], ['namen', 'Namen', 'Beschriftung der Planeten'], ['steine', 'Kleinplaneten', 'Tausende Brocken zwischen Mars und Jupiter'], ['echt', 'Echte Abstände', 'Zeigt, wie leer das All wirklich ist']];
-  const z = () => { tafelAuf(`<div class="art">Ansicht</div><h2>Was willst du sehen?</h2><ul class="schalter">${S2.map(([a, n, x]) => `<li><button data-s="${a}" class="${AN[a] ? 'an' : ''}"><span><b>${n}</b><small>${x}</small></span><i></i></button></li>`).join('')}</ul><button class="pille" style="margin-top:20px;width:100%;justify-content:center" data-dreh>Zur anderen Tischseite drehen</button><p class="quelle">In der normalen Ansicht sind Planeten vergrössert und Abstände gestaucht, sonst wären sie nur Pünktchen. Drehung und Monde laufen höchstens 1 bzw. 3½ Stunden pro Sekunde.<br><br>Planetenbilder: Solar System Scope (CC BY 4.0), auf Grundlage von NASA-Daten, für die App verkleinert und eingefärbt. Zahlen: NASA.</p>`, {art: 'ansicht'});
+  const z = () => { tafelAuf(`<div class="art">Ansicht</div><h2>Was willst du sehen?</h2><ul class="schalter">${S2.map(([a, n, x]) => `<li><button data-s="${a}" class="${AN[a] ? 'an' : ''}"><span><b>${n}</b><small>${x}</small></span><i></i></button></li>`).join('')}</ul><button class="pille" style="margin-top:20px;width:100%;justify-content:center" data-dreh>Zur anderen Tischseite drehen</button><p class="quelle">In der normalen Ansicht sind Planeten vergrössert und Abstände gestaucht, sonst wären sie nur Pünktchen. Drehung und Monde laufen höchstens 1 bzw. 3½ Stunden pro Sekunde.<br><br>Planetenbilder: Solar System Scope (CC BY 4.0), auf Grundlage von NASA-Daten, für die App verkleinert und eingefärbt. Zahlen: NASA.</p>`, {art: 'ansicht', kurz: true});
     innen.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { ton.knopf(); schalte(b.dataset.s); b.classList.toggle('an', AN[b.dataset.s]); }; }); $('[data-dreh]', innen).onclick = drehen; }; z();
 }
 function schalte(a) { AN[a] = !AN[a]; store.set('ansicht', AN); $('[data-a="milch"]').classList.toggle('an', AN.milch); if (a === 'echt' && !V.szene) { if (V.fokus) zuPlanet(V.fokus); else uebersicht({nick: V.nick}, 2.6); } }
@@ -373,6 +459,7 @@ const leiste = $('#leiste');
 function leisteBauen() {
   kiste.bilder = {}; const l = eins([.75, -.62, .35]);
   for (const p of D.FOLGE) { const R = H.achsen(p, p === 'erde' ? -.35 : 0), z = eins(p === 'uranus' ? [.1, .95, .25] : p === 'saturn' ? [.32, .30, .9] : [0, .25, .97]), x0 = eins(kreuz([0, 1, 0], z)), y0 = kreuz(z, x0), w = {erde: .25, mars: 2.4, jupiter: 2.9, mond: 0}[p] || 0, c = Math.cos(w), s = Math.sin(w), x = plus(mal(x0, c), mal(y0, s)); kiste.bilder[p] = G.bildchen(Object.assign({}, LOOK[p], {name: p, achsen: [x, kreuz(z, x), z], sonne: p === 'sonne' ? [1, 0, 0] : l}), 320, p === 'saturn' ? 9.9 : 4.62); }
+  kiste.bilder.vollmond = G.bildchen(Object.assign({}, LOOK.mond, {name: 'mond', achsen: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], sonne: eins([1, -.10, .24])}), 400, 4.62);
   leiste.innerHTML = D.FOLGE.map(p => `<button data-p="${p}"><span data-bild="${p}"></span>${K[p].n}</button>`).join(''); leiste.querySelectorAll('[data-bild]').forEach(e => { const c = kopie(e.dataset.bild, 62); c.removeAttribute('style'); e.replaceWith(c); });
   leiste.onclick = e => { const b = e.target.closest('button'); if (!b) return; ton.knopf(); if (V.fokus === b.dataset.p) zurUebersicht(); else { if (V.szene) { Z.pause = false; pauseZeigen(); } zuPlanet(b.dataset.p); } };
 }

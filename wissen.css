@@ -47,7 +47,7 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
   .rund{width:48px;height:48px}
   .reihe{gap:10px}.bald{height:172px;padding:12px 10px;border-radius:18px}
   .bald .text b{font-size:15px;letter-spacing:0}.bald .text small{font-size:13px;line-height:1.25;min-height:2.500em}
-  .bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}.bald .zeichnung{padding-top:18px}
+  .bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}.bald .zeichnung{padding-top:28px}
 }
 @media (orientation:landscape) and (max-height:560px){
   body{padding:12px;gap:10px}main,.reihe{gap:10px}.bald{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}.bald .zeichnung{flex:0 0 38%;height:100%}.bald .text{margin:0}.bald .text small{display:none}.bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}

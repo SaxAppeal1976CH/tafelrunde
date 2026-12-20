@@ -56,7 +56,7 @@ void main(){ rd=normalize(vW-uAuge); ro=(uAuge-uC)/uRad; k=1./(1.-uPlatt);
  if(deck>0.){
   if(uArt==3){ vec3 w=vec3(wol(e*5.+uZeit*.05),wol(e*5.+vec3(4.)-uZeit*.05),0.)-.45; vec2 u2=uv+w.xy*.012;
     float l=dot(textureGrad(uT,u2,dx,dy).rgb,vec3(.45,.42,.13)); float g=wol(e*22.+vec3(uZeit*.10,0.,-uZeit*.08)); l=l*.85+g*.35-.06;
-    c=mix(vec3(.62,.10,.008),vec3(1.5,.52,.07),smoothstep(.12,.55,l)); c=mix(c,vec3(2.1,1.35,.55),smoothstep(.45,.95,l)); float rnd=pow(mu,.55); c*=.35+.95*rnd; c+=vec3(1.1,.35,.05)*pow(1.-mu,3.)*.8; }
+    c=mix(vec3(.62,.10,.008),vec3(1.5,.52,.07),smoothstep(.12,.55,l)); c=mix(c,vec3(2.1,1.35,.55),smoothstep(.45,.95,l)); float rnd=pow(mu,.62); c*=mix(vec3(.46,.24,.10),vec3(1.16,1.12,1.06),rnd); c+=vec3(1.,.30,.04)*pow(1.-mu,4.)*.35; }
   else {
    vec3 tag=hol(uT,uv,dx,dy); vec3 nn=n;
    if(uRelief>0.){ vec3 gx=vec3(.35,.4,.25); float s=1./2048.; float l0=dot(hol(uT,uv-vec2(s,0.),dx,dy),gx),l1=dot(hol(uT,uv+vec2(s,0.),dx,dy),gx),m0=dot(hol(uT,uv-vec2(0.,s*2.),dx,dy),gx),m1=dot(hol(uT,uv+vec2(0.,s*2.),dx,dy),gx);
@@ -68,17 +68,17 @@ void main(){ rd=normalize(vW-uAuge); ro=(uAuge-uC)/uRad; k=1./(1.-uPlatt);
      vec3 hh=normalize(su-d); float gl=pow(max(dot(n,hh),0.),160.)*.50+pow(max(dot(n,hh),0.),22.)*.07; c=f*licht*1.55+vec3(1.,.86,.66)*gl*meer*(1.-w)*smoothstep(0.,.2,ng);
      vec3 na=max(hol(uNacht,uv,dx,dy)-vec3(.035,.04,.085),0.); c+=lin(na*1.35)*vec3(1.5,1.12,.62)*3.2*smoothstep(.06,-.14,ng)*(1.-w*.8);
      c+=vec3(.60,.22,.07)*exp(-pow((ng-.02)/.055,2.))*.016; }
-   else { c=f*licht*1.6; if(uArt==2) c*=.40+.66*pow(mu,.5); }
-   if(uHatRing>0.){ float s=-P.z/su.z; if(s>0.&&uHatRing>1.5){ vec3 r=P+su*s; float ra=ring(length(r.xy),.01).a; c*=1.-.82*ra*smoothstep(-.05,.15,ng); } float rs=dot(uAuge-uC,uB[2])*su.z; if(uHatRing>1.5) c+=f*.05*smoothstep(.2,-.3,ng)*step(0.,rs); }
+   else { if(uHatRing>.5&&uHatRing<1.5){ float s=e.z; f*=.88+.085*sin(s*12.+.5)+.04*sin(s*29.); f=mix(f,f*1.3+vec3(.05,.055,.05),smoothstep(.3,.9,s)*.85); } c=f*licht*(uHatRing>.5&&uHatRing<1.5?1.28:1.6); if(uArt==2) c*=.40+.66*pow(mu,.5); }
+   if(uHatRing>0.){ float s=-P.z/su.z; if(s>0.&&uHatRing>1.5){ vec3 r=P+su*s; float ra=ring(length(r.xy),.01).a; c*=1.-.82*ra*smoothstep(-.05,.15,ng); } float rs=dot(uAuge-uC,uB[2])*su.z; if(uHatRing>1.5) c+=gr*vec3(.7,.8,1.)*.004*smoothstep(.2,-.3,ng)*step(0.,rs); }
    if(uLuftS>0.){ float r=pow(1.-mu,2.6); c+=uLuft*r*smoothstep(-.18,.55,ng)*uLuftS; c=mix(c,uLuft*.5*smoothstep(-.1,.5,ng),.10*uLuftS*r); }
    if(uSchN.w>0.){ vec3 pw=uB*P; vec3 v=pw-uSchC; float ab=length(v-uSchN.xyz*dot(v,uSchN.xyz)); if(uBlut>0.){ float kern=smoothstep(uSchN.w+.03,uSchN.w-.05,ab*1.); float halb=smoothstep(uBlut,uSchN.w,ab); c*=1.-.55*halb; c=mix(c,f*vec3(.85,.16,.05)*(.25+.75*max(nl,0.))*(.55+.9*smoothstep(0.,uSchN.w,ab)),kern); }
      else if(dot(pw,uSchN.xyz)<0.){ float h=smoothstep(.56,.0,ab); c*=1.-.62*h; c*=1.-.96*smoothstep(uSchN.w+.02,uSchN.w*.45,ab); } }
-   c+=f*uGrund; }
+   c+=mix(f,vec3(gr)*vec3(.55,.72,1.05),.85*smoothstep(.05,.01,uGrund))*uGrund; }
  }
  vec4 pl=vec4(c*deck,deck); vec4 ri=vec4(0.); float tr=-1.;
  if(uHatRing>0.){ tr=-a.z/d.z; if(tr>0.){ vec3 r=a+d*tr; float l=length(r.xy),s=fwidth(l); vec4 g;
     if(uHatRing>1.5) g=ring(l,s); else { float b=max(s*.8,.004); g=vec4(vec3(.5,.56,.6),.5*clamp(1.-abs(l-2.0)/b,0.,1.)*min(1.,.012/b)+.16*clamp(1.-abs(l-1.87)/b,0.,1.)*min(1.,.008/b)+.12*clamp(1.-abs(l-1.75)/b,0.,1.)*min(1.,.008/b)); }
-    if(g.a>0.){ float gleich=step(0.,a.z*su.z); float hell=mix(.34+.25*(1.-g.a),1.,gleich)*(.55+.45*sqrt(abs(su.z)+.15)); vec3 m=r*q,sq=su*q; float SA=dot(sq,sq),SB=dot(m,sq),SC=dot(m,m)-1.,sd=SB*SB-SA*SC; float im=SB<0.?smoothstep(-.02,.05,sd):0.; hell*=1.-.965*im;
+    if(g.a>0.){ float gleich=step(0.,a.z*su.z); float hell=mix(.34+.25*(1.-g.a),1.,gleich)*(.55+.45*sqrt(abs(su.z)+.15)); vec3 m=r*q,sq=su*q; float SA=dot(sq,sq),SB=dot(m,sq),SC=dot(m,m)-1.,sd=SB*SB-SA*SC; float im=SB<0.?smoothstep(-.02,.05,sd):0.; hell*=1.-.965*im*(1.-min(uGrund*4.5,.9));
       float wt=max(dot(-d,-su),0.); ri=vec4(g.rgb*uTon*hell*1.25,1.)*g.a; } } }
  bool vorn=tr>0.&&(deck<=0.||tr<t); vec4 z=vorn?ri+pl*(1.-ri.a):pl+ri*(1.-pl.a); if(z.a<.004) discard;
  vec3 x=z.rgb/z.a; x=uArt==3?1.-exp(-x*1.35):x/(1.+max(0.,max(x.r,max(x.g,x.b))-.8)*.55); o=vec4(pow(max(x,0.),vec3(1./2.2))*z.a,z.a);
@@ -220,10 +220,10 @@ function Bild(cv) {
   function punkt(C, h, f) { linien(true); gl.bindVertexArray(leerVao); P.glanz.set(Object.assign(flaeche(C, h), {uF: f})); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); }
   function brocken(k, mitte, jahr, a) { linien(true); gl.bindVertexArray(steine.v); P.stein.set({uVP: S.vp, uK: k, uMitte: mitte, uJ: jahr, uPx: S.dpr * Math.max(1, S.H / 1000), uA: a}); gl.drawArrays(gl.POINTS, 0, steine.n); }
   // Band von a nach b mit Breiten wa, wb, zur Kamera gedreht; Farben [r,g,b,a]; mitte = in der Mitte heller
-  function band(a, b, wa, wb, fa, fb) {
+  function band(a, b, wa, wb, fa, fb, rand = .25, dunkel = false) {
     const ri = b.map((x, i) => x - a[i]), n = eins(kreuz(ri, a.map((x, i) => x - S.auge[i]))), q = (p, w) => p.map((x, i) => x + n[i] * w), L = [], v = (p, f, s) => L.push(...p, f[0], f[1], f[2], f[3] * s);
-    for (const s of [-1, 1]) { const a1 = q(a, wa * s), b1 = q(b, wb * s); v(a, fa, 1); v(a1, fa, .25); v(b, fb, 1); v(b, fb, 1); v(a1, fa, .25); v(b1, fb, .25); }
-    linien(true); gl.bindVertexArray(drei.v); gl.bindBuffer(gl.ARRAY_BUFFER, drei.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW); P.drei.set({uVP: S.vp}); gl.drawArrays(gl.TRIANGLES, 0, L.length / 7);
+    for (const s of [-1, 1]) { const a1 = q(a, wa * s), b1 = q(b, wb * s); v(a, fa, 1); v(a1, fa, rand); v(b, fb, 1); v(b, fb, 1); v(a1, fa, rand); v(b1, fb, rand); }
+    linien(true); if (dunkel) gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR); gl.bindVertexArray(drei.v); gl.bindBuffer(gl.ARRAY_BUFFER, drei.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(L), gl.DYNAMIC_DRAW); P.drei.set({uVP: S.vp}); gl.drawArrays(gl.TRIANGLES, 0, L.length / 7);
   }
   // kleine Bildchen der Planeten für die Auswahlleiste
   function bildchen(o, px, abstand) {
