@@ -471,7 +471,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.patience || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

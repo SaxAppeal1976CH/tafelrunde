@@ -27,9 +27,20 @@
 
 <main id="spiel" aria-label="Fünf Würfel">
   <section id="block"><div class="papier"><div id="band"></div><table id="tab"></table></div></section>
-  <section id="schale"><canvas id="filz"></canvas><div class="hinweis"></div><div class="zeile2" aria-live="polite"></div></section>
+  <section id="block2"><div class="papier"></div></section>
+  <section id="schale"><canvas id="filz"></canvas><div class="hinweis"></div><div class="hinweis o" aria-hidden="true"></div><div class="zeile2" aria-live="polite"></div><div class="zeile2 o" aria-hidden="true"></div></section>
   <section id="leiste" aria-label="Behaltene Würfel"></section>
   <section id="bar" class="panel">
+    <div class="wer"><div class="ava"></div><div class="nm"><b></b><small></small></div></div>
+    <div class="wurf" aria-label="Würfe"><span>Wurf</span><i></i><i></i><i></i></div>
+    <div class="knoepfe">
+      <button data-a="tipp"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Tipp</button>
+      <button data-a="wuerfeln" class="gross"><b>Würfeln</b><small></small></button>
+      <button data-a="menue" aria-label="Menü"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    </div>
+    <div class="menue"><button data-a="neu">Neue Partie</button><button data-a="sammlung">Zur Spielesammlung</button><button data-a="ton">Ton aus</button></div>
+  </section>
+  <section id="bar2" class="panel">
     <div class="wer"><div class="ava"></div><div class="nm"><b></b><small></small></div></div>
     <div class="wurf" aria-label="Würfe"><span>Wurf</span><i></i><i></i><i></i></div>
     <div class="knoepfe">
@@ -61,6 +72,7 @@
 <script src="gemeinsam.js"></script>
 <script src="../art.js"></script>
 <script src="spielregeln.js"></script>
+<script src="mehrspieler.js"></script>
 <script src="wuerfel-regeln.js"></script>
 <script src="wuerfel.js"></script>
 </body>

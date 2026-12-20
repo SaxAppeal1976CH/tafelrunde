@@ -22,7 +22,7 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
+  Mh.zeichnen(CFG, start, startZeichnen);
   start.querySelector('[data-o="paare"]').innerHTML = PAARE.map(n => `<button data-p="${n}" class="${E.paare === n ? 'an' : ''}">${n}</button>`).join('');
   start.querySelector('[data-o="motiv"]').innerHTML = Object.entries(MOTIVE).map(([k, m]) => `<button data-mo="${k}" class="${E.motiv === k ? 'an' : ''}">${m.z[0]} ${m.n}</button>`).join('');
   start.querySelector('.motorinfo').innerHTML = 'Zwei Karten aufdecken. Gleiches Paar: behalten und nochmals. Sonst ist der Nächste dran.' +
@@ -54,7 +54,8 @@ function layout() {
   document.documentElement.style.setProperty('--u', u + 'px');
   const pad = Math.max(10, u * 2);
   const hatO = G && G.pl.some(p => p.sitz === 'o' && Mh.istTisch());
-  const lh = u * 8.6;
+  const ub = T.leisteU(u, W, H), lh = ub * 8.6;
+  [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const top = hatO ? pad + lh + pad : pad, bot = H - pad - lh - pad;
   Object.assign(lU.style, {left: pad + 'px', width: (W - 2 * pad) + 'px', top: (H - pad - lh) + 'px', height: lh + 'px', transform: ''});
   Object.assign(lO.style, {left: pad + 'px', width: (W - 2 * pad) + 'px', top: pad + 'px', height: lh + 'px', transform: 'rotate(180deg)'});
@@ -241,7 +242,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.paare : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

@@ -22,7 +22,7 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
+  Mh.zeichnen(CFG, start, startZeichnen);
   start.querySelector('[data-o="ziel"]').innerHTML = ZIELE.map(z => `<button data-z="${z}" class="${E.ziel === z ? 'an' : ''}">${z} Punkte</button>`).join('');
   start.querySelector('.motorinfo').innerHTML = 'Lege Steine mit <b>gleicher Augenzahl</b> an eines der beiden Enden. Passt keiner, ziehst du aus dem Vorrat.<br>' +
     'Wer zuerst alle Steine los ist, bekommt die <b>Augen der anderen</b> als Punkte.' +
@@ -56,11 +56,11 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const ub = W < 700 ? Math.max(u, 6) : u;
+  const ub = W < 700 ? Math.max(u, 6) : T.leisteU(u, W, H);
   [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const pad = Math.max(10, u * 2), lh = ub * 8.6, gap = Math.max(6, u * 1.2);
   const schmal = G ? G.schmal : (!istTisch() && W < 700);
-  const sh = Math.max(18, Math.min(56, W / (schmal ? 10 : 40), H / 13));
+  const sh = T.geteilt() ? Math.max(18, Math.min(60, W / 19, H / 16)) : Math.max(18, Math.min(56, W / (schmal ? 10 : 40), H / 13));
   let zU = 0, zO = 0;
   if (G) G.pl.forEach((sp, p) => { const z = sp.cpu == null ? sh * 2 + gap : sh * .62 * 2 + gap; if (seiteVon(p) === 'o') zO = Math.max(zO, z); else zU = Math.max(zU, z); });
   else zU = sh * 2 + gap;
@@ -481,7 +481,7 @@ function zurAuswahl() {
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pmenue,[data-a="menue"]')) document.querySelectorAll('.pmenue').forEach(m => m.remove()); }, true);
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.domino || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

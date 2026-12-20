@@ -423,7 +423,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.solitaer || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (G && L) brettZeichnen(); });
 let rz = 0;

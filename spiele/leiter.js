@@ -28,8 +28,8 @@ const API = {wuerfe: []};
 // ---------- Startkarte ----------
 function startZeichnen() {
   E.spieler.forEach(s => { if (s.typ === 'c') s.stufe = 0; });
-  Mh.zeichnen(CFG, start);
-  start.querySelectorAll('.liste .zeile').forEach((z, i) => { if (E.spieler[i] && E.spieler[i].typ === 'c') z.querySelector('small').textContent = 'Computer · würfelt selbst'; });
+  Mh.zeichnen(CFG, start, startZeichnen);
+  Mh.infos(start, (s, i) => { if (E.spieler[i] && E.spieler[i].typ === 'c') s.textContent = 'Computer · würfelt selbst'; });
   start.querySelector('[data-o="brett"]').innerHTML = [50, 100].map(n => `<button data-b="${n}" class="${E.brett === n ? 'an' : ''}">${R.BRETTER[n].name} · ${n} Felder</button>`).join('');
   start.querySelector('[data-o="genau"]').innerHTML = `<button data-g="1" class="${E.genau ? 'an' : ''}">Genau treffen</button><button data-g="0" class="${E.genau ? '' : 'an'}">Drüber reicht</button>`;
   start.querySelector('.motorinfo').innerHTML = 'Würfel antippen, die Figur zieht von selbst. Unten an einer <b>Leiter</b> geht es hinauf, oben an einer <b>Rutsche</b> hinunter.<br>' +
@@ -67,7 +67,7 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const ub = W < 700 ? Math.max(u, 6) : u;
+  const ub = W < 700 ? Math.max(u, 6) : T.leisteU(u, W, H);
   [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const pad = Math.max(10, u * 2), lh = ub * 8.6, gap = Math.max(6, u * 1.2);
   const schmal = G ? G.schmal : (!istTisch() && W < 700);
@@ -77,19 +77,20 @@ function layout() {
   const ay = hatO ? pad + lh + gap : pad, ab = H - pad - lh - gap;
   const A = {x: pad, y: ay, w: W - 2 * pad, h: Math.max(80, ab - ay)};
   const b = B(), bwE = 10 + 2 * FR, bhE = b.reihen + 2 * FR;
-  const quer = A.w > A.h * 1.1;
+  const quer = A.w > A.h * 1.1, beide = T.geteilt() && A.h > A.w * 1.4; // beide: Würfelplatz an jedem Ende
   let z, bx, by;
   if (quer) {
     z = Math.min(A.h / bhE, A.w / (bwE + 4.6));
     bx = A.x + (A.w - z * bwE) / 2; by = A.y + (A.h - z * bhE) / 2;
   } else {
-    z = Math.min(A.w / bwE, A.h / (bhE + 3.2));
-    bx = A.x + (A.w - z * bwE) / 2; by = A.y + (A.h - z * bhE - z * 3.2) / 2;
+    const rand = beide ? 5.6 : 3.2;
+    z = Math.min(A.w / bwE, A.h / (bhE + rand));
+    bx = A.x + (A.w - z * bwE) / 2; by = A.y + (A.h - z * bhE - (beide ? 0 : z * rand)) / 2;
   }
   const bw = z * bwE, bh = z * bhE;
   const ws = Math.max(56, Math.min(120, z * (quer ? 1.35 : 1.9)));
   const neu = !L || L.z !== z || L.reihen !== b.reihen;
-  L = {W, H, u, z, bx, by, bw, bh, ws, quer, A, reihen: b.reihen};
+  L = {W, H, u, beide, z, bx, by, bw, bh, ws, quer, A, reihen: b.reihen};
   Object.assign(brett.style, {left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px'});
   brett.style.setProperty('--z', z + 'px');
   wuerfel.style.setProperty('--ws', ws + 'px');
@@ -107,7 +108,7 @@ function wuerfelPlatz() {
     y = L.by + L.bh * (o ? .22 : .78);
   } else {
     x = L.A.x + L.A.w / 2;
-    y = L.by + L.bh + (L.A.y + L.A.h - L.by - L.bh) / 2 - L.ws * .15;
+    y = L.beide && o ? L.A.y + (L.by - L.A.y) / 2 + L.ws * .15 : L.by + L.bh + (L.A.y + L.A.h - L.by - L.bh) / 2 - L.ws * .15;
   }
   Object.assign(wuerfel.style, {left: x + 'px', top: y + 'px'});
   wuerfel.style.setProperty('--r', o ? '180deg' : '0deg');
@@ -428,7 +429,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.leiter || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (L) brettZeichnen(); });
 let rz = 0;

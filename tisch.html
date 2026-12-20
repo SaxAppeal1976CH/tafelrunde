@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="tafelrunde.png">
+<title>Tafelrunde</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0603}
+iframe{position:fixed;left:0;top:0;border:0;background:transparent;transform-origin:0 0;transition:opacity .2s ease}
+iframe.zu{opacity:0}
+</style>
+</head>
+<body>
+<script src="vollbild.js"></script>
+<script>
+// Zweier-Tisch: Beide sitzen an den schmalen Enden. Das Spiel läuft deshalb immer im Hochformat;
+// liegt der Bildschirm quer, wird es hier als Ganzes um 90° gedreht (wie die Spielesammlung).
+(function () {
+  'use strict';
+  const Q = new URLSearchParams(location.search), s = Q.get('s') || '';
+  const ziel = /^(spiele\/[a-z]+\.html|zukunft\.html)(\?[\w=&-]*)?$/.test(s) ? s : 'index.html?state=menu';
+  // allein, kleiner Bildschirm oder falsche Adresse: normal öffnen
+  if (ziel !== s || !window.TafelSeite.tisch()) { location.replace(ziel); return; }
+  const f = document.createElement('iframe');
+  f.setAttribute('allow', 'fullscreen; autoplay'); f.allowFullscreen = true;
+  let seite = Q.get('o') === '1' ? 1 : 0;
+  function legen() {
+    const W = innerWidth, H = innerHeight, quer = W > H;
+    const w = quer ? H : W, h = quer ? W : H;
+    f.style.width = w + 'px'; f.style.height = h + 'px';
+    f.style.transform = quer ? (seite ? `translate(0,${H}px) rotate(-90deg)` : `translate(${W}px,0) rotate(90deg)`)
+      : seite ? `translate(${W}px,${H}px) rotate(180deg)` : 'none';
+  }
+  const melden = () => { try { f.contentWindow.dispatchEvent(new Event('tischgewendet')); } catch (e) { /* Seite wechselt gerade */ } };
+  window.__tisch = {
+    get seite() { return seite; },
+    // ganze Spielfläche zum Gegenüber drehen; still = ohne Überblenden (beim Seitenwechsel)
+    wenden(still) {
+      seite = seite ? 0 : 1;
+      if (still) { legen(); return; }
+      f.classList.add('zu');
+      setTimeout(() => { legen(); melden(); requestAnimationFrame(() => f.classList.remove('zu')); }, 210);
+    }
+  };
+  addEventListener('resize', legen);
+  f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) { /* egal */ } });
+  legen(); f.src = ziel; document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>

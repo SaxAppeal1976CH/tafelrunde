@@ -24,7 +24,7 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
+  Mh.zeichnen(CFG, start, startZeichnen);
   const n = E.spieler.length;
   const art = n === 3 ? '<b>Punktespiel:</b> jeder Stein zählt – Schwarz 10, Weiss 20, die rote Dame 50.' :
     n === 4 ? '<b>Zwei Teams</b> (Partner sitzen sich gegenüber): Weiss gegen Schwarz.' : '<b>Weiss gegen Schwarz:</b> versenke deine neun Steine.';
@@ -43,7 +43,9 @@ start.addEventListener('click', async e => {
 function layout() {
   const W = innerWidth, H = innerHeight, u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const pad = Math.max(10, u * 2), lh = Math.max(u * 8.6, 54), quer = W > H * 1.25;
+  const ub = T.leisteU(u, W, H);
+  [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
+  const pad = Math.max(10, u * 2), lh = Math.max(ub * 8.6, 54), quer = W > H * 1.25;
   [lO, lU].forEach(l => { l.classList.toggle('quer', quer); l.classList.toggle('eng', !quer && (W - 2 * pad) / Math.max(1, l.querySelectorAll('.sp').length) < 190); });
   let BS, top;
   if (quer) {
@@ -547,7 +549,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.carrom : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

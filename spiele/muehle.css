@@ -109,3 +109,4 @@
 @keyframes bannerR{0%{opacity:0;transform:translate(-50%,-50%) rotate(180deg) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) rotate(180deg) scale(1.06)}28%{transform:translate(-50%,-50%) rotate(180deg) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(180deg) scale(1.04)}}
 /* Verliererseite der Endkarte ruhig */
 #ende .haelfte.verl h2{color:#d9bf86;text-shadow:none;font-size:calc(var(--u)*3)}
+.banner .dop{display:flex;flex-direction:column;align-items:center}

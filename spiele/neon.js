@@ -17,7 +17,19 @@ function startkarte(cfg) {
   if (cfg.modi && !cfg.modi.some(m => m.v === E.modus)) E.modus = cfg.modi[0].v;
   const merken = () => T.store.set(K, E);
   const modus = () => (cfg.modi || [{v: '1', sitze: 1}]).find(m => m.v === E.modus);
-  const karte = $('#start .karte');
+  const karte = $('#start .karte'), hochDuo = () => !!(TS.geteilt && TS.geteilt());
+  const gegen = el('div', 'karte gegen'); $('#start').prepend(gegen);
+  // Zweier-Tisch: gleich zu zweit, jeder wählt seinen Namen auf seiner Seite
+  const halb = () => hochDuo() && modus().sitze === 2 && !modus().cpu;
+  const plaetzeLesen = () => ['u', 'o'].forEach((s, i) => { const id = TS.platz(s); E.sitze[i] = {id: id && (id === 'gast' || T.profile.hol(id)) ? id : null}; });
+  const zu2 = (cfg.modi || []).find(m => m.sitze === 2 && !m.cpu);
+  if (hochDuo() && zu2) {
+    if (!E.solo) E.solo = E.modus;
+    const jetzt = modus(); if (jetzt.sitze !== 2 || jetzt.cpu) E.modus = zu2.v;
+    if (!TS.platz('u') && !TS.platz('o')) ['u', 'o'].forEach((s, i) => { if (E.sitze[i] && E.sitze[i].id) TS.platzSetzen(s, E.sitze[i].id); });
+    plaetzeLesen(); merken();
+    addEventListener('tischgewendet', () => { plaetzeLesen(); merken(); zeichnen(); });
+  } else if (!hochDuo() && E.solo) { if (cfg.modi && cfg.modi.some(m => m.v === E.solo)) E.modus = E.solo; delete E.solo; merken(); }
   const sitzAus = i => {
     const m = modus(), s = E.sitze[i] || {}, farbe = FARBEN[i % FARBEN.length];
     if (m.cpu && i === m.sitze - 1) return {cpu: E.opt.stufe != null ? +E.opt.stufe : 1, p: null, name: 'Computer', farbe, oben: false};
@@ -25,15 +37,19 @@ function startkarte(cfg) {
     return {cpu: null, p, name: p ? cap(p.name) : s.id === 'gast' ? 'Gast' + (i ? ' ' + (i + 1) : '') : 'Spieler ' + (i + 1), farbe: p ? p.farbe : farbe, leer: !s.id};
   };
   const zeichnen = () => {
-    const m = modus(), n = m.sitze || 1, gg = gegenueber() && n === 2;
+    const m = modus(), n = m.sitze || 1, zweit = halb(), gg = gegenueber() && n === 2 && !zweit;
+    const sitze = [];
     let h = `<div class="nkopf"><svg viewBox="0 0 100 100" aria-hidden="true" class="nicon">${cfg.icon || ''}</svg><div><h1>${esc(cfg.titel)}</h1><p>${esc(cfg.sub || 'Neues Spiel')}</p></div></div>`;
     if (cfg.modi && cfg.modi.length > 1) h += `<div class="nblock"><span>Modus</span><div class="chips">${cfg.modi.map(x => `<button class="chip${x.v === E.modus ? ' an' : ''}" data-modus="${x.v}">${esc(x.n)}${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>`).join('')}</div></div>`;
     h += `<div class="nblock"><span>${n > 1 ? 'Spieler' : 'Wer spielt?'}</span><div class="sitze">`;
     for (let i = 0; i < n; i++) {
       const sp = sitzAus(i), info = sp.cpu != null ? 'Computer' : sp.p ? (cfg.wert ? cfg.wert(sp.p) : '') : sp.leer ? 'antippen: Name wählen' : 'ohne Wertung';
-      h += `<button class="sitz${sp.leer ? ' leer' : ''}" data-sitz="${i}"${sp.cpu != null ? ' disabled' : ''}><i style="--f:${sp.farbe}">${sp.cpu != null ? '⚙' : sp.leer ? '+' : esc(sp.name[0])}</i><span><b>${esc(sp.leer ? 'Spieler wählen' : sp.name)}</b><small>${esc(info)}</small></span>${gg ? `<em>${i ? 'oben' : 'unten'}</em>` : ''}</button>`;
+      sitze[i] = `<button class="sitz${sp.leer ? ' leer' : ''}" data-sitz="${i}"${sp.cpu != null ? ' disabled' : ''}><i style="--f:${sp.farbe}">${sp.cpu != null ? '⚙' : sp.leer ? '+' : esc(sp.name[0])}</i><span><b>${esc(sp.leer ? 'Spieler wählen' : sp.name)}</b><small>${esc(info)}</small></span>${gg ? `<em>${i ? 'oben' : 'unten'}</em>` : ''}</button>`;
     }
-    h += '</div></div>';
+    h += (zweit ? sitze[0] : sitze.join('')) + '</div></div>';
+    $('#start').classList.toggle('geteilt', zweit);
+    gegen.innerHTML = zweit ? `<div class="nkopf"><div><h1>${esc(cfg.titel)}</h1><p>Dein Platz</p></div></div><div class="nblock"><div class="sitze">${sitze[1]}</div></div><div class="acts"><button class="brass" data-a="los">Los geht’s</button></div>` : '';
+    delete gegen.dataset.rg;
     for (const o of cfg.optionen || []) {
       if (o.wenn && !o.wenn(E)) continue;
       h += `<div class="nblock"><span>${esc(o.n)}</span><div class="chips">${o.w.map(x => `<button class="chip${String(x.v) === String(E.opt[o.k]) ? ' an' : ''}" data-k="${o.k}" data-v="${x.v}">${esc(x.n)}${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>`).join('')}</div></div>`;
@@ -46,7 +62,7 @@ function startkarte(cfg) {
     if (dr) karte.appendChild(dr);
     delete karte.dataset.rg; // Spielregeln-Knopf neu einsetzen
   };
-  karte.addEventListener('click', async e => {
+  const klick = async e => {
     const b = e.target.closest('button'); if (!b || b.classList.contains('rg-start')) return;
     if (b.dataset.modus) { ton.knopf(); E.modus = b.dataset.modus; merken(); zeichnen(); return; }
     if (b.dataset.k) { ton.knopf(); const o = cfg.optionen.find(x => x.k === b.dataset.k), w = o.w.find(x => String(x.v) === b.dataset.v); E.opt[o.k] = w.v; merken(); zeichnen(); return; }
@@ -54,9 +70,9 @@ function startkarte(cfg) {
       ton.knopf();
       const i = +b.dataset.sitz, ausser = E.sitze.filter((s, j) => j !== i && s && s.id && s.id !== 'gast').map(s => s.id);
       const rot = gegenueber() && modus().sitze === 2 && i === 1 ? 180 : 0;
-      const r = await T.spielerWahl({titel: 'Wer spielt?', rot, spiel: cfg.id, ausser, info: cfg.wert ? p => cfg.wert(p) : null});
+      const r = await T.spielerWahl({titel: 'Wer spielt?', rot, spiel: cfg.id, ausser, info: cfg.wert ? p => cfg.wert(p) : null, haelfte: halb() ? (i ? 'o' : 'u') : null});
       if (!r) return;
-      E.sitze[i] = {id: r.gast ? 'gast' : r.id}; merken(); zeichnen(); return;
+      E.sitze[i] = {id: r.gast ? 'gast' : r.id}; if (halb()) TS.platzSetzen(i ? 'o' : 'u', E.sitze[i].id); merken(); zeichnen(); return;
     }
     if (b.dataset.a === 'sammlung') { ton.knopf(); T.zurSammlung(); return; }
     if (b.dataset.a === 'los') {
@@ -67,7 +83,9 @@ function startkarte(cfg) {
       $('#start').classList.add('weg');
       cfg.los(E, spieler);
     }
-  });
+  };
+  karte.addEventListener('click', klick); gegen.addEventListener('click', klick);
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(zeichnen, 160); });
   zeichnen();
   return {E, zeichnen, zeigen: () => { zeichnen(); $('#start').classList.remove('weg'); }};
 }
@@ -193,7 +211,8 @@ function kopf(sp, werte, extra = []) {
 }
 function banner(t, ziel = document.body, dauer = 1.1) {
   let b = ziel.querySelector(':scope > .nbanner'); if (!b) { b = el('div', 'nbanner'); ziel.appendChild(b); }
-  b.textContent = t; b.classList.remove('an'); void b.offsetWidth; b.classList.add('an');
+  if (ziel === document.body) b.innerHTML = T.doppelt(esc(t)); else b.textContent = t;
+  b.classList.remove('an'); void b.offsetWidth; b.classList.add('an');
   clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('an'), dauer * 1000);
 }
 const pausiert = () => document.hidden || !!document.querySelector('.pmenue, .rg, .ovl.on, .nende');

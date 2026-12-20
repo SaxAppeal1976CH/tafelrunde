@@ -189,10 +189,19 @@
 /* Startkarte geteilt (zwei Spieler, Tisch hoch): oben die Karte des Gegenübers, unten alles andere */
 #start .karte.gegen{display:none}
 #start.geteilt{grid-template-rows:1fr 1fr;padding:clamp(8px,calc(var(--u)*1.4),16px)}
-#start.geteilt .karte.gegen{display:block;width:min(94vw,620px);transform:rotate(180deg);padding:clamp(14px,calc(var(--u)*2.6),30px)}
+#start.geteilt .karte.gegen{display:block;width:min(96vw,1040px);transform:rotate(180deg);padding:clamp(14px,calc(var(--u)*2.6),30px)}
 #start.geteilt>.karte:not(.gegen){max-height:calc(50vh - 18px);transform:none}
-#start.geteilt .drehen{display:none}
+#start.geteilt:not(.wendbar) .drehen{display:none}
+#start.geteilt .liste{grid-template-columns:1fr}
+#start .karte.gegen .liste:empty{display:none}
+#start .karte.gegen .acts{position:static;background:none;box-shadow:none;padding:0;margin:clamp(14px,calc(var(--u)*2.4),26px) 0 0}
 #start.geteilt .seiten{grid-template-columns:1fr auto}
 .kopf2{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:clamp(10px,calc(var(--u)*1.8),20px)}
 .kopf2 b{font:700 clamp(24px,calc(var(--u)*4),42px)/1 var(--serif);color:var(--gold);letter-spacing:.04em}
 .kopf2 span{font:600 clamp(11px,calc(var(--u)*1.4),15px)/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
+/* Meldung für beide Tischenden: zweimal, je zu einem Spieler gerichtet */
+.dop{display:block}
+.dop.o{transform:rotate(180deg);margin-bottom:.45em}
+.dop.u{margin-top:.45em}
+#meldung .dop.u{border-top:1px solid rgba(230,190,110,.35);padding-top:.45em;margin-top:0}
+#meldung.zweifach{border-radius:calc(var(--u)*2.4)}

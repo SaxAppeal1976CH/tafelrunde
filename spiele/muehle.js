@@ -50,7 +50,21 @@ function spielerFuer(c) {
 }
 
 // ---------- Neue Partie (Auswahl) ----------
+// Zu zweit geöffnet: gleich Mensch gegen Mensch, Namen von den beiden Plätzen am Tisch
+const TS = window.TafelSeite || {}, hochDuo = () => !!(TS.geteilt && TS.geteilt());
+function plaetzeLesen() { [['w', 'u'], ['b', 'o']].forEach(([c, s]) => { const id = TS.platz(s); E[c] = id && (id === 'gast' || T.profile.hol(id)) ? id : null; }); }
+let vorbereitet = false;
+function vorbereiten() {
+  if (vorbereitet) return; vorbereitet = true;
+  if (!hochDuo()) { if (E.solo) { E.modus = E.solo; delete E.solo; merken(); } return; }
+  if (!E.solo) E.solo = E.modus;
+  E.modus = '2';
+  if (!TS.platz('u') && !TS.platz('o')) { if (E.w) TS.platzSetzen('u', E.w); if (E.b) TS.platzSetzen('o', E.b); }
+  plaetzeLesen(); merken();
+  addEventListener('tischgewendet', () => { plaetzeLesen(); merken(); startZeichnen(); });
+}
 function startZeichnen() {
+  vorbereiten();
   start.querySelectorAll('.modus button').forEach(b => b.classList.toggle('an', b.dataset.m === E.modus));
   start.querySelectorAll('.seite').forEach(sd => {
     const c = sd.dataset.c, sp = spielerFuer(c);
@@ -74,6 +88,8 @@ start.addEventListener('click', async e => {
   if (b.closest('.chips')) { ton.knopf(); E.springen = b.dataset.v === 'true'; merken(); startZeichnen(); return; }
   if (b.classList.contains('tausch')) {
     ton.wisch();
+    // am Zweier-Tisch wandern die Farben, nicht die Leute: ganze Fläche zum Gegenüber drehen
+    if (E.modus === '2' && hochDuo() && TS.rahmen) { TS.rahmen.wenden(); return; }
     if (E.modus === 'cpu') E.cpuFarbe = anders(E.cpuFarbe); else [E.w, E.b] = [E.b, E.w];
     merken(); startZeichnen(); return;
   }
@@ -85,7 +101,7 @@ start.addEventListener('click', async e => {
     const r = await T.spielerWahl({titel: E.modus === 'cpu' ? 'Wer spielt?' : `Wer spielt ${NAMEF[c]}?`, rot: istTisch() && E.modus === '2' && c === 'b' ? 180 : 0, spiel: SPIEL, ausser, haelfte: start.classList.contains('geteilt') ? (c === 'b' ? 'o' : 'u') : null});
     if (!r) return;
     const id = r.gast ? 'gast' : r.id;
-    if (E.modus === 'cpu') E.mensch = id; else { E[c] = id; if (id !== 'gast' && E[anders(c)] === id) E[anders(c)] = null; }
+    if (E.modus === 'cpu') E.mensch = id; else { E[c] = id; if (id !== 'gast' && E[anders(c)] === id) E[anders(c)] = null; if (hochDuo()) TS.platzSetzen(c === 'b' ? 'o' : 'u', id); }
     merken(); startZeichnen(); return;
   }
   if (b.id === 'btnSammlung') { T.zurSammlung(); return; }
@@ -300,7 +316,7 @@ function animieren(vor, z, nach) {
 // Grosses «Mühle!» auf dem Brett, zur Seite des Spielers gedreht
 function banner(c) {
   const b = el('div', 'banner'), mensch = G.pl[c].cpu == null;
-  b.innerHTML = `<b>Mühle!</b>${mensch ? '<small>Nimm einen Stein</small>' : `<small>${esc(G.pl[c].name)} nimmt einen Stein</small>`}`;
+  b.innerHTML = T.doppelt(`<b>Mühle!</b>${mensch && !T.geteilt() ? '<small>Nimm einen Stein</small>' : `<small>${esc(G.pl[c].name)} nimmt einen Stein</small>`}`);
   if (G.dreh && c !== G.unten) b.classList.add('gedreht');
   brett.appendChild(b); setTimeout(() => b.remove(), 2000);
 }
@@ -641,6 +657,7 @@ ende.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   ton.knopf();
   if (b.dataset.e === 'revanche') {
+    if (E.modus === '2' && hochDuo() && TS.rahmen) { spiel.classList.remove('an'); TS.rahmen.wenden(); setTimeout(starten, 480); return; }
     if (E.modus === 'cpu') E.cpuFarbe = anders(E.cpuFarbe); else [E.w, E.b] = [E.b, E.w];
     merken(); spiel.classList.remove('an'); setTimeout(starten, 350);
   } else if (b.dataset.e === 'neu') zurAuswahl();
@@ -654,7 +671,7 @@ function zurAuswahl() {
 
 // ---------- Start ----------
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.muehle : '';
-T.ecken(start.querySelector('.karte')); T.ecken(nU); T.ecken(nO);
+T.ecken(start.querySelector('.karte:not(.gegen)')); T.ecken(nU); T.ecken(nO);
 startZeichnen();
 layout();
 let rz = 0;

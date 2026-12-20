@@ -910,7 +910,7 @@ function play() {
   if (g && FERTIG[g.id]) {
     sfx.bowl(262, .7);
     document.body.style.transition = 'opacity .45s ease'; document.body.style.opacity = '0';
-    setTimeout(() => { location.replace(FERTIG[g.id] + (S.dt >= NG ? '?oben=1' : '')); }, 420);
+    setTimeout(() => { TS.hin(FERTIG[g.id], S.dt >= NG); }, 420);
     return;
   }
   sfx.bowl(523, .3);
@@ -973,7 +973,7 @@ btnZukunft.addEventListener('click', async () => {
   // Sperre: erst mit dem Passwort geht es in die Zukunft
   if (window.Sperre && !(await window.Sperre.fragen({rot: S.rot || 0}))) return;
   document.body.classList.add('zurzukunft');
-  setTimeout(() => location.replace('zukunft.html'), 480);
+  setTimeout(() => TS.hin('zukunft.html'), 480);
 });
 btnSound.addEventListener('click', () => {
   S.sound = !S.sound; btnSound.classList.toggle('off', !S.sound);

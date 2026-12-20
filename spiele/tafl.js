@@ -23,8 +23,8 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
-  start.querySelectorAll('.liste .zeile small').forEach((s, i) => { s.textContent = (i === 0 ? 'Angreifer · beginnt' : 'Verteidiger · König') + (s.textContent ? ' · ' + s.textContent : ''); });
+  Mh.zeichnen(CFG, start, startZeichnen);
+  Mh.infos(start, (s, i) => { s.textContent = (i === 0 ? 'Angreifer · beginnt' : 'Verteidiger · König') + (s.textContent ? ' · ' + s.textContent : ''); });
   start.querySelector('[data-o="brett"]').innerHTML = BRETTER.map(([n, t]) => `<button data-g="${n}" class="${E.brett === n ? 'an' : ''}">${t} ${n}×${n}</button>`).join('');
   start.querySelector('.motorinfo').innerHTML = 'Die <b>Verteidiger</b> bringen ihren König in eine <b>Ecke</b>, die <b>Angreifer</b> wollen ihn umzingeln.<br>' +
     'Alle Steine ziehen gerade wie ein Turm. Wer einen Gegner zwischen zwei eigene nimmt, schlägt ihn.' +
@@ -45,7 +45,7 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const ub = W < 700 ? Math.max(u, 6) : u;
+  const ub = W < 700 ? Math.max(u, 6) : T.leisteU(u, W, H);
   [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const pad = Math.max(10, u * 2), lh = ub * 8.6;
   const hatO = !!G && (G.schmal || istTisch() && Object.values(G.pl).some(p => p.sitz === 'o'));
@@ -340,7 +340,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.tafl || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (G) { STEIN.forEach((e, i) => setzePos(e, i)); markieren(); } else startZeichnen(); }, 150); });

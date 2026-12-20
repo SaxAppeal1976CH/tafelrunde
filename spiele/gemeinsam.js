@@ -397,57 +397,78 @@ function start() {
   requestAnimationFrame(loop);
   requestAnimationFrame(() => document.body.classList.add('da'));
   // Startkarte mit einem Knopf zum Gegenüber drehen (Spieler sitzen oben und unten am Tisch)
-  const karte = document.querySelector('#start .karte');
+  const karte = document.querySelector('#start .karte:not(.gegen)'), RA = window.TafelSeite && window.TafelSeite.rahmen;
   if (karte && !karte.querySelector('.drehen') && !(window.TafelSeite && window.TafelSeite.solo)) {
     const b = el('button', 'drehen');
     b.type = 'button'; b.setAttribute('aria-label', 'Zum Gegenüber drehen');
     b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 3.5v5.2h-5.2"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20.5v-5.2h5.2"/></svg>';
-    b.addEventListener('click', () => { ton.knopf(); document.getElementById('start').classList.toggle('gedreht'); });
+    b.addEventListener('click', () => { ton.knopf(); if (RA) RA.wenden(); else document.getElementById('start').classList.toggle('gedreht'); });
+    document.getElementById('start').classList.toggle('wendbar', !!RA);
     karte.appendChild(b);
     // in der Spielesammlung oben getippt: Startkarte gleich zu diesem Spieler drehen
     if (new URLSearchParams(location.search).get('oben') === '1') document.getElementById('start').classList.add('gedreht');
   }
   vollbildBeiBeruehrung();
+  doppelteMeldung();
 }
 
 // Am Touch-Tisch: beim ersten Antippen Vollbild, falls Edge nicht schon im Vollbild läuft
 function vollbildBeiBeruehrung() {
   if (!(navigator.maxTouchPoints > 1)) return;
   addEventListener('pointerdown', () => {
-    const voll = document.fullscreenElement || innerHeight >= screen.height - 2;
-    if (!voll && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    const F = (window.TafelSeite && window.TafelSeite.fenster) || window, d = F.document;
+    const voll = d.fullscreenElement || F.innerHeight >= screen.height - 2;
+    if (!voll && d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {});
   }, {once: true, passive: true});
 }
 
 // ---------- Startkarte geteilt: das Gegenüber bekommt seinen Platz oben, zu ihm gedreht ----------
 const TEIL = {an: null, sitz: null, heim: null};
+// Ohne «sitz» bekommt die obere Karte eine leere .liste, die das Spiel selbst füllt
 function startTeilen(bedingung, sitz) {
   if (bedingung) TEIL.an = bedingung;
   if (sitz) { TEIL.sitz = sitz; TEIL.heim = TEIL.heim || sitz.parentElement; }
   const st = document.getElementById('start');
-  if (!st || !TEIL.sitz || !TEIL.an) return false;
+  if (!st || !TEIL.an) return false;
   const an = !!TEIL.an();
   let gegen = st.querySelector('.karte.gegen');
   if (an && !gegen) {
-    const titel = st.querySelector('.kopf h1');
+    const titel = st.querySelector('.kopf h1'), los = document.getElementById('btnLos');
     gegen = el('div', 'karte gegen');
-    gegen.innerHTML = `<div class="kopf2"><b>${esc(titel ? titel.textContent : '')}</b><span>Dein Platz</span></div>`;
+    gegen.innerHTML = `<div class="kopf2"><b>${esc(titel ? titel.textContent : '')}</b><span>Dein Platz</span></div><div class="liste"></div>` +
+      (los ? `<div class="acts"><button class="brass" data-los>${esc(los.textContent)}</button></div>` : '');
+    const gl = gegen.querySelector('[data-los]'); if (gl) gl.addEventListener('click', e => { e.stopPropagation(); los.click(); });
     st.prepend(gegen); ecken(gegen);
   }
-  if (an && TEIL.sitz.parentElement !== gegen) gegen.appendChild(TEIL.sitz);
-  if (!an && TEIL.sitz.parentElement !== TEIL.heim) TEIL.heim.appendChild(TEIL.sitz);
+  if (an && TEIL.sitz && TEIL.sitz.parentElement !== gegen) gegen.insertBefore(TEIL.sitz, gegen.querySelector('.liste'));
+  if (!an && TEIL.sitz && TEIL.sitz.parentElement !== TEIL.heim) TEIL.heim.appendChild(TEIL.sitz);
   st.classList.toggle('geteilt', an);
   return an;
 }
 addEventListener('resize', () => { if (TEIL.an) startTeilen(); });
 
+// ---------- Zu zweit im Hochformat: Meldungen zu beiden Tischenden, grössere Spielerleisten ----------
+const geteilt = () => !!(window.TafelSeite && window.TafelSeite.geteilt && window.TafelSeite.geteilt());
+const doppelt = html => geteilt() ? `<span class="dop o" aria-hidden="true">${html}</span><span class="dop u">${html}</span>` : html;
+function doppelteMeldung() {
+  const m = document.getElementById('meldung');
+  if (m) new MutationObserver(() => {
+    const ist = !!m.querySelector(':scope > .dop');
+    if (!ist && m.textContent && geteilt()) m.innerHTML = doppelt(m.innerHTML);
+    else m.classList.toggle('zweifach', ist);
+  }).observe(m, {childList: true, characterData: true, subtree: true});
+}
+// Masseinheit der Spielerleisten: im Hochformat bleibt über und unter dem Brett Platz übrig
+function leisteU(u, W, H) { return geteilt() ? Math.max(u, Math.min(u * 1.45, ((H - W) / 2 - 4 * u) / 8.6)) : u; }
+
 function zurSammlung() {
   ton.wisch();
   document.body.classList.add('weg');
   // replace: Verlauf bleibt bei 1 Eintrag, damit «Beenden» das Fenster schliessen darf
-  setTimeout(() => { location.replace(NEON ? '../zukunft.html' : '../index.html?state=menu'); }, 380);
+  const TS = window.TafelSeite;
+  setTimeout(() => { if (NEON || !TS) location.replace(NEON ? '../zukunft.html' : '../index.html?state=menu'); else TS.hin('index.html?state=menu'); }, 380);
 }
 
 window.Tafel = {$, el, esc, clamp, store, db, holz, rng, vnoise, ton, tonAn, profile, elo, verbuchen, tastatur, spielerWahl, frage, funken,
-  ueberlagerung, tick, start, zurSammlung, FARBEN, ecken, startTeilen};
+  ueberlagerung, tick, start, zurSammlung, FARBEN, ecken, startTeilen, geteilt, doppelt, leisteU};
 })();

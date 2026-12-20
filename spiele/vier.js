@@ -21,8 +21,8 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
-  start.querySelectorAll('.liste .zeile small').forEach((s, i) => { s.textContent = (i === 0 ? 'Hell · beginnt' : 'Rot') + (s.textContent ? ' · ' + s.textContent : ''); });
+  Mh.zeichnen(CFG, start, startZeichnen);
+  Mh.infos(start, (s, i) => { s.textContent = (i === 0 ? 'Hell · beginnt' : 'Rot') + (s.textContent ? ' · ' + s.textContent : ''); });
   start.querySelector('.motorinfo').innerHTML = 'Abwechselnd einen Stein oben in eine Spalte werfen – er fällt ganz nach unten.<br>' +
     'Wer zuerst <b>vier eigene Steine in einer Linie</b> hat – waagrecht, senkrecht oder schräg – gewinnt.' +
     (E.spieler.some(e => e.typ === 'c') ? '<br><b>Computer antippen = Stufe wechseln</b>' : '');
@@ -41,7 +41,7 @@ function layout() {
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
   // auf dem Handy grössere Leisten, sonst wird der Name abgeschnitten
-  const ub = W < 700 ? Math.max(u, 6) : u;
+  const ub = W < 700 ? Math.max(u, 6) : T.leisteU(u, W, H);
   [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const pad = Math.max(10, u * 2), lh = ub * 8.6;
   const hatO = !!G && (G.schmal || Mh.istTisch() && Object.values(G.pl).some(p => p.sitz === 'o'));
@@ -350,7 +350,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.vier : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => {

@@ -23,8 +23,8 @@ let G = null, L = null, STK = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
-  start.querySelectorAll('.liste .zeile small').forEach((s, i) => { s.textContent = (i === 0 ? 'Hell' : 'Dunkel') + (s.textContent ? ' · ' + s.textContent : ''); });
+  Mh.zeichnen(CFG, start, startZeichnen);
+  Mh.infos(start, (s, i) => { s.textContent = (i === 0 ? 'Hell' : 'Dunkel') + (s.textContent ? ' · ' + s.textContent : ''); });
   start.querySelector('.motorinfo').innerHTML = 'Würfeln, ziehen und alle fünfzehn Steine nach Hause bringen – dann hinauswürfeln.<br>Einzelne Steine dürfen geschlagen werden. Wer zuerst alle draussen hat, gewinnt.' +
     (E.spieler.some(e => e.typ === 'c') ? '<br><b>Computer antippen = Stufe wechseln</b>' : '');
 }
@@ -39,7 +39,8 @@ start.addEventListener('click', async e => {
 function layout() {
   const W = innerWidth, H = innerHeight, u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const pad = Math.max(10, u * 2), lh = u * 8.6;
+  const ub = T.leisteU(u, W, H), pad = Math.max(10, u * 2), lh = ub * 8.6;
+  [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const hatO = !!G && Mh.istTisch() && Object.values(G.pl).some(p => p.sitz === 'o');
   const top = hatO ? pad + lh + pad : pad, bot = H - pad - lh - pad;
   Object.assign(lU.style, {left: pad + 'px', width: (W - 2 * pad) + 'px', top: (H - pad - lh) + 'px', height: lh + 'px', transform: ''});
@@ -517,7 +518,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.backgammon : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

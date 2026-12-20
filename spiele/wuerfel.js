@@ -19,8 +19,13 @@ const E = Object.assign({spieler: [{typ: 'm', id: null, sitz: 'u'}, {typ: 'c', s
 const merken = () => T.store.set('tafelrunde.wuerfel.wahl', E);
 
 const spiel = $('#spiel'), blockE = $('#block'), tab = $('#tab'), band = $('#band'), schale = $('#schale'), leiste = $('#leiste'), bar = $('#bar');
-const wl = $('#wl'), ende = $('#ende'), start = $('#start'), hinweis = $('#schale .hinweis');
+const wl = $('#wl'), ende = $('#ende'), start = $('#start'), hinweise = [...document.querySelectorAll('#schale .hinweis')], block2 = $('#block2'), bar2 = $('#bar2');
 let G = null, L = null;
+// Zu zweit am Tisch (jeder an einem kurzen Ende): Brett in der Mitte, an beiden Enden eine Liste und eine Bedienleiste
+const zwei = () => !!(G && G.zwei), amZug = () => G.pl[G.dran], obenDran = () => zwei() && amZug().sitz === 'o';
+const BARS = [bar, bar2], bars = () => zwei() ? BARS : [bar], barVon = sitz => zwei() && sitz === 'o' ? bar2 : bar;
+const tabs = () => zwei() ? [...spiel.querySelectorAll('.paar .tab')] : [tab];
+const seiteVon = e => { const b = e.closest('#block2,#bar2'); return b ? 'o' : 'u'; };
 const WF = [];
 
 // ---------- Spieler und Wertung ----------
@@ -47,17 +52,10 @@ const paHtml = sp => `<i class="pa${sp.cpu != null ? ' cpu' : ''}" style="--f:${
 
 // ---------- Neue Partie (Auswahl) ----------
 const istTisch = () => window.TafelSeite ? window.TafelSeite.tisch() : Math.min(innerWidth, innerHeight) >= 600; // Tisch quer oder hoch: Spieler oben + unten
+const Mh = window.Mehr, TS = window.TafelSeite || {};
+const CFG = {spiel: SPIEL, E, merken, min: 1, max: 6, stufen: STUFEN, info: infoText, pa: paHtml};
 function startZeichnen() {
-  const tisch = istTisch(), viele = E.spieler.length > 1;
-  start.querySelector('.liste').innerHTML = E.spieler.map((e, i) => {
-    const sp = spielerAus(e, i);
-    const knopf = sp.cpu != null ? `${paHtml(sp)}<b>${esc(sp.name)}</b>` : sp.leer ? '<span>Spieler wählen</span>' : `${paHtml(sp)}<b>${esc(sp.name)}</b>`;
-    const info = sp.cpu != null ? `Stufe ${sp.cpu + 1} von 3 · ${STUFEN[sp.cpu].d}` : sp.leer ? '' : sp.info;
-    return `<div class="zeile" style="--i:${i}"><span class="nr">${i + 1}</span><div class="mitte"><button class="wer2 ${sp.leer ? '' : 'voll'}" data-i="${i}">${knopf}</button><small>${esc(info)}</small></div>` +
-      (tisch ? `<button class="sitz ${e.sitz}" data-i="${i}" aria-label="Platz am Tisch"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>${e.sitz === 'o' ? 'oben' : 'unten'}</span></button>` : '') +
-      (viele ? `<button class="weg" data-i="${i}" aria-label="entfernen">×</button>` : '') + '</div>';
-  }).join('');
-  start.querySelectorAll('.dazu button').forEach(b => { b.disabled = E.spieler.length >= 6; });
+  Mh.zeichnen(CFG, start, startZeichnen);
   const bl = besten().slice(0, 5), ol = start.querySelector('.besten ol');
   ol.innerHTML = bl.map((x, i) => { const d = new Date(x.t); return `<li><i>${i + 1}.</i><b>${x.p}</b><span>${esc(x.n)}</span><small>${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)}</small></li>`; }).join('');
   if (!bl.length) ol.outerHTML = '<ol></ol><p>Noch leer – die erste Partie setzt den Massstab.</p>';
@@ -67,25 +65,7 @@ function startZeichnen() {
 }
 start.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  const i = b.dataset.i != null ? +b.dataset.i : -1;
-  if (b.dataset.dazu) {
-    if (E.spieler.length >= 6) return;
-    ton.knopf();
-    const sitz = E.spieler.length % 2 ? 'o' : 'u';
-    E.spieler.push(b.dataset.dazu === 'c' ? {typ: 'c', stufe: 1, sitz} : {typ: 'm', id: null, sitz});
-    merken(); startZeichnen(); return;
-  }
-  if (b.classList.contains('weg')) { ton.wisch(); E.spieler.splice(i, 1); merken(); startZeichnen(); return; }
-  if (b.classList.contains('sitz')) { ton.knopf(); E.spieler[i].sitz = E.spieler[i].sitz === 'o' ? 'u' : 'o'; merken(); startZeichnen(); return; }
-  if (b.classList.contains('wer2')) {
-    const sp = E.spieler[i];
-    ton.knopf();
-    if (sp.typ === 'c') { sp.stufe = (sp.stufe + 1) % 3; merken(); startZeichnen(); return; }
-    const ausser = E.spieler.filter((x, j) => j !== i && x.typ === 'm' && x.id && x.id !== 'gast').map(x => x.id);
-    const r = await T.spielerWahl({titel: 'Wer spielt?', rot: istTisch() && sp.sitz === 'o' ? 180 : 0, spiel: SPIEL, ausser, info: infoText});
-    if (!r) return;
-    sp.id = r.gast ? 'gast' : r.id; merken(); startZeichnen(); return;
-  }
+  if (await Mh.klick(CFG, b, startZeichnen)) return;
   if (b.id === 'btnSammlung') { T.zurSammlung(); return; }
   if (b.id === 'btnLos') { ton.knopf(); starten(); }
 });
@@ -93,6 +73,7 @@ start.addEventListener('click', async e => {
 // ---------- Aufbau und Masse ----------
 function layout() {
   const W = innerWidth, H = innerHeight, quer = W / H >= 1.15;
+  if (zwei()) { layoutZwei(W, H); return; }
   let u = quer ? Math.min(W / 192, H / 108) : Math.min(W / 82, H / 150);
   u = Math.max(u, 3.4);
   document.documentElement.style.setProperty('--u', u + 'px');
@@ -128,15 +109,45 @@ schale.style.setProperty('--fr', fr + 'px');
   blockE.classList.toggle('eng', rh < 30 || blk[2] / (n + 2.6) < rh * 1.6);
   const cw = Math.min(u * 11.5, (blk[2] - u * 2.2) * .62 / n);
   tab.style.setProperty('--cw', cw + 'px');
+  tabs().forEach(x => x.style.setProperty('--cw', cw + 'px'));
   // Spielende über Schale und Leiste
   if (quer) Object.assign(ende.style, {left: sch[0] + 'px', top: sch[1] + 'px', width: sch[2] + 'px', height: (br[1] + br[3] - sch[1]) + 'px'});
   else Object.assign(ende.style, {left: '0px', top: '0px', width: W + 'px', height: H + 'px'});
-  const alt = L;
-  L = {W, H, u, s, fr, quer, sch, lst, TR: {x: sch[0] + fr, y: sch[1] + fr, w: sch[2] - 2 * fr, h: sch[3] - 2 * fr},
-    slots: [0, 1, 2, 3, 4].map(j => [lst[0] + lst[2] / 2 + (j - 2) * s * 1.3, lst[1] + lst[3] / 2])};
+  fertigLegen({W, H, u, s, fr, quer, sch, lst,
+    slots: [0, 1, 2, 3, 4].map(j => [lst[0] + lst[2] / 2 + (j - 2) * s * 1.3, lst[1] + lst[3] / 2])});
+}
+// Hochformat zu zweit: quadratisches Brett in der Mitte, die 5 Ablagefelder einmal daneben (von beiden Enden gleich weit weg)
+function layoutZwei(W, H) {
+  const u = Math.max(3.4, Math.min(W / 108, H / 192)), n = G.pl.length;
+  document.documentElement.style.setProperty('--u', u + 'px');
+  const pad = Math.max(6, u * 1.6), g = Math.max(6, u * 1.2), barH = Math.max(54, u * 9.2), SK = .124;
+  let bs = Math.min(H * .42, (W - 2 * pad - g) / (1 + SK * 1.42));
+  const listH = () => (H - bs) / 2 - pad - barH - 2 * g, innen = () => listH() - u * 2.2 - 2;
+  // zu niedrig für 8 Zeilen: vier kurze Spalten statt zwei
+  if (innen() / 9.45 < 30) { const alt = bs; bs = Math.min(bs, Math.max(H * .35, H - 2 * (pad + barH + 2 * g + u * 2.2 + 2 + 30 * 9.45))); if (innen() / 9.45 < 26) bs = alt; }
+  const teile = innen() / 9.45 >= 26 ? 2 : 4, zeilen = teile === 2 ? 9.45 : 5.45;
+  if (teile === 4 && innen() / zeilen < 26) bs = Math.max(H * .3, H - 2 * (pad + barH + 2 * g + u * 2.2 + 2 + 26 * zeilen));
+  const s = bs * SK, lw = s * 1.42, lh = s * 6.7, x0 = (W - bs - g - lw) / 2, y0 = (H - bs) / 2, rh = innen() / zeilen;
+  const sch = [x0, y0, bs, bs], lst = [x0 + bs + g, (H - lh) / 2, lw, lh], w = W - 2 * pad, fr = s * .38;
+  const setz = (e, x, y, b, h) => Object.assign(e.style, {left: x + 'px', top: y + 'px', width: b + 'px', height: h + 'px'});
+  setz(schale, ...sch); setz(leiste, ...lst);
+  setz(blockE, pad, H - pad - listH(), w, listH()); setz(block2, pad, pad, w, listH());
+  setz(bar, pad, y0 + bs + g, w, barH); setz(bar2, pad, y0 - g - barH, w, barH);
+  BARS.forEach(b => b.classList.remove('eng'));
+  schale.style.setProperty('--fr', fr + 'px'); spiel.style.setProperty('--s', s + 'px');
+  const tw = (w - u * 2.2 - u - (teile - 1) * u * 1.6) / teile, cw = Math.min(u * 12, tw * .5 / n);
+  [blockE, block2].forEach(B => { B.style.setProperty('--rh', rh + 'px'); B.style.setProperty('--teile', teile); B.style.setProperty('--cw', cw + 'px'); B.classList.remove('roll'); B.classList.toggle('vier', teile === 4); B.classList.toggle('eng', tw - n * cw < rh * 6); });
+  Object.assign(ende.style, {left: '0px', top: '0px', width: W + 'px', height: H + 'px'});
+  const neu = L && L.teile !== teile;
+  if (neu) { L.teile = teile; if (spiel.querySelector('.paar')) { blockBauen(); blockAktualisieren(); } }
+  fertigLegen({W, H, u, s, fr, quer: false, teile, sch, lst, slots: [0, 1, 2, 3, 4].map(j => [lst[0] + lw / 2, H / 2 + (j - 2) * s * 1.3])});
+}
+function fertigLegen(neu) {
+  const alt = L, {s, fr, sch, lst} = neu;
+  L = Object.assign(neu, {TR: {x: sch[0] + fr, y: sch[1] + fr, w: sch[2] - 2 * fr, h: sch[3] - 2 * fr}});
   leiste.querySelectorAll('.slot').forEach(x => x.remove());
   L.slots.forEach(([x, y]) => { const sl = el('i', 'slot'); sl.style.left = (x - lst[0]) + 'px'; sl.style.top = (y - lst[1]) + 'px'; leiste.appendChild(sl); });
-  if (!alt || alt.sch[2] !== sch[2] || alt.sch[3] !== sch[3]) schaleZeichnen();
+  if (!alt || alt.sch[2] !== sch[2] || alt.sch[3] !== sch[3] || TEX.zwei !== zwei()) schaleZeichnen();
   if (G) { colsSetzen(); WF.forEach(w => { w.e.classList.add('still'); if (w.ort === 'schale') platziere(w, w.nx, w.ny, w.r); }); leisteOrdnen(true); requestAnimationFrame(() => WF.forEach(w => w.e.classList.remove('still'))); bandSetzen(); }
 }
 
@@ -162,6 +173,7 @@ function schaleZeichnen() {
   const c = $('#filz'), d = Math.min(devicePixelRatio || 1, 2), [, , w, h] = L.sch, fr = L.fr, s = L.s;
   c.width = Math.round(w * d); c.height = Math.round(h * d);
   const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  TEX.zwei = zwei();
   const R0 = s * .3, key = Math.round(w) + 'x' + Math.round(h);
   if (TEX.key !== key) {
     TEX.key = key;
@@ -188,8 +200,9 @@ function schaleZeichnen() {
   // Goldprägung in der Mitte oben
   g.globalAlpha = .32; g.fillStyle = gold; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `600 ${Math.round(s * .22)}px Cinzel, Georgia, serif`;
-  g.fillText('T A F E L R U N D E', w / 2, ly + s * .5);
-  g.lineWidth = 1; g.strokeStyle = gold; g.beginPath(); g.moveTo(w / 2 - s * 1.6, ly + s * .78); g.lineTo(w / 2 + s * 1.6, ly + s * .78); g.stroke();
+  g.lineWidth = 1; g.strokeStyle = gold;
+  if (zwei()) [0, Math.PI].forEach(r => { g.save(); g.translate(w / 2, h / 2); g.rotate(r); g.fillText('T A F E L R U N D E', 0, s * .34); g.beginPath(); g.moveTo(-s * 1.6, 0); g.lineTo(s * 1.6, 0); g.stroke(); g.restore(); });
+  else { g.fillText('T A F E L R U N D E', w / 2, ly + s * .5); g.beginPath(); g.moveTo(w / 2 - s * 1.6, ly + s * .78); g.lineTo(w / 2 + s * 1.6, ly + s * .78); g.stroke(); }
   g.globalAlpha = 1;
   g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = s * .3; g.lineWidth = s * .3; g.strokeStyle = 'rgba(0,0,0,.6)';
   rr(lx - s * .15, ly - s * .15, lw + s * .3, lh + s * .3, lr); g.stroke();
@@ -215,7 +228,28 @@ function papierTextur() {
 }
 
 // ---------- Spielblock ----------
+const ZWEI_TEILE = {2: [['Zahlen', 'k1 k2 k3 k4 k5 k6 so bo'], ['Figuren', 'dp vp fh ks gs fg ch tot']],
+  4: [['Zahlen', 'k1 k2 k3 k4'], ['', 'k5 k6 so bo'], ['Figuren', 'dp vp fh ks'], ['', 'gs fg ch tot']]};
+// Liste für ein Tischende: eigene Spalte zuerst, daneben die Punkte der anderen
+function listeZwei(sitz) {
+  const ord = G.pl.map((_, j) => j).sort((a, b) => (G.pl[a].sitz === sitz ? 0 : 1) - (G.pl[b].sitz === sitz ? 0 : 1) || a - b);
+  const fr = j => G.pl[j].sitz === sitz ? '' : ' data-fremd', zellen = k => ord.map(j => `<td data-k="${k}" data-p="${j}"${fr(j)}><span></span></td>`).join('');
+  const reihe = k => {
+    if (k === 'so') return `<tr class="s so"><th><b>Summe</b><small>Bonus ab 63</small></th>${zellen(k)}</tr>`;
+    if (k === 'bo') return `<tr class="s bo"><th><b>Bonus</b><small>+35</small></th>${zellen(k)}</tr>`;
+    if (k === 'tot') return `<tr class="s tot"><th><b>Total</b></th>${zellen(k)}</tr>`;
+    const x = R.KI[k]; return `<tr class="z" data-k="${k}"><th><span class="ic">${x.o ? mini(x.f) : ''}</span><b>${x.n}</b><small>${x.h}</small></th>${zellen(k)}</tr>`;
+  };
+  return '<div class="paar">' + ZWEI_TEILE[L.teile || 2].map(([titel, ids]) => `<table class="tab"><colgroup><col>${ord.map(j => `<col class="sp" data-p="${j}">`).join('')}</colgroup><thead><tr><th class="titel"><span>${titel}</span></th>` +
+    ord.map(j => `<th class="sp" data-p="${j}"${fr(j)}>${paHtml(G.pl[j])}<span>${esc(G.pl[j].name)}</span></th>`).join('') + `</tr></thead><tbody>${ids.split(' ').map(reihe).join('')}</tbody></table>`).join('') + '</div>';
+}
 function blockBauen() {
+  spiel.querySelectorAll('.paar').forEach(x => x.remove()); tab.hidden = zwei();
+  if (zwei()) {
+    tab.innerHTML = '';
+    blockE.querySelector('.papier').insertAdjacentHTML('beforeend', listeZwei('u')); block2.querySelector('.papier').insertAdjacentHTML('beforeend', listeZwei('o'));
+    colsSetzen(); return;
+  }
   const zelle = (k, j) => `<td data-k="${k}" data-p="${j}"><span></span></td>`, alle = k => G.pl.map((_, j) => zelle(k, j)).join('');
   const zeile = (x, cls) => `<tr class="z ${cls || ''}" data-k="${x.id}"><th><span class="ic">${x.o ? mini(x.f) : ''}</span><b>${x.n}</b><small>${x.h}</small></th>${alle(x.id)}</tr>`;
   let h = `<colgroup><col>${G.pl.map(() => '<col class="sp">').join('')}</colgroup><thead><tr><th class="titel"><span>Fünf Würfel</span></th>` +
@@ -228,7 +262,8 @@ function blockBauen() {
   tab.innerHTML = h;
   colsSetzen();
 }
-function colsSetzen() { tab.querySelectorAll('col.sp').forEach(c => { c.style.width = 'var(--cw)'; }); }
+function colsSetzen() { spiel.querySelectorAll('col.sp').forEach(c => { c.style.width = 'var(--cw)'; }); }
+const zellen = (k, j) => tabs().map(x => x.querySelector(`td[data-k="${k}"][data-p="${j}"]`)).filter(Boolean);
 function setzeZelle(td, html, cls) {
   const key = html + '|' + cls;
   if (td.dataset.v === key) return;
@@ -249,29 +284,34 @@ function blockAktualisieren() {
   G.pl.forEach((sp, j) => {
     const k = sp.karte, s = R.summen(k), dran = j === G.dran && !G.over, gute = dran && vorschau ? guteZeilen(k) : null;
     for (const x of R.KAT) {
-      const td = tab.querySelector(`td[data-k="${x.id}"][data-p="${j}"]`);
-      let html = '', cls = '';
+      let html = '', cls = '', nurEigen = false;
       if (k[x.id] != null) {
         html = k[x.id] ? String(k[x.id]) : '–'; cls = k[x.id] ? 'voll' : 'voll gestr';
         if (x.id === 'fg' && k.extra) html += `<em>+${k.extra * 50}</em>`;
-      } else if (dran && vorschau) { const v = R.punkte(x.id, G.d, k); html = String(v); cls = 'vor' + (!v ? ' null' : gute.has(x.id) ? ' gut' : ''); }
+      } else if (dran && vorschau) { const v = R.punkte(x.id, G.d, k); html = String(v); nurEigen = zwei(); cls = 'vor' + (!v ? ' null' : gute.has(x.id) ? ' gut' : ''); }
       if (G.neu && G.neu.k === x.id && G.neu.p === j) cls += ' neu';
       if (dran && G.tipp && G.tipp.kat === x.id) cls += ' tipp';
       if (dran && G.wahl === x.id) cls += ' wahl';
-      setzeZelle(td, html, cls.trim());
+      // Vorschau und Markierung nur in der Liste dessen, der am Zug ist
+      zellen(x.id, j).forEach(td => { const fremd = nurEigen && seiteVon(td) !== sp.sitz; setzeZelle(td, fremd ? '' : html, fremd ? '' : cls.trim()); });
     }
     const obenOffen = R.offen(k).some(x => x.o), irgendwas = R.KAT.some(x => k[x.id] != null);
     const oben = R.KAT.some(x => x.o && k[x.id] != null);
-    setzeZelle(tab.querySelector(`td[data-k="so"][data-p="${j}"]`), oben ? s.oben + (s.oben < 63 && obenOffen ? `<small>noch ${63 - s.oben}</small>` : '') : '', '');
-    setzeZelle(tab.querySelector(`td[data-k="bo"][data-p="${j}"]`), s.bonus ? '35' : !obenOffen ? '–' : '', s.bonus ? 'voll' : '');
-    setzeZelle(tab.querySelector(`td[data-k="tot"][data-p="${j}"]`), irgendwas ? String(s.total) : '', max > 0 && tot[j] === max && G.pl.length > 1 ? 'fuehrt' : '');
+    const setzeAlle = (kk, html, cls) => zellen(kk, j).forEach(td => setzeZelle(td, html, cls));
+    setzeAlle('so', oben ? s.oben + (s.oben < 63 && obenOffen ? `<small>noch ${63 - s.oben}</small>` : '') : '', '');
+    setzeAlle('bo', s.bonus ? '35' : !obenOffen ? '–' : '', s.bonus ? 'voll' : '');
+    setzeAlle('tot', irgendwas ? String(s.total) : '', max > 0 && tot[j] === max && G.pl.length > 1 ? 'fuehrt' : '');
   });
-  tab.querySelectorAll('th.sp').forEach(th => th.classList.toggle('dran', +th.dataset.p === G.dran && !G.over));
-  tab.classList.toggle('waehlbar', menschKann() && G.wurf > 0);
+  tabs().forEach(x => {
+    x.querySelectorAll('th.sp').forEach(th => th.classList.toggle('dran', +th.dataset.p === G.dran && !G.over));
+    x.querySelectorAll('col.sp').forEach(co => co.classList.toggle('an', zwei() && +co.dataset.p === G.dran && !G.over));
+    x.classList.toggle('waehlbar', menschKann() && G.wurf > 0 && (!zwei() || seiteVon(x) === amZug().sitz));
+  });
+  [blockE, block2].forEach(B => B.classList.toggle('block-aktiv', zwei() && !G.over && seiteVon(B) === amZug().sitz));
   bandSetzen();
 }
 function bandSetzen() {
-  if (!G) return;
+  if (!G || zwei()) return;
   const th = tab.querySelector(`th.sp[data-p="${G.over ? (G.sieger != null ? G.sieger : -1) : G.dran}"]`);
   band.classList.toggle('an', !!th);
   if (th) { band.style.left = th.offsetLeft + 'px'; band.style.width = th.offsetWidth + 'px'; }
@@ -308,11 +348,12 @@ function plaetze(k, belegt) {
   belegt = belegt || [];
   const TR = L.TR, s = L.s, mx = s * .85 / TR.w, my = s * .85 / TR.h, out = [];
   const unten = 1 - (s * .22 + Math.max(16, s * .23) + s * .66) / TR.h; // Hinweiszeile frei
+  const frei = zwei() ? s * .22 + Math.max(16, s * .23) + s * .66 : 0; // oben steht der Hinweis für das Gegenüber
   let minD = s * 1.55;
   for (let t = 0; out.length < k && t < 900; t++) {
     if (t === 400) minD = s * 1.2;
-    const nx = mx + Math.random() * (1 - 2 * mx), ny = my + Math.random() * (Math.max(unten, my + .1) - my);
-    if (ny < (s * 1.1) / TR.h && Math.abs(nx - .5) < (s * 1.9) / TR.w) continue; // Prägung frei lassen
+    const nx = mx + Math.random() * (1 - 2 * mx), o0 = Math.max(my, frei / TR.h), ny = o0 + Math.random() * (Math.max(unten, o0 + .1) - o0);
+    if (!zwei() && ny < (s * 1.1) / TR.h && Math.abs(nx - .5) < (s * 1.9) / TR.w) continue; // Prägung frei lassen
     if (out.concat(belegt).every(([ax, ay]) => Math.hypot((ax - nx) * TR.w, (ay - ny) * TR.h) > minD)) out.push([nx, ny]);
   }
   while (out.length < k) out.push([.15 + out.length * .17, .45]);
@@ -323,7 +364,7 @@ const trf = (x, y, r) => `translate3d(${(x - L.s / 2).toFixed(1)}px,${(y - L.s /
 function werfen(w, v, ziel, delay) {
   const TR = L.TR, s = L.s, [nx, ny] = ziel, tr = Math.random() * 360 - 180;
   const tx = TR.x + nx * TR.w, ty = TR.y + ny * TR.h;
-  const sx = TR.x + TR.w * (.35 + Math.random() * .3), sy = TR.y + TR.h + s * 1.1, sr = tr + (Math.random() < .5 ? -1 : 1) * (160 + Math.random() * 200);
+  const sx = TR.x + TR.w * (.35 + Math.random() * .3), sy = obenDran() ? TR.y - s * 1.1 : TR.y + TR.h + s * 1.1, sr = tr + (Math.random() < .5 ? -1 : 1) * (160 + Math.random() * 200);
   const j = () => (Math.random() - .5) * s * .9;
   const p1 = [sx + (tx - sx) * .5 + j(), sy + (ty - sy) * .55 + j()], p2 = [sx + (tx - sx) * .82 + j() * .6, sy + (ty - sy) * .85 + j() * .6];
   const r1 = sr + (tr - sr) * .55, r2 = sr + (tr - sr) * .85, dur = 1050 + Math.random() * 300;
@@ -355,14 +396,14 @@ function werfen(w, v, ziel, delay) {
 }
 // Würfel zurück in die Hand nehmen (vor dem nächsten Wurf)
 function sammeln(w) {
-  const TR = L.TR, tx = TR.x + TR.w * .5, ty = TR.y + TR.h + L.s;
+  const TR = L.TR, tx = TR.x + TR.w * .5, ty = obenDran() ? TR.y - L.s : TR.y + TR.h + L.s;
   w.e.classList.add('flug');
   const a = w.e.animate([{transform: trf(w.x, w.y, w.r), opacity: 1}, {transform: trf(tx, ty, w.r + 90), opacity: 0}], {duration: 260, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards'});
   w.hb.animate([{transform: 'scale(1)'}, {transform: 'scale(1.35)'}], {duration: 260, fill: 'forwards'});
   a.onfinish = () => { w.e.classList.add('weg'); w.e.classList.remove('flug'); w.e.getAnimations().forEach(x => x.cancel()); w.hb.getAnimations().forEach(x => x.cancel()); };
 }
 function abraeumen() {
-  const TR = L.TR, tx = TR.x + TR.w * .5, ty = TR.y + TR.h + L.s * .6;
+  const TR = L.TR, tx = TR.x + TR.w * .5, ty = obenDran() ? TR.y - L.s * .6 : TR.y + TR.h + L.s * .6;
   WF.forEach((w, k) => {
     if (w.ort === 'weg') return;
     w.ort = 'weg'; w.e.classList.add('flug'); w.e.classList.remove('tipp', 'tippweg', 'gehalten', 'kann', 'fuenf');
@@ -389,12 +430,22 @@ function markieren() {
     w.e.classList.toggle('tippweg', !!th && da && !th.has(i) && G.halt[i]);
     w.e.classList.toggle('fuenf', da && fuenf && !G.rollt);
   });
-  hinweis.textContent = 'Zum Würfeln tippen';
-  hinweis.classList.toggle('an', !!G && !G.over && !G.busy && G.wurf === 0 && G.pl[G.dran].cpu == null);
+  hinweise.forEach(h => {
+    const t = zwei() ? `${amZug().name}: zum Würfeln tippen` : 'Zum Würfeln tippen'; if (h.textContent !== t) h.textContent = t;
+    h.classList.toggle('an', !!G && !G.over && !G.busy && G.wurf === 0 && amZug().cpu == null);
+  });
 }
 
 // ---------- Ansagen ----------
 function ansage(gross, klein, cls) {
+  if (zwei()) { // zweimal, zu jedem Tischende gerichtet
+    [[.7, 0], [.3, 180]].forEach(([y, rot]) => {
+      const w = el('div', 'ansageW'); w.style.cssText = `left:${L.TR.x + L.TR.w / 2}px;top:${L.TR.y + L.TR.h * y}px;transform:rotate(${rot}deg)`;
+      w.innerHTML = `<div class="ansage ${cls || ''}"><b>${esc(gross)}</b>${klein ? `<small>${esc(klein)}</small>` : ''}</div>`;
+      wl.appendChild(w); setTimeout(() => w.remove(), cls && cls.includes('lang') ? 2500 : 1800);
+    });
+    return;
+  }
   const a = el('div', 'ansage ' + (cls || ''));
   a.innerHTML = `<b>${esc(gross)}</b>${klein ? `<small>${esc(klein)}</small>` : ''}`;
   a.style.left = (L.TR.x + L.TR.w / 2) + 'px'; a.style.top = (L.TR.y + L.TR.h * .46) + 'px';
@@ -409,30 +460,36 @@ function funkenSchale(n) {
 const menschKann = () => G && !G.over && !G.busy && G.pl[G.dran].cpu == null;
 function barAktualisieren() {
   if (!G) return;
-  const sp = G.pl[G.dran], mensch = sp.cpu == null, s = R.summen(sp.karte);
-  const ava = bar.querySelector('.ava');
-  ava.className = 'ava' + (mensch ? '' : ' cpu'); ava.style.setProperty('--f', sp.farbe);
-  if (ava.dataset.j !== String(G.dran)) { ava.dataset.j = G.dran; ava.innerHTML = avaHtml(sp); bar.querySelector('.nm b').textContent = sp.name; ava.animate([{transform: 'scale(.6)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 450, easing: 'cubic-bezier(.2,1.4,.4,1)'}); }
-  bar.querySelector('.nm small').textContent = G.over ? `${s.total} Punkte` : `Runde ${G.runde} von 13 · ${s.total} Punkte`;
-  bar.querySelectorAll('.wurf i').forEach((x, k) => x.classList.toggle('an', k < G.wurf));
-  const st = schale.querySelector('.zeile2');
+  bars().forEach(b => barSetzen(b));
+  const sp = amZug(), mensch = sp.cpu == null, wer = zwei() ? sp.name + ': ' : '';
   let txt;
   if (G.over) txt = '';
   else if (!mensch) txt = '<span class="denkt">' + esc(sp.name) + ' überlegt <span></span><span></span><span></span></span>';
   else if (G.meldung) txt = esc(G.meldung);
   else if (G.busy) txt = '';
   else if (G.wurf === 0) txt = '';
-  else if (G.wurf < 3) txt = L.TR.w < 560 ? 'Antippen = behalten · oder Zeile wählen' : 'Würfel antippen = behalten · oder eine Zeile im Block wählen';
-  else txt = L.TR.w < 560 ? 'Letzter Wurf – Zeile wählen' : 'Letzter Wurf – wähle eine Zeile im Block';
-  if (st.dataset.v !== txt) { st.dataset.v = txt; st.innerHTML = txt; }
+  else if (G.wurf < 3) txt = esc(wer) + (L.TR.w < 560 ? (zwei() ? 'Würfel oder Zeile antippen' : 'Antippen = behalten · oder Zeile wählen') : zwei() ? 'Würfel antippen = behalten · oder Zeile wählen' : 'Würfel antippen = behalten · oder eine Zeile im Block wählen');
+  else txt = esc(wer) + (L.TR.w < 560 || zwei() ? 'Letzter Wurf – Zeile wählen' : 'Letzter Wurf – wähle eine Zeile im Block');
+  schale.querySelectorAll('.zeile2').forEach(st => { if (st.dataset.v !== txt) { st.dataset.v = txt; st.innerHTML = txt; } });
+}
+function barSetzen(bar) {
+  // zu zweit gehört jede Leiste dem, der dort sitzt; sonst zeigt sie, wer am Zug ist
+  const sitz = seiteVon(bar), j = !zwei() || amZug().sitz === sitz ? G.dran : G.pl.findIndex(p => p.sitz === sitz);
+  const sp = G.pl[j], dran = j === G.dran, mensch = sp.cpu == null, s = R.summen(sp.karte), wurf = dran ? G.wurf : 0;
+  const ava = bar.querySelector('.ava');
+  ava.className = 'ava' + (mensch ? '' : ' cpu'); ava.style.setProperty('--f', sp.farbe);
+  if (ava.dataset.j !== String(j)) { ava.dataset.j = j; ava.innerHTML = avaHtml(sp); bar.querySelector('.nm b').textContent = sp.name; ava.animate([{transform: 'scale(.6)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 450, easing: 'cubic-bezier(.2,1.4,.4,1)'}); }
+  bar.querySelector('.nm small').textContent = G.over ? `${s.total} Punkte` : dran ? `${zwei() ? 'Du bist dran' : `Runde ${G.runde} von 13`} · ${s.total} Punkte` : `${amZug().name} ist dran · ${s.total} Punkte`;
+  bar.querySelectorAll('.wurf i').forEach((x, k) => x.classList.toggle('an', k < wurf));
   const bw = bar.querySelector('[data-a="wuerfeln"]');
-  bw.disabled = !mensch || G.busy || G.wurf >= 3 || G.over;
-  bw.querySelector('b').textContent = G.wurf === 0 ? 'Würfeln' : G.wurf < 3 ? 'Nochmals' : 'Zeile wählen';
-  bw.querySelector('small').textContent = G.wurf < 3 ? `noch ${3 - G.wurf} ${3 - G.wurf === 1 ? 'Wurf' : 'Würfe'}` : 'im Block';
-  bw.classList.toggle('puls', !bw.disabled && (G.wurf === 0 || !!(G.tipp && G.tipp.halten)));
-  bar.querySelector('[data-a="tipp"]').disabled = !mensch || G.busy || G.wurf === 0 || G.over;
+  bw.disabled = !dran || !mensch || G.busy || wurf >= 3 || G.over;
+  bw.querySelector('b').textContent = G.over ? 'Fertig' : !dran ? 'Warten' : wurf === 0 ? 'Würfeln' : wurf < 3 ? 'Nochmals' : 'Zeile wählen';
+  bw.querySelector('small').textContent = G.over ? '13 Runden gespielt' : !dran ? `Runde ${G.runde} von 13` : wurf < 3 ? `noch ${3 - wurf} ${3 - wurf === 1 ? 'Wurf' : 'Würfe'}` : zwei() ? 'in deiner Liste' : 'im Block';
+  bw.classList.toggle('puls', !bw.disabled && (wurf === 0 || !!(G.tipp && G.tipp.halten)));
+  bar.querySelector('[data-a="tipp"]').disabled = !dran || !mensch || G.busy || wurf === 0 || G.over;
   bar.classList.toggle('cpu', !mensch && !G.over);
-  bar.classList.toggle('aktiv', !G.over);
+  bar.classList.toggle('aktiv', dran && !G.over);
+  bar.classList.toggle('wartet', !dran && !G.over);
 }
 
 // ---------- Partie ----------
@@ -442,19 +499,21 @@ function starten() {
   const ersterMensch = pl.find(sp => sp.cpu == null);
   G = {id: Math.random(), pl, dran: 0, runde: 1, wurf: 0, d: [1, 1, 1, 1, 1], halt: [false, false, false, false, false], busy: true, rollt: false,
     over: false, tipp: null, wahl: null, meldung: null, neu: null, sieger: null, sicht: istTisch() && ersterMensch ? ersterMensch.sitz : 'u'};
+  const M = pl.filter(sp => sp.cpu == null);
+  G.zwei = !!(TS.geteilt && TS.geteilt()) && M.some(sp => sp.sitz === 'o') && M.some(sp => sp.sitz !== 'o');
+  if (G.zwei) G.sicht = 'u';
+  spiel.classList.toggle('zwei', G.zwei);
   spiel.classList.add('still'); spiel.classList.toggle('oben', G.sicht === 'o');
   layout(); blockBauen(); wfBauen();
   ende.classList.remove('an'); ende.innerHTML = '';
-  bar.querySelector('.menue').classList.remove('an');
-  bar.querySelector('[data-a="ton"]').textContent = T.tonAn() ? 'Ton aus' : 'Ton an';
-  const ava = bar.querySelector('.ava'); delete ava.dataset.j;
+  BARS.forEach(b => { b.querySelector('.menue').classList.remove('an'); b.querySelector('[data-a="ton"]').textContent = T.tonAn() ? 'Ton aus' : 'Ton an'; delete b.querySelector('.ava').dataset.j; });
   blockAktualisieren(); barAktualisieren(); markieren();
   start.classList.add('weg'); setTimeout(() => { start.hidden = true; }, 450);
   spiel.classList.add('an');
   requestAnimationFrame(() => spiel.classList.remove('still'));
   zugStart(true);
 }
-function sichtFuer(sp) { return !istTisch() ? 'u' : sp.cpu != null ? G.sicht : sp.sitz; }
+function sichtFuer(sp) { return zwei() || !istTisch() ? 'u' : sp.cpu != null ? G.sicht : sp.sitz; }
 async function zugStart(erst) {
   const id = G.id, sp = G.pl[G.dran];
   G.wurf = 0; G.halt = [false, false, false, false, false]; G.tipp = null; G.meldung = null; G.wahl = null; G.busy = true;
@@ -474,7 +533,7 @@ async function wuerfeln() {
   const id = G.id;
   G.busy = true; G.rollt = true; G.tipp = null; G.meldung = null;
   ton.rassel(G.wurf ? 7 : 10);
-  const bw = bar.querySelector('[data-a="wuerfeln"]');
+  const bw = barVon(amZug().sitz).querySelector('[data-a="wuerfeln"]');
   bw.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-4deg)'}, {transform: 'rotate(4deg)'}, {transform: 'rotate(-3deg)'}, {transform: 'rotate(0)'}], {duration: 380});
   const roll = [0, 1, 2, 3, 4].filter(i => !G.halt[i]);
   roll.forEach(i => { if (WF[i].ort === 'schale') sammeln(WF[i]); });
@@ -563,26 +622,28 @@ wl.addEventListener('click', e => {
   umschalten(+w.dataset.i);
 });
 schale.addEventListener('click', () => { if (menschKann() && G.wurf === 0) wuerfeln(); });
-tab.addEventListener('click', async e => {
+[blockE, block2].forEach(B => B.addEventListener('click', async e => {
   const tr = e.target.closest('tr.z');
   if (!tr || !G || !menschKann() || G.wurf === 0) return;
+  if (zwei() && seiteVon(B) !== amZug().sitz) { ton.fehler(); return; } // jeder trägt in seiner eigenen Liste ein
   const k = tr.dataset.k, sp = G.pl[G.dran];
   if (sp.karte[k] != null) { ton.fehler(); return; }
   const v = R.punkte(k, G.d, sp.karte);
   if (!v) {
     G.busy = true; barAktualisieren();
-    const ja = await T.frage({text: `${R.KI[k].n} streichen? Das gibt 0 Punkte.`, ja: 'Streichen', nein: 'Zurück', rot: G.sicht === 'o' ? 180 : 0});
+    const ja = await T.frage({text: `${R.KI[k].n} streichen? Das gibt 0 Punkte.`, ja: 'Streichen', nein: 'Zurück', rot: G.sicht === 'o' || obenDran() ? 180 : 0});
     if (!G) return;
     G.busy = false;
     if (!ja) { barAktualisieren(); return; }
   }
   eintragen(k);
-});
-bar.addEventListener('click', async e => {
+}));
+BARS.forEach(bar => bar.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !G) return;
-  const a = b.dataset.a, menue = bar.querySelector('.menue'), rot = G.sicht === 'o' ? 180 : 0;
+  const a = b.dataset.a, menue = bar.querySelector('.menue'), rot = G.sicht === 'o' || seiteVon(bar) === 'o' ? 180 : 0;
   if (a !== 'menue') menue.classList.remove('an');
   if (a === 'menue') { ton.knopf(); menue.classList.toggle('an'); return; }
+  if ((a === 'wuerfeln' || a === 'tipp') && zwei() && seiteVon(bar) !== amZug().sitz) return;
   if (a === 'wuerfeln') { if (menschKann()) wuerfeln(); return; }
   if (a === 'tipp') {
     if (!menschKann() || !G.wurf) return;
@@ -598,8 +659,8 @@ bar.addEventListener('click', async e => {
   }
   if (a === 'neu') { ton.knopf(); if (G.over || await T.frage({text: 'Partie abbrechen und neu wählen?', ja: 'Ja, neu', rot})) zurAuswahl(); return; }
   if (a === 'sammlung') { ton.knopf(); if (G.over || await T.frage({text: 'Partie verlassen?', ja: 'Verlassen', rot})) T.zurSammlung(); return; }
-  if (a === 'ton') { T.tonAn(!T.tonAn()); b.textContent = T.tonAn() ? 'Ton aus' : 'Ton an'; ton.knopf(); }
-});
+  if (a === 'ton') { T.tonAn(!T.tonAn()); BARS.forEach(x => { x.querySelector('[data-a="ton"]').textContent = T.tonAn() ? 'Ton aus' : 'Ton an'; }); ton.knopf(); }
+}));
 
 // ---------- Spielende ----------
 function beenden() {
@@ -632,9 +693,9 @@ function beenden() {
   top.forEach((x, i) => { if (x.t === jetzt && x.j != null) platz[x.j] = i + 1; });
   T.store.set(BKEY, top.map(x => ({n: x.n, p: x.p, t: x.t})));
   const besterMensch = order.find(j => G.pl[j].cpu == null);
-  if (besterMensch != null && istTisch()) { const s = G.pl[besterMensch].sitz; if (s !== G.sicht) { G.sicht = s; spiel.classList.toggle('oben', s === 'o'); } }
+  if (besterMensch != null && istTisch() && !zwei()) { const s = G.pl[besterMensch].sitz; if (s !== G.sicht) { G.sicht = s; spiel.classList.toggle('oben', s === 'o'); } }
   blockAktualisieren(); barAktualisieren(); markieren();
-  tab.querySelectorAll('th.sp').forEach(th => th.classList.toggle('sieger', +th.dataset.p === G.sieger));
+  tabs().forEach(x => x.querySelectorAll('th.sp').forEach(th => th.classList.toggle('sieger', +th.dataset.p === G.sieger)));
 
   const titel = n === 1 ? 'Endstand' : sieger.length > 1 ? 'Unentschieden!' : `${esc(G.pl[sieger[0]].name)} gewinnt!`;
   const unter = n === 1 ? `${tot[0]} Punkte` : sieger.length > 1 ? `${sieger.map(j => esc(G.pl[j].name)).join(' und ')} mit je ${tot[sieger[0]]} Punkten` : `mit ${tot[sieger[0]]} Punkten`;
@@ -645,8 +706,8 @@ function beenden() {
   const acts = `<div class="acts"><button class="brass" data-e="revanche">Nochmals</button><button class="ghost" data-e="neu">Neue Partie</button><button class="ghost" data-e="sammlung">Zur Sammlung</button></div>`;
   const haelfte = cls => `<div class="haelfte ${cls}"><h2>${titel}</h2><p>${unter}</p><ol class="rang">${li}</ol>${acts}</div>`;
   const seiten = new Set(G.pl.filter(sp => sp.cpu == null).map(sp => sp.sitz));
-  const zwei = istTisch() && seiten.size > 1;
-  ende.innerHTML = zwei ? `<div class="karte zwei">${haelfte('oben')}<div class="trenn"></div>${haelfte('unten')}</div>` : `<div class="karte">${haelfte('')}</div>`;
+  const beide = istTisch() && seiten.size > 1;
+  ende.innerHTML = beide ? `<div class="karte zwei">${haelfte('oben')}<div class="trenn"></div>${haelfte('unten')}</div>` : `<div class="karte">${haelfte('')}</div>`;
   T.ecken(ende.querySelector('.karte'));
   setTimeout(() => {
     ende.classList.add('an');
@@ -668,7 +729,7 @@ ende.addEventListener('click', e => {
   else T.zurSammlung();
 });
 function zurAuswahl() {
-  G = null; spiel.classList.remove('an'); spiel.classList.remove('oben');
+  G = null; spiel.classList.remove('an', 'oben', 'zwei'); tab.hidden = false; spiel.querySelectorAll('.paar').forEach(x => x.remove()); layout();
   wl.innerHTML = ''; WF.length = 0;
   start.hidden = false; startZeichnen();
   requestAnimationFrame(() => start.classList.remove('weg'));
@@ -677,7 +738,7 @@ function zurAuswahl() {
 // ---------- Start ----------
 document.documentElement.style.setProperty('--papier', `url(${papierTextur()})`);
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.wuerfel : '';
-T.ecken(start.querySelector('.karte')); T.ecken(bar);
+T.ecken(start.querySelector('.karte:not(.gegen)')); T.ecken(bar); T.ecken(bar2);
 startZeichnen();
 layout();
 let rz = 0;

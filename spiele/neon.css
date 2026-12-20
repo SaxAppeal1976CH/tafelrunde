@@ -54,6 +54,13 @@ body.neon{
 .neon .sitz.leer i{background:none;border:1.5px dashed rgba(126,232,255,.6);box-shadow:none;color:#7ee8ff}
 .neon .sitz em{margin-left:auto;font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7fa6d6}
 .neon .ninfo{color:#9fbde0;font-size:clamp(14px,1.9vmin,17px);line-height:1.45;margin:clamp(10px,2vmin,16px) auto 0;max-width:640px}
+/* Zweier-Tisch: obere Karte für das Gegenüber, unten alles andere */
+.neon #start .karte.gegen{display:none}
+.neon #start.geteilt{grid-template-rows:1fr 1fr}
+.neon #start.geteilt .karte.gegen{display:block;width:min(94vw,900px);transform:rotate(180deg)}
+.neon #start.geteilt .karte.gegen .nkopf p{text-align:center}
+.neon #start.geteilt>.karte{max-height:calc(50vh - 18px)}
+.neon #start.geteilt:not(.wendbar) .drehen{display:none}
 .neon #start .acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:clamp(16px,3vmin,28px)}
 .neon .rg-start{border-color:rgba(126,232,255,.6);background:rgba(10,20,50,.6);color:#bdf3ff}
 .neon .rg-start svg{stroke:#7ee8ff}

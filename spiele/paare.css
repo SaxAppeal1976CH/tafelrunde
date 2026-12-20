@@ -34,7 +34,7 @@
 .sp small{display:block;color:#c8a868;font-size:max(12px,calc(var(--u)*1.4))}
 .sp .pkt{font:700 calc(var(--u)*4.2)/1 var(--serif);color:var(--gold);min-width:1.4em;text-align:center}
 .sp.dran{border-color:rgba(255,214,130,.85);transform:scale(1.04);animation:aktiv 2.6s ease-in-out infinite}
-.sp .menueK{flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;border:1px solid rgba(230,190,110,.45);background:rgba(0,0,0,.3);color:var(--gold);font-size:calc(var(--u)*2.4)}
+.leiste>.menueK{flex:none;align-self:center;width:max(40px,calc(var(--u)*5.4));height:max(40px,calc(var(--u)*5.4));line-height:1;border-radius:50%;border:1px solid rgba(230,190,110,.45);background:rgba(0,0,0,.3);color:var(--gold);font-size:calc(var(--u)*2.4)}
 .denkt{font-size:max(12px,calc(var(--u)*1.4))}
 #ende .rang{list-style:none;margin:calc(var(--u)*1.6) 0 0;padding:0;text-align:left;display:grid;gap:calc(var(--u)*.6)}
 #ende .rang li{display:flex;align-items:center;gap:calc(var(--u)*1.2);font-size:max(15px,calc(var(--u)*2));color:#f0deb2}

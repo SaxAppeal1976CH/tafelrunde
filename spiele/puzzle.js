@@ -437,7 +437,7 @@ addEventListener('pagehide', speichern);
 document.addEventListener('visibilitychange', () => { if (document.hidden) speichern(); });
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.puzzle : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (G) { layout(); } }, 150); });
 T.start();

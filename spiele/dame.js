@@ -18,9 +18,9 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
+  Mh.zeichnen(CFG, start, startZeichnen);
   // Farben in der Liste: erster Spieler = Hell (beginnt)
-  start.querySelectorAll('.liste .zeile small').forEach((s, i) => { if (!s.textContent) s.textContent = i === 0 ? 'Hell · beginnt' : 'Dunkel'; else s.textContent = (i === 0 ? 'Hell · beginnt · ' : 'Dunkel · ') + s.textContent; });
+  Mh.infos(start, (s, i) => { if (!s.textContent) s.textContent = i === 0 ? 'Hell · beginnt' : 'Dunkel'; else s.textContent = (i === 0 ? 'Hell · beginnt · ' : 'Dunkel · ') + s.textContent; });
   start.querySelector('.motorinfo').innerHTML = 'Steine ziehen schräg vorwärts und schlagen durch Überspringen – auch rückwärts. Wer schlagen kann, muss.<br>' +
     'Auf der letzten Reihe wird der Stein zur Dame: Sie zieht und schlägt weit. Wer nicht mehr ziehen kann, verliert.' +
     (E.spieler.some(e => e.typ === 'c') ? '<br><b>Computer antippen = Stufe wechseln</b>' : '');
@@ -37,7 +37,8 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const pad = Math.max(10, u * 2), lh = u * 8.6;
+  const ub = T.leisteU(u, W, H), pad = Math.max(10, u * 2), lh = ub * 8.6;
+  [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const hatO = !!G && Mh.istTisch() && Object.values(G.pl).some(p => p.sitz === 'o');
   const top = hatO ? pad + lh + pad : pad, bot = H - pad - lh - pad;
   Object.assign(lU.style, {left: pad + 'px', width: (W - 2 * pad) + 'px', top: (H - pad - lh) + 'px', height: lh + 'px', transform: ''});
@@ -296,7 +297,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.dame : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (G) { STEIN.forEach((e, i) => setzePos(e, i)); markieren(); } else startZeichnen(); }, 150); });

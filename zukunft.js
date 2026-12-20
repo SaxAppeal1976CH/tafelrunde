@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const T = window.Tafel, {el, esc, ton} = T;
-const TS = window.TafelSeite || {solo: false, seite: 0, tisch: () => Math.min(innerWidth, innerHeight) >= 600, setzen() {}};
+const TS = window.TafelSeite || {solo: false, seite: 0, tisch: () => Math.min(innerWidth, innerHeight) >= 600, setzen() {}, hin: u => location.replace(u)};
 const ART = window.NEONART || {};
 const GAMES = [
   {id: 'bloecke', n: 'Fallblöcke', c: 'Knobeln', p: '1–2'},
@@ -80,15 +80,23 @@ welt.addEventListener('click', e => {
   if (b.classList.contains('ntile')) {
     if (b.classList.contains('bald')) { ton.fehler(); b.animate([0, -6, 6, -3, 3, 0].map(x => ({transform: `translateX(${x}px)`})), {duration: 380}); return; }
     ton.knopf(); document.body.classList.add('weg');
-    setTimeout(() => location.replace('spiele/' + b.dataset.id + '.html' + (oben ? '?oben=1' : '')), 320);
+    setTimeout(() => {
+      // wer getippt hat, bekommt die Auswahl zu sich gedreht
+      if (TS.rahmen) { if (oben) TS.rahmen.wenden(true); location.replace('spiele/' + b.dataset.id + '.html'); }
+      else TS.hin('spiele/' + b.dataset.id + '.html', oben);
+    }, 320);
     return;
   }
   const a = b.dataset.a; ton.knopf();
   if (a === 'holz') {
     if (window.Sperre) window.Sperre.zu();
     document.body.classList.add('weg', 'zuholz');
-    setTimeout(() => location.replace('index.html?state=menu'), 420);
-  } else if (a === 'modus') { TS.setzen(!TS.solo, TS.seite); umbauen(); }
+    setTimeout(() => TS.hin('index.html?state=menu'), 420);
+  } else if (a === 'modus') {
+    TS.setzen(!TS.solo, TS.seite);
+    // zu zweit: im Hochformat-Rahmen; allein: wieder ohne
+    if (!!TS.rahmen !== TS.tisch()) { document.body.classList.add('weg'); setTimeout(() => TS.hin('zukunft.html'), 320); } else umbauen();
+  }
   else if (a === 'seite') { TS.setzen(true, TS.seite === 180 ? 0 : 180); umbauen(); }
   else if (a === 'ton') { T.tonAn(!T.tonAn()); umbauen(); }
   else if (a === 'rangliste') window.Rangliste && window.Rangliste.zeigen(oben ? 180 : 0);
@@ -106,7 +114,7 @@ aufbauen();
 // direkt geöffnet ohne Passwort: zuerst fragen, sonst zurück in die Holz-Welt
 if (window.Sperre && !window.Sperre.frei()) {
   window.Sperre.fragen({neon: true, voll: true, abbrechen: 'Zurück', rot: TS.solo && TS.seite === 180 ? 180 : 0}).then(ok => {
-    if (!ok) location.replace('index.html?state=menu');
+    if (!ok) TS.hin('index.html?state=menu');
   });
 }
 window.__ready = true;

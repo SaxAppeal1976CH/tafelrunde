@@ -97,3 +97,9 @@
 .fmitte.ok{border-color:#5fff9e;box-shadow:0 0 calc(var(--m) * .2) rgba(95,255,158,.45)}
 .fmitte.raus{border-color:#ff3355;box-shadow:0 0 calc(var(--m) * .2) rgba(255,51,85,.4)}
 .pfeld.raus .fpad{filter:grayscale(.7) brightness(.6)}
+/* Meldung für beide Tischenden: zweimal, je zu einem Spieler gerichtet */
+.dop{display:block}
+.dop.o{transform:rotate(180deg);margin-bottom:.45em}
+.dop.u{margin-top:.45em}
+.nbanner{text-align:center}
+.nbanner .dop.o{margin-bottom:.5em}

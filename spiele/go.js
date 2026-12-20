@@ -24,8 +24,8 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
-  start.querySelectorAll('.liste .zeile small').forEach((s, i) => { s.textContent = (i === 0 ? 'Schwarz · beginnt' : `Weiss · +${fmt(R.KOMI)} Punkte`) + (s.textContent ? ' · ' + s.textContent : ''); });
+  Mh.zeichnen(CFG, start, startZeichnen);
+  Mh.infos(start, (s, i) => { s.textContent = (i === 0 ? 'Schwarz · beginnt' : `Weiss · +${fmt(R.KOMI)} Punkte`) + (s.textContent ? ' · ' + s.textContent : ''); });
   start.querySelector('[data-o="groesse"]').innerHTML = GROESSEN.map(n => `<button data-g="${n}" class="${E.groesse === n ? 'an' : ''}">${n} × ${n}</button>`).join('');
   start.querySelector('.motorinfo').innerHTML = 'Setzt abwechselnd Steine auf die Kreuzungen. Steine ohne freien Nachbarpunkt werden <b>geschlagen</b>.<br>' +
     'Am Schluss zählen eigene Steine und umschlossenes Gebiet – wer <b>mehr Fläche</b> hat, gewinnt.' +
@@ -44,7 +44,7 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   const u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const ub = W < 700 ? Math.max(u, 6) : u;
+  const ub = W < 700 ? Math.max(u, 6) : T.leisteU(u, W, H);
   [lO, lU, zO, zU].forEach(l => l.style.setProperty('--u', ub + 'px'));
   const pad = Math.max(10, u * 2), lh = ub * 8.6;
   const hatO = !!G && (G.schmal || Mh.istTisch() && Object.values(G.pl).some(p => p.sitz === 'o'));
@@ -369,7 +369,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.go || '' : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });

@@ -19,18 +19,40 @@
       localStorage.setItem('tafelrunde.modus', 'solo');
     }
   } catch (e) { /* ohne Speicher */ }
+  // Läuft die Seite im Zweier-Rahmen (tisch.html), der sie bei querem Bildschirm ins Hochformat dreht?
+  const RAHMEN = (() => { try { return parent !== window && parent.__tisch || null; } catch (e) { return null; } })();
+  const WURZEL = new URL('.', skript || location.href);
+  const platzKey = sitz => (sitz === 'o') !== !!(RAHMEN && RAHMEN.seite) ? 'b' : 'a';
+  const plaetze = () => { try { return JSON.parse(hol('tafelrunde.plaetze', '{}')) || {}; } catch (e) { return {}; } };
   const TS = window.TafelSeite = {
     solo: hol('tafelrunde.modus', 'duo') === 'solo',
     seite: hol('tafelrunde.seite', '0') === '180' ? 180 : 0,
     // Tisch mit Plätzen oben und unten: nur im Zwei-Personen-Modus und auf grossen Bildschirmen
     tisch: () => Math.min(innerWidth, innerHeight) >= 600 && !TS.solo,
+    rahmen: RAHMEN,
+    fenster: RAHMEN ? parent : window,
+    // Zweier-Tisch im Hochformat: jeder hat seine Hälfte
+    geteilt: () => TS.tisch() && innerHeight > innerWidth * 1.05,
+    // Wer sitzt an welchem Ende? Gilt für alle Spiele, damit jeder seinen Namen nur einmal wählen muss
+    platz: sitz => plaetze()[platzKey(sitz)] || null,
+    platzSetzen(sitz, id) {
+      const p = plaetze(), k = platzKey(sitz), a = k === 'a' ? 'b' : 'a';
+      p[k] = id || null; if (id && id !== 'gast' && p[a] === id) p[a] = null;
+      try { localStorage.setItem('tafelrunde.plaetze', JSON.stringify(p)); } catch (e) { /* ohne Speicher */ }
+    },
+    // Seite öffnen: zu zweit im gedrehten Rahmen (oben = der Spieler gegenüber hat getippt), allein direkt
+    hin(url, oben) {
+      const z = TS.tisch() && !/^index/.test(url) ? 'tisch.html?s=' + encodeURIComponent(url) + (oben ? '&o=1' : '') : url;
+      TS.fenster.location.replace(new URL(z, WURZEL).href);
+    },
     setzen(solo, seite) {
       TS.solo = !!solo; TS.seite = seite === 180 ? 180 : 0;
       try { localStorage.setItem('tafelrunde.modus', TS.solo ? 'solo' : 'duo'); localStorage.setItem('tafelrunde.seite', String(TS.seite)); } catch (e) { /* ohne Speicher */ }
     }
   };
   const spielSeite = /\/spiele\//.test(location.pathname);
-  if (spielSeite && TS.solo && TS.seite === 180) drehen();
+  // ?gedreht=1: Wissen-Seiten am Tisch zur anderen Seite drehen
+  if (spielSeite && ((TS.solo && TS.seite === 180) || (!TS.solo && /[?&]gedreht=1/.test(location.search)))) drehen();
 
   // Ganze Spielseite um 180° drehen. Damit die Spiele weiterrechnen können wie gewohnt,
   // werden Fingerposition und Element-Lage in die gedrehte Sicht umgerechnet.
@@ -55,7 +77,7 @@
   }
 
   // ---------- Vollbild ----------
-  const d = document, el = d.documentElement;
+  const d = TS.fenster.document, el = d.documentElement;
   const geht = el.requestFullscreen || el.webkitRequestFullscreen;
   if (!geht || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;
   const istVoll = () => d.fullscreenElement || d.webkitFullscreenElement;

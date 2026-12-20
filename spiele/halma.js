@@ -21,7 +21,7 @@ let G = null, L = null;
 
 // ---------- Startkarte ----------
 function startZeichnen() {
-  Mh.zeichnen(CFG, start);
+  Mh.zeichnen(CFG, start, startZeichnen);
   start.querySelector('.motorinfo').innerHTML = 'Bring deine zehn Kugeln in den gegenüberliegenden Zacken. Ein Schritt ins Nachbarloch – oder Sprünge über einzelne Kugeln, auch viele hintereinander.<br>' +
     'In fremden Zacken bleibt man nicht stehen. Wer zuerst alle Kugeln drüben hat, gewinnt.' +
     (E.spieler.some(e => e.typ === 'c') ? '<br><b>Computer antippen = Stufe wechseln</b>' : '');
@@ -37,7 +37,9 @@ start.addEventListener('click', async e => {
 function layout() {
   const W = innerWidth, H = innerHeight, u = Math.max(3.4, Math.min(W / 120, H / 150));
   document.documentElement.style.setProperty('--u', u + 'px');
-  const pad = Math.max(10, u * 2), lh = Math.max(u * 8.6, 54), seite = W > H * 1.25;
+  const ub = T.leisteU(u, W, H);
+  [lO, lU].forEach(l => l.style.setProperty('--u', ub + 'px'));
+  const pad = Math.max(10, u * 2), lh = Math.max(ub * 8.6, 54), seite = W > H * 1.25;
   [lO, lU].forEach(l => { l.classList.toggle('quer', seite); l.classList.toggle('eng', !seite && (W - 2 * pad) / Math.max(1, l.querySelectorAll('.sp').length) < 190); });
   let a, top;
   if (seite) {
@@ -324,7 +326,7 @@ function zurAuswahl() {
 }
 
 start.querySelector('.kopf .emb').innerHTML = window.ART ? window.ART.halma : '';
-T.ecken(start.querySelector('.karte'));
+T.ecken(start.querySelector('.karte:not(.gegen)'));
 startZeichnen(); layout();
 let rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); if (!G) startZeichnen(); }, 150); });
