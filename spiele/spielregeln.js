@@ -188,6 +188,15 @@ function patienceBild() {
   s += '<text x="74" y="150" font-size="13" fill="#e9d3a0">Reihe: absteigend, rot auf schwarz</text><text x="186" y="104" font-size="13" fill="#e9d3a0">Ablage: Ass, 2, 3 …</text>';
   return s + '</svg>';
 }
+// Planeten-Duell: Skizze mit zwei Stationen, einem Planeten und der gebogenen Flugbahn
+function planetenBild() {
+  return '<svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" rx="12" fill="#0a1030"/>' +
+    [[20, 20], [60, 120], [120, 18], [200, 130], [255, 30], [280, 95], [95, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#9fc4ff"/>`).join('') +
+    '<circle cx="150" cy="84" r="24" fill="#d98a4a"/><path d="M128 76h44M126 88h48M131 98h38" stroke="#7a3a1c" stroke-width="4" opacity=".6"/>' +
+    '<path d="M34 112C70 40 150 18 196 44 232 64 250 88 264 108" fill="none" stroke="#3ee6ff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>' +
+    '<path d="M34 112L56 74" stroke="#3ee6ff" stroke-width="4"/><path d="M61 65l1 14-12-7z" fill="#3ee6ff"/>' +
+    '<circle cx="32" cy="116" r="9" fill="none" stroke="#3ee6ff" stroke-width="4"/><circle cx="268" cy="114" r="9" fill="none" stroke="#ff5fd2" stroke-width="4"/></svg>';
+}
 const knopf = t => `<span class="rg-kn">${t}</span>`;
 const FIG = n => `figuren/w_${n}.webp?v=staunton2`;
 const fig = (n, t) => `<span class="rg-fz"><img class="rg-fig" src="${FIG(n)}" alt="">${t}</span>`;
@@ -863,6 +872,32 @@ schalter: {titel: 'Schalter-Rätsel', kapitel: [
   {t: 'Kniffe', h: ul(
     'Zweimal den gleichen Schalter drücken hebt sich auf – die <b>Reihenfolge spielt keine Rolle</b>.',
     'Arbeite Reihe für Reihe: Ist ein Licht oben aus, drücke den Schalter <b>direkt darunter</b>. So wandern die dunklen Lichter nach unten.')}
+]},
+
+planeten: {titel: 'Planeten-Duell', kapitel: [
+  {t: 'Ziel', h: bild(planetenBild(), 'Der Planet biegt die Flugbahn.') + ul(
+    'Triff die <b>Raumstation</b> des anderen. Wer zuerst <b>3</b> (oder 5) Treffer hat, gewinnt.',
+    'Planeten ziehen deinen Schuss an. Grosse Planeten ziehen <b>stärker</b>.')},
+  {t: 'Zielen', h: ul(
+    'Zieh mit dem Finger am <b>Pfeil</b> – egal wo auf dem Feld du anfasst. Er zeigt die Richtung, seine Länge ist die <b>Kraft</b>.',
+    'Oder tippe eine Stelle an, dann dreht sich der Pfeil dorthin.',
+    'Die weissen Punkte zeigen den <b>Anfang</b> der Flugbahn. Wie weit, wählst du mit der Zielhilfe.',
+    `Dann ${knopf('Feuer')} drücken.`)},
+  {t: 'Ablauf', h: ul(
+    '<b>Abwechselnd:</b> Einer schiesst, dann der andere.',
+    '<b>Gleichzeitig:</b> Beide zielen. Sobald beide «Feuer» gedrückt haben, fliegen beide Schüsse zusammen los.',
+    'Deine letzten Flugbahnen bleiben sichtbar – so kannst du den nächsten Schuss verbessern.',
+    'Nach jedem Treffer gibt es einen <b>neuen Himmel</b>. Wer getroffen wurde, beginnt.')},
+  {t: 'Wilder Himmel', h: ul(
+    'Das <b>Schwarze Loch</b> zieht sehr stark und verschluckt jeden Schuss.',
+    'Der <b>violette Stern</b> stösst Schüsse ab.')},
+  {t: 'Aufgepasst', h: ul(
+    'Dein Schuss kann auch zu dir <b>zurückkommen</b>. Triffst du dich selbst, bekommt der andere den Punkt.',
+    'Schüsse dürfen kurz aus dem Bild fliegen. Ein kleiner Pfeil am Rand zeigt, wo sie sind.',
+    'Nach acht Fehlschüssen auf jeder Seite gibt es einen neuen Himmel.')},
+  {t: 'Kniffe', h: ul(
+    'Ein <b>langsamer</b> Schuss wird stärker abgelenkt, ein schneller fliegt gerader.',
+    'Ändere immer nur <b>eine</b> Sache: zuerst die Richtung, dann die Kraft.')}
 ]},
 
 tictac: {titel: 'Super-Tic-Tac-Toe', kapitel: [

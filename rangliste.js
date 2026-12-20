@@ -6,7 +6,7 @@ const SPIELE = {
   backgammon: {n: 'Backgammon'}, halma: {n: 'Halma'}, carrom: {n: 'Carrom'}, paare: {n: 'Paare finden'}, puzzle: {n: 'Puzzle', r: 'zeit'},
   bloecke: {n: 'Fallblöcke', r: 'punkte'}, lichtstrahl: {n: 'Lichtstrahl', r: 'stufe'}, leitungen: {n: 'Leitungen', r: 'zeit'}, farbflut: {n: 'Farbflut', r: 'zuege'},
   minen: {n: 'Minensuche', r: 'zeit'}, zahlen: {n: 'Zahlenschieber', r: 'punkte'}, sudoku: {n: 'Sudoku', r: 'zeit'}, bildraetsel: {n: 'Bilderrätsel', r: 'zeit'},
-  schalter: {n: 'Schalter-Rätsel', r: 'stufe'}, tictac: {n: 'Super-Tic-Tac-Toe'}, aufgaben: {n: 'Schach-Aufgaben', r: 'stufe'}, farbfolge: {n: 'Farbfolge', r: 'punkte'},
+  schalter: {n: 'Schalter-Rätsel', r: 'stufe'}, tictac: {n: 'Super-Tic-Tac-Toe'}, aufgaben: {n: 'Schach-Aufgaben', r: 'stufe'}, farbfolge: {n: 'Farbfolge', r: 'punkte'}, planeten: {n: 'Planeten-Duell'},
   vier: {n: 'Vier in einer Reihe'}, reversi: {n: 'Reversi'}, go: {n: 'Go'}, kalaha: {n: 'Kalaha'}, tafl: {n: 'Wikinger-Schach'}, domino: {n: 'Domino'},
   leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}
 };

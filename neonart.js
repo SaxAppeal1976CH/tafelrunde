@@ -48,6 +48,8 @@ window.NEONART = (() => {
   A.farbfolge = '<rect class="nf" x="14" y="14" width="32" height="32" rx="9"/><rect class="nl" x="54" y="14" width="32" height="32" rx="9"/>' +
     '<rect class="nl" x="14" y="54" width="32" height="32" rx="9"/><rect class="nf2" x="54" y="54" width="32" height="32" rx="9"/>' +
     t(30, 36, 14, '1', 'nt d') + t(70, 76, 14, '2', 'nt d') + t(70, 36, 14, '3');
+  A.planeten = '<circle class="nl" cx="50" cy="50" r="17"/><path class="nl t" d="M35 43C44 47 56 47 65 43M34 55C44 59 56 59 66 55" opacity=".6"/><path class="nl" d="M30 58C18 66 22 72 38 68 56 63 80 46 78 38 77 34 71 35 67 37"/>' +
+    '<path class="nm glow" d="M16 84C8 48 30 14 58 18 72 20 80 22 85 17" stroke-dasharray="1 5.5"/><circle class="nf2" cx="16" cy="86" r="6"/><circle class="nf" cx="87" cy="15" r="6"/>';
   return A;
 })();
 // Verläufe für die Symbole (einmal pro Seite)

@@ -59,6 +59,17 @@
 .pkopf .nknopf.an{background:linear-gradient(160deg,rgba(255,95,122,.55),rgba(150,90,255,.4));border-color:#ff8aa0;color:#fff;box-shadow:0 0 18px rgba(255,95,122,.5)}
 @media (max-width:640px){.pads{gap:6px}.pad{width:46px;height:46px}}
 
+/* Planeten-Duell: Feuer-Knopf in der Farbe des Spielers */
+.planbar{pointer-events:none;z-index:6}
+.planbar>*{pointer-events:auto}
+.planbar .pkopf{order:0!important}
+.planbar.ruht .pkopf{opacity:.75}
+.pfeuer{height:clamp(48px,6.4vmin,72px);padding:0 clamp(22px,3.6vmin,44px);border-radius:99px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 55%),var(--f);color:#0a0e28;
+  font:700 clamp(17px,2.3vmin,26px)/1 "Orbitron",sans-serif;letter-spacing:.06em;box-shadow:0 0 26px var(--f),0 8px 20px rgba(0,0,0,.45);transition:opacity .2s,transform .12s;touch-action:manipulation}
+.pfeuer:active{transform:scale(.94)}
+.pfeuer:disabled{opacity:.28;box-shadow:none}
+@media (max-width:640px){.planbar.reihe{gap:8px}.pfeuer{height:46px;padding:0 16px;font-size:15px}.planbar .hwert small{font-size:9px}.planbar .pname b{max-width:20vw}}
+
 /* Ziffernfeld (Sudoku u. a.): Brett + Zifferntasten nebeneinander oder untereinander */
 .sinnen{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.2vmin,30px)}
 .sinnen.hoch{flex-direction:column}
