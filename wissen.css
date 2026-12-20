@@ -1,0 +1,54 @@
+/* Tafelrunde · Wissen – Startseite */
+:root{--gold:#e6c483;--gold2:rgba(230,196,131,.3);--text:#f4ecdc;--leise:#b9b2a6;--rand:clamp(14px,2.600vmin,30px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#04050d;color:var(--text);font:400 17px/1.45 Jost,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:var(--rand);gap:var(--rand);background:radial-gradient(120% 90% at 78% 8%,#131a3a 0,#080a1a 46%,#04050d 100%);transition:opacity .4s ease}
+body.laden,body.weg{opacity:0}
+button{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sterne{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header{position:relative;display:flex;align-items:center;gap:18px;flex:none}
+header small{display:block;font:500 13px/1 Jost;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h1{margin:0;font:500 clamp(28px,4.200vmin,46px)/1 Cinzel,serif;letter-spacing:.08em}
+.rund{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(11,13,28,.74);border:1px solid var(--gold2);flex:none;transition:transform .12s}
+.rund svg{width:26px;height:26px}
+.rund:active{transform:scale(.94)}
+#drehen{margin-left:auto}
+main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-template-columns:minmax(0,2.300fr) minmax(0,1fr)}
+.reihe{display:grid;gap:var(--rand);grid-template-rows:repeat(3,minmax(0,1fr));min-height:0}
+.karte{position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--gold2);background:#070916;display:block;min-width:0;min-height:0;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.karte:not(.bald):active{transform:scale(.985);border-color:var(--gold)}
+.karte.gross{box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.gross .bild{position:absolute;inset:-2%;background-size:cover;background-position:50% 34%;animation:atmen 26s ease-in-out infinite alternate}
+@keyframes atmen{from{transform:scale(1)}to{transform:scale(1.070) translateY(-1%)}}
+.gross .text{position:absolute;left:0;right:0;bottom:0;padding:clamp(70px,14vmin,150px) clamp(20px,3.400vmin,42px) clamp(20px,3.200vmin,38px);background:linear-gradient(transparent,rgba(4,5,13,.88) 62%)}
+.text b{display:block;font:500 clamp(19px,2.500vmin,27px)/1.1 Cinzel,serif;letter-spacing:.04em}
+.text small{display:block;font-size:clamp(15px,1.700vmin,18px);line-height:1.35;color:var(--leise);margin-top:6px}
+.gross .text b{font-size:clamp(30px,5.600vmin,62px);letter-spacing:.05em}
+.gross .text small{font-size:clamp(16px,2.100vmin,23px);color:#ddd4c3;max-width:34em;margin-top:12px;text-wrap:balance}
+.bald{display:flex;flex-direction:column;padding:clamp(12px,2vmin,24px);background:linear-gradient(150deg,rgba(28,33,66,.55),rgba(8,10,24,.8));cursor:default}
+.bald .zeichnung{flex:1;min-height:0;display:grid;place-items:center;color:var(--gold)}
+.zeichnung svg{width:100%;height:100%;max-height:190px;stroke-width:2}
+.zeichnung .leise{opacity:.38}
+.bald .text{flex:none;margin-top:10px}
+.bald i{position:absolute;top:16px;right:18px;font:500 15px/1 Jost;color:var(--gold);border:1px solid var(--gold2);border-radius:99px;padding:6px 12px 7px;background:rgba(6,8,20,.6)}
+.herz{transform-origin:128px 66px;animation:schlag 1.500s infinite ease-in-out}
+.robo{animation:huepf 2.800s infinite ease-in-out}
+@keyframes schlag{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.070)}24%{transform:scale(1.010)}30%{transform:scale(1.040)}}
+@keyframes huepf{0%,55%,100%{transform:none}75%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (orientation:portrait){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .reihe{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bald{height:clamp(190px,25vh,430px)}
+  .gross .bild{background-position:50% 40%}
+}
+@media (orientation:portrait) and (max-width:640px){
+  .rund{width:48px;height:48px}
+  .reihe{gap:10px}.bald{height:172px;padding:12px 10px;border-radius:18px}
+  .bald .text b{font-size:15px;letter-spacing:0}.bald .text small{font-size:13px;line-height:1.25;min-height:2.500em}
+  .bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}.bald .zeichnung{padding-top:18px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  body{padding:12px;gap:10px}main,.reihe{gap:10px}.bald{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}.bald .zeichnung{flex:0 0 38%;height:100%}.bald .text{margin:0}.bald .text small{display:none}.bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}
+}

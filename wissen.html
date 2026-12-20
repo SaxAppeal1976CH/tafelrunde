@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Tafelrunde · Wissen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" type="image/png" href="tafelrunde.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04050d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="wissen.css">
+</head>
+<body class="laden">
+<canvas id="sterne" aria-hidden="true"></canvas>
+<header>
+  <button class="rund" id="zurueck" aria-label="Zurück zur Spielesammlung"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="titel"><small>Tafelrunde</small><h1>Wissen</h1></div>
+  <button class="rund" id="drehen" aria-label="Zur anderen Tischseite drehen"><svg viewBox="0 0 24 24"><path d="M19 8.500A8 8 0 0 0 5.200 8M5 15.500A8 8 0 0 0 18.800 16"/><path d="M5 3.800V8h4.200M19 20.200V16h-4.200"/></svg></button>
+</header>
+<main>
+  <button class="karte gross" data-hin="spiele/sonnensystem.html">
+    <span class="bild" style="background-image:url(wissen/sonnensystem.jpg)"></span>
+    <span class="text"><b>Sonnensystem</b><small>Planeten, Mond und Milchstrasse. Der Himmel von heute und der von deinem Geburtstag.</small></span>
+  </button>
+  <div class="reihe">
+    <button class="karte bald" aria-disabled="true">
+      <span class="bild zeichnung"><svg viewBox="0 0 200 120">
+        <g class="leise"><path d="M70 14v56M130 14v56M70 14h22M108 14h22"/><circle cx="100" cy="96" r="20"/></g>
+        <path d="M92 14l2-8h12l2 8"/><g class="kolben"><rect x="73" y="26" width="54" height="24" rx="3"/><path d="M73 33h54M73 38h54"/><circle cx="100" cy="44" r="3"/></g>
+        <path class="pleuel" d="M100 44L100 83"/><g class="kurbel"><circle cx="100" cy="83" r="3.500" fill="currentColor"/></g><circle cx="100" cy="96" r="3"/></svg></span>
+      <span class="text"><b>Motoren</b><small>Benzin, Wankel, Elektro</small></span><i>bald</i>
+    </button>
+    <button class="karte bald" aria-disabled="true">
+      <span class="bild zeichnung"><svg viewBox="0 0 200 120">
+        <path class="leise" d="M8 62h44l7-14 9 30 10-48 9 42 6-10h14M152 62h40"/>
+        <g class="herz"><path d="M128 100c-22-13-36-27-36-45 0-13 9-22 20-22 8 0 13 4 16 10 3-6 8-10 16-10 11 0 20 9 20 22 0 18-14 32-36 45z"/><path d="M118 34c-1-11 4-18 14-19 9 0 15 5 15 13M126 15V6M137 16l3-9"/></g></svg></span>
+      <span class="text"><b>Körper</b><small>Organe, Muskeln, Knochen</small></span><i>bald</i>
+    </button>
+    <button class="karte bald" aria-disabled="true">
+      <span class="bild zeichnung"><svg viewBox="0 0 200 120">
+        <g class="robo"><rect x="36" y="30" width="46" height="34" rx="9"/><circle cx="50" cy="46" r="4"/><circle cx="68" cy="46" r="4"/><path d="M59 30V19M52 56h14M30 42v10M88 42v10"/><circle cx="59" cy="15" r="4"/><path d="M42 64v12h34V64M46 90v-14M72 90v-14M40 92h12M66 92h12"/></g>
+        <g class="leise"><rect x="104" y="72" width="22" height="22" rx="5"/><rect x="132" y="72" width="22" height="22" rx="5"/><rect x="160" y="72" width="22" height="22" rx="5"/></g>
+        <path d="M115 89V77M111 81l4-4 4 4M138 89v-7h11M145 78l4 4-4 4M166 86c1-8 9-8 10 0M173 84l3 3 3-3"/></svg></span>
+      <span class="text"><b>Roboter</b><small>Programmieren mit Bausteinen</small></span><i>bald</i>
+    </button>
+  </div>
+</main>
+<script src="vollbild.js"></script>
+<script src="wissen.js"></script>
+</body>
+</html>

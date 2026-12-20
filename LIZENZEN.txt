@@ -9,5 +9,9 @@ Schachprogramm: Stockfish.js 19 (Chess.com, LLC, https://github.com/nmrugg/stock
 beruht auf Stockfish (https://github.com/official-stockfish/Stockfish), Lizenz GNU GPL v3,
 Quelltext unter den genannten Adressen. Netz von Chris Bao (sscg13).
 
+Planetenbilder im Sonnensystem: Solar System Scope (https://www.solarsystemscope.com/textures/),
+Lizenz Creative Commons BY 4.0, auf Grundlage von NASA-Daten; für die App verkleinert und eingefärbt.
+Zahlen und Fakten: NASA, ESA, USGS, IUCN. Bahnen: Bahnelemente des JPL.
+
 Schriften: Cinzel und Jost über Google Fonts (SIL Open Font License).
 Alles Übrige: eigene Arbeit für den privaten Spieletisch.

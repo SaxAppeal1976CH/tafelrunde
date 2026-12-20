@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = 'ae49b69c59ff';
+const V = 'ed693cc46c15';
 const DATEIEN = [
 "./",
 "app.js",
@@ -67,6 +67,7 @@ const DATEIEN = [
 "spiele/halma.css",
 "spiele/halma.html",
 "spiele/halma.js",
+"spiele/himmel-rechnen.js",
 "spiele/kalaha-regeln.js",
 "spiele/kalaha.css",
 "spiele/kalaha.html",
@@ -100,6 +101,19 @@ const DATEIEN = [
 "spiele/patience.js",
 "spiele/planeten.html",
 "spiele/planeten.js",
+"spiele/planeten/erde_2k.jpg",
+"spiele/planeten/erde_nacht_2k.jpg",
+"spiele/planeten/erde_wolken_2k.jpg",
+"spiele/planeten/jupiter_2k.jpg",
+"spiele/planeten/mars_2k.jpg",
+"spiele/planeten/merkur_2k.jpg",
+"spiele/planeten/mond_2k.jpg",
+"spiele/planeten/neptun_2k.jpg",
+"spiele/planeten/ring.png",
+"spiele/planeten/saturn_2k.jpg",
+"spiele/planeten/sonne_2k.jpg",
+"spiele/planeten/uranus_2k.jpg",
+"spiele/planeten/venus_2k.jpg",
 "spiele/puzzle-bilder.js",
 "spiele/puzzle.css",
 "spiele/puzzle.html",
@@ -118,6 +132,11 @@ const DATEIEN = [
 "spiele/solitaer.css",
 "spiele/solitaer.html",
 "spiele/solitaer.js",
+"spiele/sonnensystem-bild.js",
+"spiele/sonnensystem-daten.js",
+"spiele/sonnensystem.css",
+"spiele/sonnensystem.html",
+"spiele/sonnensystem.js",
 "spiele/spielregeln.js",
 "spiele/sudoku.html",
 "spiele/sudoku.js",
@@ -141,23 +160,29 @@ const DATEIEN = [
 "tafelrunde.png",
 "tisch.html",
 "vollbild.js",
+"wissen.css",
+"wissen.html",
+"wissen.js",
+"wissen/sonnensystem.jpg",
 "zukunft.css",
 "zukunft.html",
 "zukunft.js"
 ];
-const C = 'tafelrunde-' + V, F = 'tafelrunde-schrift';
+const C = 'tafelrunde-' + V, F = 'tafelrunde-schrift', B = 'tafelrunde-bilder-1';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tafelrunde-') && k !== C && k !== F).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tafelrunde-') && k !== C && k !== F && k !== B).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin === location.origin) {
+  if (u.origin === location.origin && /_4k\.jpg$/.test(u.pathname)) {
+    e.respondWith(caches.open(B).then(c => c.match(r).then(t => t || fetch(r).then(n => { if (n.ok) c.put(r, n.clone()); return n; }))));
+  } else if (u.origin === location.origin) {
     e.respondWith(caches.open(C).then(c => c.match(r, {ignoreSearch: true})).then(t => t || fetch(r)));
   } else if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
     e.respondWith(caches.open(F).then(c => c.match(r).then(t => t || fetch(r).then(n => { c.put(r, n.clone()); return n; }))));

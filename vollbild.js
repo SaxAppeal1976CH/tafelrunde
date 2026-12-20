@@ -50,7 +50,7 @@
       try { localStorage.setItem('tafelrunde.modus', TS.solo ? 'solo' : 'duo'); localStorage.setItem('tafelrunde.seite', String(TS.seite)); } catch (e) { /* ohne Speicher */ }
     }
   };
-  const spielSeite = /\/spiele\//.test(location.pathname);
+  const spielSeite = /\/spiele\/|\/wissen\.html$/.test(location.pathname);
   // ?gedreht=1: Wissen-Seiten am Tisch zur anderen Seite drehen
   if (spielSeite && ((TS.solo && TS.seite === 180) || (!TS.solo && /[?&]gedreht=1/.test(location.search)))) drehen();
 

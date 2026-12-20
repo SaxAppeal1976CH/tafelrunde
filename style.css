@@ -139,7 +139,7 @@ button:focus-visible{outline:2px solid #ffe7a0;outline-offset:3px}
   box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,250,220,.8),inset 0 -2px 3px rgba(80,50,10,.5);transition:transform .12s}
 .knob:active{transform:scale(.93)}
 .knob svg{width:52%;height:52%;fill:none;stroke:#3b250b;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.ctl{position:absolute;bottom:max(calc(var(--f)*.5),calc(var(--ek)/2 - var(--m) + 6px));opacity:0;pointer-events:none;transform:translate(-50%,50%) translateZ(2px)}
+.ctl{position:absolute;z-index:5;bottom:max(calc(var(--f)*.5),calc(var(--ek)/2 - var(--m) + 6px));opacity:0;pointer-events:none;transform:translate(-50%,50%) translateZ(2px)}
 .ctl.live{pointer-events:auto}
 .ctl:active{transform:translate(-50%,50%) translateZ(2px) scale(.93)}
 #btnClose{left:calc(var(--f)*2.9)}
@@ -150,8 +150,20 @@ button:focus-visible{outline:2px solid #ffe7a0;outline-offset:3px}
 #btnZukunft{left:calc(var(--f)*2.9 + var(--ek)*2.7);background:radial-gradient(circle at 35% 30%,#dcfbff,#3ee6ff 38%,#5b4bd8 78%,#1c1660);
   box-shadow:0 0 calc(var(--ek)*.35) rgba(62,230,255,.6),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
 #btnZukunft svg{stroke:#06102e}
-#btnZukunft .zlab{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+#btnWissen{left:calc(var(--f)*2.9 + var(--ek)*4.15);background:radial-gradient(circle at 35% 30%,#fff8df,#ffd27a 36%,#e08a2c 74%,#6b2d08);
+  box-shadow:0 0 calc(var(--ek)*.35) rgba(255,180,80,.55),0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+#btnWissen svg{stroke:#2a1a04}
+#btnZukunft .zlab,#btnWissen .zlab{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
   font:600 max(11px,calc(var(--ek)*.27))/1 Jost,"Segoe UI",sans-serif;letter-spacing:.1em;color:#a6f2ff;text-shadow:0 0 8px rgba(62,230,255,.9),0 1px 2px #000}
+#btnWissen .zlab{color:#ffe2a6;text-shadow:0 0 8px rgba(255,180,80,.9),0 1px 2px #000}
+/* Handy: ohne Zwei-Personen-Knopf rückt die Rangliste nach, die Namen sitzen als Schildchen auf den Knöpfen */
+:root.schmal #btnRang{left:calc(100% - var(--f)*2.9 - var(--ek)*1.22)}
+:root.schmal #btnExit{left:calc(var(--f)*2.9 + var(--ek)*1.22)}
+:root.schmal #btnZukunft{left:calc(var(--f)*2.9 + var(--ek)*2.44)}
+:root.schmal #btnWissen{left:calc(var(--f)*2.9 + var(--ek)*3.66)}
+:root.schmal #btnZukunft .zlab,:root.schmal #btnWissen .zlab{bottom:-3px;font-size:10.5px;letter-spacing:.02em;padding:2px 6px 3px;border-radius:99px;background:rgba(14,8,4,.9);text-shadow:none}
+:root.schmal #btnZukunft svg,:root.schmal #btnWissen svg{transform:translateY(-5px)}
+body.zumwissen{transition:opacity .5s ease,filter .5s ease;filter:brightness(.4);opacity:0}
 body.zurzukunft{transition:filter .5s ease,opacity .5s ease;filter:hue-rotate(160deg) saturate(1.6) brightness(.55);opacity:0}
 #btnModus .zwei{display:none}#btnModus.solo .zwei{display:inline}#btnModus.solo .eins{display:none}
 #btnModus .mlab{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:600 calc(var(--ek)*.3)/1 Jost,"Segoe UI",sans-serif;color:#f4da90;background:rgba(20,10,4,.85);border:1px solid rgba(232,198,112,.5);border-radius:999px;padding:.45em .9em;opacity:0;transition:opacity .3s ease}
@@ -271,6 +283,10 @@ body.zurzukunft{transition:filter .5s ease,opacity .5s ease;filter:hue-rotate(16
 #teiler::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);
   background:var(--brass);box-shadow:0 0 6px rgba(0,0,0,.6)}
 .duo #teiler{display:block}
+/* schmale Seite: vier Knöpfe links enger, damit das Schild in der Mitte frei bleibt */
+.duo #btnExit{left:calc(var(--f)*2.9 + var(--ek)*1.25)}
+.duo #btnZukunft{left:calc(var(--f)*2.9 + var(--ek)*2.5)}
+.duo #btnWissen{left:calc(var(--f)*2.9 + var(--ek)*3.75)}
 .tile.oben{transform:rotate(180deg) translate3d(0,var(--ty,0px),0) scale(var(--sc,1))}
 .tile.oben.press{transform:rotate(180deg) translate3d(0,var(--ty,0px),0) scale(calc(var(--sc,1)*1.04))}
 /* noch nicht spielbar: grau + «bald» */
