@@ -19,13 +19,15 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
 .karte{position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--gold2);background:#070916;display:block;min-width:0;min-height:0;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .3s}
 .karte:not(.bald):active{transform:scale(.985);border-color:var(--gold)}
 .karte.gross{box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.gross .bild{position:absolute;inset:-2%;background-size:cover;background-position:50% 34%;animation:atmen 26s ease-in-out infinite alternate}
+.gross .bild{position:absolute;inset:-2%;background:url(wissen/sonnensystem.jpg) 50% 34%/cover;animation:atmen 26s ease-in-out infinite alternate}
 @keyframes atmen{from{transform:scale(1)}to{transform:scale(1.070) translateY(-1%)}}
 .gross .text{position:absolute;left:0;right:0;bottom:0;padding:clamp(70px,14vmin,150px) clamp(20px,3.400vmin,42px) clamp(20px,3.200vmin,38px);background:linear-gradient(transparent,rgba(4,5,13,.88) 62%)}
 .text b{display:block;font:500 clamp(19px,2.500vmin,27px)/1.1 Cinzel,serif;letter-spacing:.04em}
 .text small{display:block;font-size:clamp(15px,1.700vmin,18px);line-height:1.35;color:var(--leise);margin-top:6px}
 .gross .text b{font-size:clamp(30px,5.600vmin,62px);letter-spacing:.05em}
 .gross .text small{font-size:clamp(16px,2.100vmin,23px);color:#ddd4c3;max-width:34em;margin-top:12px;text-wrap:balance}
+.gross em{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.200vmin,24px);padding:0 24px;height:clamp(46px,5.200vmin,58px);border-radius:99px;font:600 clamp(16px,2vmin,21px)/1 Jost;color:#2a1a04;background:linear-gradient(180deg,#ffe9b8,#e6c483 55%,#c99c52);box-shadow:0 6px 24px rgba(230,170,80,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.gross em svg{width:22px;height:22px;stroke-width:2.200}
 .bald{display:flex;flex-direction:column;padding:clamp(12px,2vmin,24px);background:linear-gradient(150deg,rgba(28,33,66,.55),rgba(8,10,24,.8));cursor:default}
 .bald .zeichnung{flex:1;min-height:0;display:grid;place-items:center;color:var(--gold)}
 .zeichnung svg{width:100%;height:100%;max-height:190px;stroke-width:2}
@@ -41,8 +43,9 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .reihe{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
   .bald{height:clamp(190px,25vh,430px)}
-  .gross .bild{background-position:50% 40%}
+  .gross .bild{background-image:url(wissen/sonnensystem-hoch.jpg);background-position:50% 0}
 }
+@media (orientation:portrait) and (min-aspect-ratio:31/50){.gross .bild{background-image:url(wissen/sonnensystem.jpg);background-position:50% 40%}}
 @media (orientation:portrait) and (max-width:640px){
   .rund{width:48px;height:48px}
   .reihe{gap:10px}.bald{height:172px;padding:12px 10px;border-radius:18px}

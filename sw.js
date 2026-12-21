@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = '76451065bf5d';
+const V = 'c0db22dd62a9';
 const DATEIEN = [
 "./",
 "app.js",
@@ -163,6 +163,7 @@ const DATEIEN = [
 "wissen.css",
 "wissen.html",
 "wissen.js",
+"wissen/sonnensystem-hoch.jpg",
 "wissen/sonnensystem.jpg",
 "zukunft.css",
 "zukunft.html",

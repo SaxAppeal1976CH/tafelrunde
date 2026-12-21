@@ -296,6 +296,8 @@ function layout() {
   });
   grid.style.setProperty('--tw', tw + 'px');
   grid.classList.toggle('sm', tw < 200);
+  // lange Namen so verkleinern, dass sie im Goldrahmen bleiben
+  { const x = (S.mess = S.mess || document.createElement('canvas')).getContext('2d'), fs = Math.max(12.5, tw * .104); x.font = `600 ${fs}px Cinzel, Georgia, serif`; tiles.forEach(el => { const nm = el.querySelector('.nm'), w = Math.max(...nm.textContent.replace(/-/g, '- ').split(/[\s\u00AD]+/).map(t => x.measureText(t).width)); nm.style.fontSize = w > tw * .82 ? (fs * tw * .82 / w).toFixed(2) + 'px' : ''; }); }
 
   // Detailkarte
   let cw, ch;
@@ -320,7 +322,7 @@ function layout() {
   // Drehknöpfe sitzen auf dem Rahmen, rechts vom jeweiligen Platz
   const ek = clamp(u * 5.8, 44, 64), ins = m + f / 2;
   root.style.setProperty('--ek', ek + 'px');
-  const pos = {0: [W * .64, H - ins], 180: [W * .36, ins], 90: [ins, H * .64], 270: [W - ins, H * .36]};
+  const sb = plate.offsetWidth / 2 + ek / 2 + 14, pos = {0: [Math.max(W * .64, W / 2 + sb), H - ins], 180: [Math.min(W * .36, W / 2 - sb), ins], 90: [ins, H * .64], 270: [W - ins, H * .36]};
   knobs.forEach(k => {
     const r = +k.dataset.r, [x, y] = pos[r];
     k.style.left = x + 'px'; k.style.top = y + 'px'; k.style.transform = `rotate(${r}deg)`;

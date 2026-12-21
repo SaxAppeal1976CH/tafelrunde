@@ -102,13 +102,13 @@ function hoehe(v, d, ort = ORT) { // v in Ekliptik → Höhe und Himmelsrichtung
 }
 const RICHTUNG = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
 const richtung = az => RICHTUNG[Math.round(az / 45) % 8];
-// Kommende Nacht (von Mittag zu Mittag): wann steht p mindestens 8° hoch am dunklen Himmel?
+// Kommende Nacht (von Mittag zu Mittag): wann steht p mindestens 8° hoch am dunklen Himmel? Beim Mond zählen Aufgang und Untergang
 function nacht(p, d) {
   const z = new Date(ms(d)), mittag = new Date(z.getFullYear(), z.getMonth(), z.getDate() - (z.getHours() < 6 ? 1 : 0), 12).getTime(), d0 = tage(mittag), hell = p === 'venus' || p === 'mond' ? -3 : p === 'jupiter' ? -5 : -7;
   let von = null, bis = null, best = null;
   for (let i = 0; i <= 288; i++) {
     const t = d0 + i / 288, e = planet('erde', t, true), s = hoehe([-e[0], -e[1], -e[2]], t).h, q = s < hell ? hoehe(geo(p, t, e), t) : null;
-    if (q && q.h > (p === 'merkur' ? 5 : 8)) { if (von == null) von = t; bis = t; if (!best || q.h > best.h) best = {h: q.h, az: q.az, t}; } else if (von != null) break;
+    if (q && q.h > (p === 'mond' ? .13 : p === 'merkur' ? 5 : 8)) { if (von == null) von = t; bis = t; if (!best || q.h > best.h) best = {h: q.h, az: q.az, t}; } else if (von != null) break;
   }
   return von == null || bis - von < 1 / 72 ? null : {von, bis, h: best.h, az: best.az};
 }
