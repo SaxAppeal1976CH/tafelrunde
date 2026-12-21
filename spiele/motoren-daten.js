@@ -39,9 +39,9 @@ window.MotorWissen = {
     n: 'Wankelmotor', kurz: 'Wankel', art: 'Kreiskolbenmotor mit Dreiecks-Läufer', lead: 'Kein Auf und Ab: Ein runder Dreiecks-Läufer kreist im Gehäuse. Auf jeder seiner drei Seiten laufen die gleichen vier Takte ab, alle gleichzeitig.',
     takte: [
       [VT[0], 'Kammer A wird grösser', 'Die Kammer wächst und saugt durch den Einlass Luft und Benzinnebel an. Ein Ventil braucht es nicht, der Läufer gibt die Öffnung selbst frei.'],
-      [VT[1], 'Kammer A wird enger', 'Der Läufer dreht weiter und verschliesst den Einlass. Die Kammer wird oben immer enger und presst das Gemisch zusammen.'],
+      [VT[1], 'Kammer A wird enger, alles ist zu', 'Der Läufer dreht weiter und verschliesst den Einlass. Die Kammer wird oben immer enger und presst das Gemisch zusammen.'],
       [VT[2], 'Zwei Kerzen zünden', 'An der engsten Stelle zünden zwei Kerzen. Das heisse Gas dehnt sich aus und schiebt den Läufer weiter. Das dreht die Exzenterwelle.'],
-      [VT[3], 'Kammer A wird enger', 'Die vordere Ecke gibt den Auslass frei. Die Kammer wird kleiner und schiebt die Abgase hinaus.']],
+      [VT[3], 'Kammer A schiebt die Abgase hinaus', 'Die vordere Ecke gibt den Auslass frei. Die Kammer wird kleiner und schiebt die Abgase hinaus.']],
     teile: [
       {id: 'laeufer', auch: ['dichtung'], n: 'Läufer', ort: [0, 0, 0], nah: 280, gier: -.35, nick: .2, t: 'Der Kolben des Wankelmotors. Er hat drei gewölbte Seiten mit je einer Mulde, in der die Verbrennung startet.', x: 'Er dreht sich nur ein Drittel so schnell wie die Welle.'},
       {id: 'exzenter', n: 'Exzenterwelle', ort: [0, 0, -10], nah: 230, gier: -.6, nick: .25, weg: ['zahnrad', 'laeufer', 'dichtung'], t: 'Auf der Welle sitzt eine Scheibe neben der Mitte. Der Läufer drückt auf diese Scheibe und dreht so die Welle.', x: 'Pro Umdrehung der Welle gibt es eine Zündung. Beim Viertakt-Kolben ist es nur eine auf zwei Umdrehungen.'},

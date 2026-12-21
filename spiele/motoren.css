@@ -26,7 +26,7 @@ body.wechsel #all,body.wechsel #marken,body.wechsel #linien{opacity:0}
 #leiste button.an{background:rgba(40,34,24,.86);border-color:var(--tf);color:#fff}
 #leiste button.an svg .f{opacity:1}
 #leiste button::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:var(--tf)}
-#leiste button b{font-weight:500}
+#leiste button b{font-weight:500;white-space:nowrap}#leiste button:has(.strom){min-width:118px}
 #leiste .strom{display:block;width:56px;height:44px;position:relative}
 #leiste .strom::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.35)}
 #leiste .strom i{position:absolute;left:18px;width:20px;top:50%;height:22px;border-radius:4px;background:var(--tf);transform-origin:50% 0;transform:scaleY(var(--s,0))}
@@ -38,7 +38,7 @@ body.wechsel #all,body.wechsel #marken,body.wechsel #linien{opacity:0}
 #marken button.an{border-color:var(--gold);color:#ffe2a0}
 #marken button.zyl{background:var(--tf);border-color:transparent;color:#0b0c16;font-weight:600;padding:7px 11px 8px;border-radius:14px;text-align:center;line-height:1.1}
 #marken button.zyl small{display:block;font-size:.76em;font-weight:500;opacity:.8}
-#marken button.zyl.k{width:32px;height:32px;padding:0;border-radius:50%;font-size:14px;display:grid;place-items:center}
+#marken button.zyl.k{width:var(--z,32px);height:var(--z,32px);padding:0;border-radius:50%;font-size:calc(var(--z,32px)*.44);display:grid;place-items:center}
 #legende{display:flex;align-items:center;gap:7px;font-size:16px;color:#e9dfcb;margin:-4px 0 12px;text-shadow:0 1px 6px #000}#legende:empty{display:none}
 #legende i{width:14px;height:14px;border-radius:50%;background:var(--f)}#legende i+i,#legende i:nth-of-type(2){margin-left:12px}
 #marken button.kam{width:38px;height:38px;padding:0;display:grid;place-items:center;font:600 19px/1 Cinzel,serif;color:#0b0c16;background:var(--tf);border-color:rgba(255,255,255,.65)}
@@ -92,7 +92,7 @@ body.laden #linien{opacity:0}
 /* Handy quer: Schritte unten rechts, Satz in einer Zeile */
 @media (max-height:520px) and (orientation:landscape){
   #leiste{display:flex;left:auto;right:var(--rand);bottom:10px;padding:0;gap:6px;max-width:none}
-  #leiste button{flex:none;width:auto;min-width:70px;white-space:nowrap;padding:5px 7px 8px;border-radius:12px;font-size:11.5px;gap:2px}#leiste button svg{width:38px}#leiste .strom{height:31px;width:52px}#leiste .strom i{height:15px;left:16px}
+  #leiste button{flex:none;width:auto;min-width:70px;white-space:nowrap;padding:5px 7px 8px;border-radius:12px;font-size:12.5px;gap:2px}#leiste button:has(.strom){min-width:70px}#leiste button svg{width:38px}#leiste .strom{height:31px;width:52px}#leiste .strom i{height:15px;left:16px}
   body.tafel #leiste{opacity:0;pointer-events:none}
   #zeit .datum small{display:block;font-size:14px;margin:2px 0 7px}#zeit .datum b{font-size:22px}#legende{font-size:13px;margin:-3px 0 7px}#legende i{width:11px;height:11px}
 }
@@ -100,6 +100,17 @@ body.laden #linien{opacity:0}
 @media (min-width:1600px) and (min-height:1000px),(min-width:1000px) and (min-height:1600px){
   #marken button{font-size:20px;padding:10px 16px}#marken button.zyl{font-size:18px;padding:8px 12px 9px}#marken button.kam{width:44px;height:44px;padding:0;font-size:22px}
   #leiste button{font-size:17.5px}.tempo{font-size:17px}#zeit .datum small{font-size:21px}#legende{font-size:19px}#legende i{width:17px;height:17px}
-  .teil p:last-child,.gegen li,.vgl{font-size:18px}
+  .takte span span,.teil p,.teil p:last-child,.gegen li,.vgl,.zeitlauf span,#tafel p,#tafel dd{font-size:19px}#tafel .lead{font-size:21px;margin-bottom:12px}#tafel .quelle,#tafel dd small,#tafel .legende{font-size:17px}
+  .takte button{padding:9px 12px}.takte b{font-size:22px}.teile button{font-size:19px}
 }
 @media (orientation:portrait) and (min-width:1000px){#kopf nav .pille{min-width:116px;height:74px}.wahl .pille{height:72px!important}#kopf nav .pille span{font-size:17px}#kopf nav .pille svg{width:30px;height:30px}#leiste button{max-width:230px;padding:14px 4px 16px}#leiste button svg{width:78px}#zeit{bottom:calc(var(--rand) + 158px)}}
+@media (min-width:1600px) and (min-height:1000px) and (orientation:landscape){#tafel{width:560px}}
+@media (max-width:640px){#leiste button:has(.strom){min-width:0}}
+@media (max-width:400px){#marken button{font-size:12.5px;padding:6px 7px}}
+/* Kleines Handy quer */
+@media (max-height:520px) and (max-width:780px) and (orientation:landscape){
+  #kopf{gap:8px}#kopf .titel small{display:none}#kopf h1{font-size:19px;letter-spacing:.04em}#kopf nav{gap:4px}#kopf nav .pille{min-width:0;padding-left:8px;padding-right:8px}#kopf nav .pille span{font-size:12px}
+  .rund{width:40px;height:40px}.rund.gross{width:48px;height:48px}.tempo{width:84px;margin-left:4px}.tempo span{display:none}
+  #zeit .datum small{max-width:204px;line-height:1.2;min-height:2.4em}.teile{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.teile button{font-size:14px;padding:6px 9px;overflow-wrap:anywhere}
+  #leiste{gap:4px}#leiste button,#leiste button:has(.strom){min-width:0;padding:4px 4px 7px;font-size:11px}#leiste button svg{width:32px}#leiste .strom{width:40px}#leiste .strom i{left:10px}
+}

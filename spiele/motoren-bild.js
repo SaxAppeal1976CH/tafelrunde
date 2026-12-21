@@ -110,7 +110,7 @@ void main(){
  vec3 zl=uLP-vW; float ld=dot(zl,zl); c+=uBl*uLF*(F*.9+.04)*(.22+max(dot(n,normalize(zl)),0.))/(1.+ld*.0017);
  c+=uGlut; if(uWahl>.5){ c=c*1.30+vec3(1.,.70,.26)*(.035+.80*pow(1.-nv,2.4)); } else if(uWahl<0.) c=mix(c,mix(vec3(dot(c,vec3(.3,.59,.11))),c,.45)*.26,-uWahl);
  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),uAl); }`;
-const SCHATTEN_V = V3 + `layout(location=0) in vec3 aP; uniform mat4 uSM,uM; void main(){ gl_Position=uSM*uM*vec4(aP,1.); }`, LEER_F = V3 + 'uniform vec4 uId; out vec4 o; void main(){ o=uId; }';
+const SCHATTEN_V = V3 + `layout(location=0) in vec3 aP; uniform mat4 uSM,uM; void main(){ gl_Position=uSM*uM*vec4(aP,1.); }`, LEER_F = V3 + 'uniform vec4 uId; out vec4 o; void main(){ float z=gl_FragCoord.z*255.; o=vec4(uId.r,floor(z)/255.,fract(z),1.); }';
 const NUMMER_V = V3 + `layout(location=0) in vec3 aP; uniform mat4 uVP,uM; void main(){ gl_Position=uVP*uM*vec4(aP,1.); }`;
 const GRUND_V = V3 + `out vec2 vU; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vU=p; gl_Position=vec4(p,1.,1.); }`;
 const GRUND_F = V3 + `in vec2 vU; out vec4 o; uniform vec2 uZ; uniform float uAsp; uniform vec3 uTon; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -124,7 +124,7 @@ window.MotorBild = function (cv) {
     const U = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i), l = gl.getUniformLocation(p, a.name); U[a.name] = v => { switch (a.type) { case gl.FLOAT: gl.uniform1f(l, v); break; case gl.INT: case gl.SAMPLER_2D: case gl.SAMPLER_2D_SHADOW: gl.uniform1i(l, v); break; case gl.FLOAT_VEC2: gl.uniform2fv(l, v); break; case gl.FLOAT_VEC3: gl.uniform3fv(l, v); break; case gl.FLOAT_VEC4: gl.uniform4fv(l, v); break; case gl.FLOAT_MAT4: gl.uniformMatrix4fv(l, false, v); } }; }
     return {p, set(o) { gl.useProgram(p); for (const k in o) if (U[k]) U[k](o[k]); }}; };
   const P = {teil: prog(TEIL_V, TEIL_F), schatten: prog(SCHATTEN_V, LEER_F), nummer: prog(NUMMER_V, LEER_F), grund: prog(GRUND_V, GRUND_F), funke: prog(FUNKE_V, FUNKE_F)}, leer = gl.createVertexArray();
-  function netz(o, dyn) { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); [3, 3, 2].reduce((s, n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, s); return s + n * 4; }, 0); gl.bindVertexArray(null); return {v, b, n: o.length / 8}; }
+  function netz(o, dyn) { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o), dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); [3, 3, 2].reduce((s, n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, s); return s + n * 4; }, 0); gl.bindVertexArray(null); let z0 = 0, z1 = 0; if (!dyn) for (let i = 2; i < o.length; i += 8) { if (o[i] < z0) z0 = o[i]; if (o[i] > z1) z1 = o[i]; } return {v, b, n: o.length / 8, z0, z1}; }
   function erneuern(m, o) { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); gl.bufferData(gl.ARRAY_BUFFER, o instanceof Float32Array ? o : new Float32Array(o), gl.DYNAMIC_DRAW); m.n = o.length / 8; }
   // Funken und Gasteilchen: [x, y, z, Grösse, r, g, b, Kraft]
   const fu = {v: gl.createVertexArray(), b: gl.createBuffer()}; gl.bindVertexArray(fu.v); gl.bindBuffer(gl.ARRAY_BUFFER, fu.b); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); } gl.bindVertexArray(null);
@@ -141,7 +141,7 @@ window.MotorBild = function (cv) {
   function kamera(ziel, gier, nick, dist, fov, ox = 0, oy = 0, asp = S.W / S.H) {
     const f = [-sin(gier) * cos(nick), -sin(nick), -cos(gier) * cos(nick)], a = ziel.map((x, i) => x - f[i] * dist), r = eins(kreuz(f, [0, 1, 0])), u = kreuz(r, f), t = Math.tan(fov / 2), n = Math.max(20, dist - 760), w = dist + 2800;
     const pr = [1 / (t * asp), 0, 0, 0, 0, 1 / t, 0, 0, -ox, -oy, -(w + n) / (w - n), -1, 0, 0, -2 * w * n / (w - n), 0], d = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-    S.vp = M.mal(pr, [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -d(r, a), -d(u, a), d(f, a), 1]); S.auge = a; S.tan = t; S.r = r; S.u = u; S.f = f; const g = gier + .3, c = cos(g), s = sin(g); LICHT = [L0[0] * c + L0[2] * s, L0[1], L0[2] * c - L0[0] * s]; DR = [c, s];
+    S.vp = M.mal(pr, [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -d(r, a), -d(u, a), d(f, a), 1]); S.auge = a; S.nf = [n, w]; S.tan = t; S.r = r; S.u = u; S.f = f; const g = gier + .3, c = cos(g), s = sin(g); LICHT = [L0[0] * c + L0[2] * s, L0[1], L0[2] * c - L0[0] * s]; DR = [c, s];
   }
   const aufBild = p => { const m = S.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return {x: ((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * .5 + .5) * S.W, y: (.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * .5) * S.H, w}; };
   const L0 = eins([-.42, .78, .62]); let LICHT = L0, DR = [1, 0];
@@ -163,15 +163,23 @@ window.MotorBild = function (cv) {
     if (sz.funken && sz.funken.length) { gl.bindVertexArray(fu.v); gl.bindBuffer(gl.ARRAY_BUFFER, fu.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sz.funken), gl.DYNAMIC_DRAW); P.funke.set({uVP: S.vp, uM: sz.funkenM || M.ein(), uPx: (o.h || cv.height) / S.tan / 2}); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (sz.hell) gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, sz.funken.length / 8); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
-  function treffer(sz, x, y) {
+  function nummern(sz) {
     const w = Math.max(1, Math.round(S.W / 2)), h = Math.max(1, Math.round(S.H / 2)); if (ng[0] !== w || ng[1] !== h) { ng = [w, h]; gl.bindTexture(gl.TEXTURE_2D, nt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.bindRenderbuffer(gl.RENDERBUFFER, nd); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, nf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, nt, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, nd); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, nf); gl.viewport(0, 0, w, h); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); P.nummer.set({uVP: S.vp}); const L = sz.teile.filter(t => t.da !== false && !t.glas && !(t.fade < .5) && t.name);
-    L.forEach((t, i) => { gl.bindVertexArray(t.m.v); P.nummer.set({uM: t.M, uId: [(i + 1) / 255, 0, 0, 1]}); gl.drawArrays(gl.TRIANGLES, 0, t.m.n); }); const q = new Uint8Array(4 * 81), px = Math.round(x / 2), py = h - 1 - Math.round(y / 2); gl.readPixels(px - 4, py - 4, 9, 9, gl.RGBA, gl.UNSIGNED_BYTE, q); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+    L.forEach((t, i) => { gl.bindVertexArray(t.m.v); P.nummer.set({uM: t.M, uId: [(i + 1) / 255, 0, 0, 1]}); gl.drawArrays(gl.TRIANGLES, 0, t.m.n); }); return L;
+  }
+  // Welche Punkte sieht man wirklich? L: [{p: [x, y, z], namen: [...]}]
+  function sicht(sz, PL) {
+    const L = nummern(sz), [w, h] = ng, [n, f] = S.nf, q = new Uint8Array(100), r = PL.map(({p, namen}) => { const a = aufBild(p), px = Math.round(a.x / 2), py = h - 1 - Math.round(a.y / 2); if (px < 3 || py < 3 || px > w - 4 || py > h - 4) return true; gl.readPixels(px - 2, py - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, q); let g = 0; for (let i = 0; i < 100; i += 4) { if (!q[i] || namen.includes(L[q[i] - 1].name)) { g++; continue; } const nd = 2 * (q[i + 1] + q[i + 2] / 255) / 255 - 1; if (2 * f * n / (f + n - nd * (f - n)) > a.w - 14) g++; } return g >= 8; });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); return r;
+  }
+  function treffer(sz, x, y) {
+    const L = nummern(sz), h = ng[1], q = new Uint8Array(4 * 81), px = Math.round(x / 2), py = h - 1 - Math.round(y / 2); gl.readPixels(px - 4, py - 4, 9, 9, gl.RGBA, gl.UNSIGNED_BYTE, q); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
     const mitte = q[4 * 40]; if (mitte) return L[mitte - 1].name; const z = {}; for (let i = 0; i < 81; i++) if (q[i * 4]) z[q[i * 4]] = (z[q[i * 4]] || 0) + 1; const b = Object.entries(z).sort((a, c) => c[1] - a[1])[0]; return b ? L[b[0] - 1].name : null;
   }
   // kleines Bild für die Leiste
   function bildchen(sz, px, ziel, gier, nick, dist) { const w = Math.min(px, cv.width, cv.height), c = document.createElement('canvas'); c.width = c.height = w; kamera(ziel, gier, nick, dist, .5, 0, 0, 1); zeichne(sz, {w, h: w, ohneBoden: true}); c.getContext('2d').drawImage(cv, 0, cv.height - w, w, w, 0, 0, w, w); return c; }
-  return {gl, S, netz, erneuern, groesse, kamera, aufBild, zeichne, treffer, bildchen};
+  return {gl, S, netz, erneuern, groesse, kamera, aufBild, zeichne, treffer, sicht, bildchen};
 };
 window.MotorForm = {M, PI, len, eins, kreuz, kanten, versetzt, kreis, bogen, rund, dreiecke, richtung, flaeche, zug, deckel, dreh, walze, rohr, setze, samt, schraube, zahnrad};
 })();
