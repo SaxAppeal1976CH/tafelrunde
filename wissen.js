@@ -6,16 +6,6 @@
     let ac = null; const an = () => { try { return localStorage.getItem('tafelrunde.ton') !== '0'; } catch (e) { return true; } };
     return f => { if (!an()) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .52); } catch (e) { /* ohne Ton */ } };
   })();
-  // Pleuel zwischen Kolben und Kurbel: der Kolben folgt der Kurbel
-  const kolben = $('.kolben'), pleuel = $('.pleuel'), kurbel = $('.kurbel');
-  kolben.style.animation = kurbel.style.animation = 'none';
-  const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function motor(t) {
-    const w = ruhig ? .7 : t / 570, r = 13, l = 44, kx = 100 + Math.sin(w) * r, ky = 96 - Math.cos(w) * r, y = ky - Math.sqrt(l * l - (kx - 100) ** 2);
-    kolben.setAttribute('transform', `translate(0 ${(y - 44).toFixed(2)})`); kurbel.setAttribute('transform', `rotate(${(w * 57.2958 % 360).toFixed(2)} 100 96)`); pleuel.setAttribute('d', `M100 ${y.toFixed(2)}L${kx.toFixed(2)} ${ky.toFixed(2)}`);
-    if (!ruhig) requestAnimationFrame(motor);
-  }
-  requestAnimationFrame(motor);
   // Sterne im Hintergrund
   const cv = $('#sterne');
   function sterne() {

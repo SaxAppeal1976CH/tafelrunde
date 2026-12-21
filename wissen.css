@@ -28,6 +28,9 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
 .gross .text small{font-size:clamp(16px,2.100vmin,23px);color:#ddd4c3;max-width:34em;margin-top:12px;text-wrap:balance}
 .gross em{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.200vmin,24px);padding:0 24px;height:clamp(46px,5.200vmin,58px);border-radius:99px;font:600 clamp(16px,2vmin,21px)/1 Jost;color:#2a1a04;background:linear-gradient(180deg,#ffe9b8,#e6c483 55%,#c99c52);box-shadow:0 6px 24px rgba(230,170,80,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .gross em svg{width:22px;height:22px;stroke-width:2.200}
+.offen .bild{position:absolute;inset:-2%;background:url(wissen/motoren.jpg) 50% 14%/cover;animation:atmen 22s ease-in-out infinite alternate}
+.offen .text{position:absolute;left:0;right:0;bottom:0;padding:clamp(34px,7vmin,70px) clamp(12px,2vmin,24px) clamp(12px,2vmin,24px);text-align:left;background:linear-gradient(transparent,rgba(4,5,13,.9) 60%)}
+.offen .text small{color:#ddd4c3}
 .bald{display:flex;flex-direction:column;padding:clamp(12px,2vmin,24px);background:linear-gradient(150deg,rgba(28,33,66,.55),rgba(8,10,24,.8));cursor:default}
 .bald .zeichnung{flex:1;min-height:0;display:grid;place-items:center;color:var(--gold)}
 .zeichnung svg{width:100%;height:100%;max-height:190px;stroke-width:2}
@@ -42,16 +45,16 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
 @media (orientation:portrait){
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .reihe{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .bald{height:clamp(190px,25vh,430px)}
+  .bald,.offen{height:clamp(190px,25vh,430px)}
   .gross .bild{background-image:url(wissen/sonnensystem-hoch.jpg);background-position:50% 0}
 }
 @media (orientation:portrait) and (min-aspect-ratio:31/50){.gross .bild{background-image:url(wissen/sonnensystem.jpg);background-position:50% 40%}}
 @media (orientation:portrait) and (max-width:640px){
   .rund{width:48px;height:48px}
-  .reihe{gap:10px}.bald{height:172px;padding:12px 10px;border-radius:18px}
-  .bald .text b{font-size:15px;letter-spacing:0}.bald .text small{font-size:13px;line-height:1.25;min-height:2.500em}
+  .reihe{gap:10px}.bald{height:172px;padding:12px 10px;border-radius:18px}.offen{height:172px;border-radius:18px}.offen .text{padding:34px 10px 12px}
+  .reihe .text b{font-size:15px;letter-spacing:0}.reihe .text small{font-size:13px;line-height:1.25;min-height:2.500em}
   .bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}.bald .zeichnung{padding-top:28px}
 }
 @media (orientation:landscape) and (max-height:560px){
-  body{padding:12px;gap:10px}main,.reihe{gap:10px}.bald{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}.bald .zeichnung{flex:0 0 38%;height:100%}.bald .text{margin:0}.bald .text small{display:none}.bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}
+  body{padding:12px;gap:10px}main,.reihe{gap:10px}.bald{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}.bald .zeichnung{flex:0 0 38%;height:100%}.bald .text{margin:0}.bald .text small{display:none}.offen .text{padding:22px 14px 10px}.offen .text small{font-size:13px;margin-top:3px}.bald i{top:8px;right:8px;font-size:12px;padding:3px 8px 4px}
 }
