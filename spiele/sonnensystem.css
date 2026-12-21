@@ -85,6 +85,7 @@ body.pause .is{display:inline}body.pause .ip{display:none}
 .scheibe{display:block;width:100%;border-radius:16px;background:#0c0e1f;margin:4px 0 8px}
 #tafel .art{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);padding-right:60px}
 #tafel h2{margin:6px 60px 10px 0;font:500 clamp(28px,3.700vmin,40px)/1.08 Cinzel,serif;letter-spacing:.02em}
+#tafel h2.zeile{margin-right:38px;white-space:nowrap}
 #tafel h3{margin:26px 0 10px;font:600 17px/1.2 Jost;color:var(--gold);letter-spacing:.02em}
 #tafel p{margin:0 0 12px;color:#e2dacb}
 #tafel .lead{font-size:19px;line-height:1.42;color:#fff6e4;margin-bottom:18px}

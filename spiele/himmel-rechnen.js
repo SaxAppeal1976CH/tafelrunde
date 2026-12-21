@@ -102,9 +102,11 @@ function hoehe(v, d, ort = ORT) { // v in Ekliptik → Höhe und Himmelsrichtung
 }
 const RICHTUNG = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
 const richtung = az => RICHTUNG[Math.round(az / 45) % 8];
+// Mittag vor der Nacht, um die es geht: bis Sonnenaufgang läuft noch die alte Nacht, danach zählt die nächste
+function mittagVor(d) { const z = new Date(ms(d)), e = planet('erde', d, true), nochNacht = z.getHours() < 12 && hoehe([-e[0], -e[1], -e[2]], d).h < -.8; return tage(new Date(z.getFullYear(), z.getMonth(), z.getDate() - (nochNacht ? 1 : 0), 12).getTime()); }
 // Kommende Nacht (von Mittag zu Mittag): wann steht p mindestens 8° hoch am dunklen Himmel? Beim Mond zählen Aufgang und Untergang
 function nacht(p, d) {
-  const z = new Date(ms(d)), mittag = new Date(z.getFullYear(), z.getMonth(), z.getDate() - (z.getHours() < 6 ? 1 : 0), 12).getTime(), d0 = tage(mittag), hell = p === 'venus' || p === 'mond' ? -3 : p === 'jupiter' ? -5 : -7;
+  const d0 = mittagVor(d), hell = p === 'venus' || p === 'mond' ? -3 : p === 'jupiter' ? -5 : -7;
   let von = null, bis = null, best = null;
   for (let i = 0; i <= 288; i++) {
     const t = d0 + i / 288, e = planet('erde', t, true), s = hoehe([-e[0], -e[1], -e[2]], t).h, q = s < hell ? hoehe(geo(p, t, e), t) : null;
@@ -199,5 +201,5 @@ function ereignisse(a, b) {
   return r.filter(x => x.art !== 'vollmond').concat(Object.values(jahr).map(x => Object.assign(x, {art: 'supermond'}))).sort((x, y) => x.d - y.d);
 }
 
-window.Himmel = {tage, ms, NAMEN, HELLE, AE, RE, planet, phase, bahn, elemente, ausElementen, kepler, mond, geo, elongation, laenge, breite, winkel, sternbild, BILDER, achsen, pol, hoehe, richtung, nacht, mondphase, schatten, bedeckung, schweiz, erdschatten, ereignisse, eklip, aequat, norm, pm, len, ACHSE};
+window.Himmel = {tage, ms, NAMEN, HELLE, AE, RE, planet, phase, bahn, elemente, ausElementen, kepler, mond, geo, elongation, laenge, breite, winkel, sternbild, BILDER, achsen, pol, hoehe, richtung, nacht, mittagVor, mondphase, schatten, bedeckung, schweiz, erdschatten, ereignisse, eklip, aequat, norm, pm, len, ACHSE};
 })();
