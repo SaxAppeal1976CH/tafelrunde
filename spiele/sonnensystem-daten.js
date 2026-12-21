@@ -31,7 +31,7 @@ const K = {
     wasser: ['ja', '71 % der Oberfläche sind Meer. Nirgends sonst kennen wir Flüsse, Seen und Meere aus flüssigem Wasser an der Oberfläche.'], leben: ['ja', 'Seit mindestens 3,5 Milliarden Jahren. Am Anfang gab es nur winzige Bakterien.'],
     spezial: ['Das Magnetfeld schützt uns vor gefährlichen Teilchen der Sonne.', 'Die Erdplatten bewegen sich ein paar Zentimeter pro Jahr, etwa so schnell wie Fingernägel wachsen.', 'Die Erdachse steht schief. Darum gibt es Sommer und Winter.', 'Du fliegst gerade mit 107 000 km/h um die Sonne.', 'Die Erde ist 4,5 Milliarden Jahre alt.']},
   mond: {n: 'Mond', typ: 'Mond der Erde', satz: 'Unser Begleiter. Der einzige fremde Ort, den Menschen betreten haben.', r: 1737.4, m: .0123, kg: '73 Trilliarden kg', g: .166, v: 1.02, dreh: 17, nah: .356, fern: .407, farbe: '#d9d9de',
-    f: {tag: '27,3 Tage', jahr: '27,3 Tage um die Erde', temp: '−170 bis 120 °C', monde: 'keine', sonne: '150 Mio. km'},
+    f: {tag: '29,5 Tage (eine Drehung: 27,3 Tage)', jahr: '27,3 Tage um die Erde', temp: '−170 bis 120 °C', monde: 'keine', sonne: '150 Mio. km'},
     stoff: [['Sauerstoff', 43, '#7fc4ff'], ['Silizium', 20, '#d8b98a'], ['Magnesium', 19, '#9ad08a'], ['Eisen', 10, '#b9b4ad'], ['Anderes', 8, '#8a7a9a']], stoffText: 'Anteile am Gewicht, ungefähr',
     schicht: [[.2, 'Kern', 'Klein und aus Eisen.', '#f0c080'], [.975, 'Mantel', 'Festes Gestein.', '#8a7f78'], [1, 'Kruste', 'Rund 40 km dick, bedeckt mit feinem Staub.', '#c9c9cf']],
     luft: 'Keine Luft. Darum ist der Himmel dort auch am Tag schwarz.', wasser: ['spuren', 'Eis liegt in dunklen Kratern an den Polen.'], leben: ['nein', 'Kein Leben gefunden.'],
@@ -71,13 +71,13 @@ const K = {
     spezial: ['Hier wehen die schnellsten Winde aller Planeten: bis etwa 2000 km/h.', 'Er wurde zuerst berechnet und erst dann gesehen, 1846.', 'Seit seiner Entdeckung hat er die Sonne erst einmal umrundet.', 'In Wirklichkeit ist er blasser, als man ihn meist zeigt. Das kräftige Blau stammt von bearbeiteten Bildern.', 'Sein Mond Triton kreist rückwärts um ihn. Nur Voyager 2 flog vorbei, 1989.']}
 };
 const FOLGE = ['sonne', 'merkur', 'venus', 'erde', 'mond', 'mars', 'jupiter', 'saturn', 'uranus', 'neptun'];
-// Monde in der Nahansicht: [Name, Abstand in Planetenradien (gestaucht), Grösse, Umlauf in Tagen, Farbe, Bild]
+// Monde in der Nahansicht: [Name, Abstand in Planetenradien (gestaucht), Grösse, Umlauf in Tagen, Farbe, Bild, Startwinkel ab Blickrichtung]
 const MONDE = {
-  mars: [['Phobos', 1.9, .05, .319, [.75, .62, .52], 'mond'], ['Deimos', 2.7, .035, 1.263, [.8, .7, .6], 'mond']],
-  jupiter: [['Io', 1.9, .05, 1.769, [1.25, 1.05, .45], 'mond'], ['Europa', 2.4, .045, 3.551, [1.15, 1.08, .95], 'venus'], ['Ganymed', 3.1, .07, 7.155, [.85, .76, .66], 'mond'], ['Kallisto', 3.9, .065, 16.689, [.5, .45, .42], 'mond']],
-  saturn: [['Enceladus', 2.75, .03, 1.37, [1.3, 1.35, 1.45], 'mond'], ['Rhea', 3.2, .04, 4.518, [.95, .95, .98], 'mond'], ['Titan', 3.9, .08, 15.945, [1.1, .8, .42], 'venus']],
-  uranus: [['Titania', 2.6, .05, 8.706, [.75, .72, .7], 'mond'], ['Oberon', 3.2, .05, 13.463, [.65, .58, .55], 'mond']],
-  neptun: [['Triton', 2.8, .07, -5.877, [1.1, 1, .98], 'mond']]
+  mars: [['Phobos', 1.9, .05, .319, [.75, .62, .52], 'mond', -2.05], ['Deimos', 2.7, .035, 1.263, [.8, .7, .6], 'mond', 0.23]],
+  jupiter: [['Io', 1.9, .05, 1.769, [1.42, 1.12, .40], 'mars', -1.5], ['Europa', 2.4, .045, 3.551, [1.15, 1.08, .95], 'venus', -3.56], ['Ganymed', 3.1, .07, 7.155, [.85, .76, .66], 'mond', 2.01], ['Kallisto', 3.9, .065, 16.689, [.5, .45, .42], 'mond', -3.04]],
+  saturn: [['Enceladus', 2.75, .03, 1.37, [1.3, 1.35, 1.45], 'mond', -1.6], ['Rhea', 3.2, .04, 4.518, [.95, .95, .98], 'mond', -3.0], ['Titan', 3.9, .08, 15.945, [1.1, .8, .42], 'venus', 2.26]],
+  uranus: [['Miranda', 2.14, .030, 1.413, [.86, .86, .88], 'mond', 2.21], ['Ariel', 2.30, .046, 2.52, [1, 1, 1.02], 'mond', 4.21], ['Umbriel', 2.48, .046, 4.144, [.55, .55, .57], 'mond', 1.56], ['Titania', 2.68, .056, 8.706, [.80, .77, .75], 'mond', 2.86], ['Oberon', 2.90, .054, 13.463, [.72, .65, .62], 'mond', 6.26]],
+  neptun: [['Triton', 2.8, .07, -5.877, [1.1, 1, .98], 'mond', 3.23]]
 };
 const LUFT = [[12, 'Troposphäre', 'Hier ist das Wetter. Flugzeuge fliegen an ihrem oberen Rand.', '#3f86cf'], [50, 'Stratosphäre', 'Das Ozon hält gefährliche Sonnenstrahlen ab.', '#3270b8'], [85, 'Mesosphäre', 'Hier verglühen die meisten Sternschnuppen.', '#28549a'], [600, 'Thermosphäre', 'Hier leuchten Polarlichter. Die Raumstation ISS kreist auf 400 km.', '#26407e'], [10000, 'Exosphäre', 'Die letzten Teilchen, dann beginnt das leere All.', '#18244c']];
 const WASSER = {text: 'Alles Wasser der Erde: 1,39 Milliarden Kubikkilometer', teile: [['Salzwasser', 97.5, '#2f86d8'], ['Süsswasser', 2.5, '#9fe0ff']], suess: 'Vom Süsswasser', teile2: [['Gletscher und Eis', 68.7, '#e4f6ff'], ['Grundwasser', 30.1, '#6fb0c8'], ['Seen, Flüsse, Boden, Luft', 1.2, '#3f8fe0']]};

@@ -57,8 +57,9 @@ body.pause .is{display:inline}body.pause .ip{display:none}
 .zeig{position:absolute;left:0;top:-.6px;height:1.2px;transform-origin:0 50%;background:rgba(243,234,216,.78);box-shadow:0 0 3px #000;will-change:transform}
 .marke.klein{font-size:14px;color:#cfc8ba}
 .marke.tier{font:500 15px/1 Cinzel,serif;letter-spacing:.12em;color:rgba(230,196,131,.85)}
+.marke.ziel{color:#ffe2a0}
 .marke.gross{font-size:17px;color:#ffe6b0}
-.marke.drin{color:#3a1b02;font-weight:600;text-shadow:0 0 7px rgba(255,226,150,.95),0 0 3px rgba(255,226,150,.95)}
+.marke.drin{color:#3a1b02;font-weight:600;text-shadow:0 0 9px #ffe49a,0 0 5px #ffe49a,0 0 3px #ffe49a,0 0 2px #ffe49a}
 #satz{position:fixed;z-index:18;left:var(--rand);width:min(430px,calc(100vw - 2*var(--rand)));margin:4px 0 0;font-size:18px;line-height:1.42;color:#fff6e4;text-shadow:0 1px 8px #000;opacity:0;transition:opacity .7s;pointer-events:none}
 #satz.an{opacity:1}
 
@@ -196,9 +197,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
   #kopf{gap:10px;flex-wrap:wrap}#kopf nav{width:100%;margin:0;justify-content:space-between;gap:6px}#kopf nav .pille{flex:1;min-width:0;height:56px;padding:0;border-radius:18px}#kopf nav .pille span{font-size:11.5px}
   .rund{width:46px;height:46px}.pille{height:46px}
   #tafel .inhalt{padding:20px 18px 24px}#tafel.pf .inhalt{padding-bottom:0}#tafel.pf .pfeile{margin:0 -18px;padding:18px 18px 16px}
+  #tafel .art{font-size:13.5px;letter-spacing:.08em}
   .marke{font-size:14px}.marke.gross{font-size:15px}.marke.tier{font-size:11.5px;letter-spacing:.08em}
 }
 @media (max-height:520px) and (orientation:landscape){
   #tafel{top:10px;bottom:10px;height:auto;left:auto;right:10px;width:46vw}#tafel.kurz{top:10px;bottom:auto}#tafel.kurz .inhalt{max-height:calc(100vh - 20px)}
   #leiste{display:none}#zeit{bottom:var(--rand)}body.tafel #kopf nav{opacity:0;pointer-events:none}
 }
+@media (max-width:380px){#tafel .art{font-size:12.5px;letter-spacing:.05em}}
