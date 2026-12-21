@@ -957,6 +957,33 @@ farbfolge: {titel: 'Farbfolge', kapitel: [
   {t: 'Kniffe', h: ul(
     'Sprich die Farben leise mit oder merke dir die <b>Melodie</b> – Töne bleiben besser hängen.',
     'Fasse die Folge in <b>Dreiergruppen</b> zusammen: «Rosa-Gelb-Grün, Blau-Blau-Lila».')}
+]},
+
+roboter: {titel: 'Roboter-Labor', kapitel: [
+  {t: 'So geht es', h: ul(
+    'Der Roboter soll ins <b>grüne Tor</b>. Er macht genau das, was in deinem <b>Programm</b> steht, Baustein für Baustein.',
+    'Ein Tipp auf einen Baustein legt ihn an die blinkende Stelle. Du kannst ihn auch <b>ziehen</b>, verschieben und zum Löschen hinausziehen.',
+    'Tippe auf <b>Start</b> und schau zu. Der Baustein, der gerade läuft, leuchtet. Geht etwas schief, blinkt er rot.',
+    'Liegen <b>Kristalle</b> auf dem Weg, öffnet das Tor erst, wenn alle eingesammelt sind.')},
+  {t: 'Bausteine', h: ul(
+    '<b>Geradeaus</b>: ein Feld weiter. <b>Links</b> und <b>Rechts</b>: am Ort drehen, aus Sicht des Roboters.',
+    '<b>Hüpfen</b>: eine Stufe hinauf oder hinab, oder über ein Loch.',
+    '<b>Wiederholen</b>: macht alles, was darin liegt, so oft wie die Zahl sagt. Zahl antippen zum Ändern.',
+    '<b>Paket</b>: dein eigener Befehl. Lege Bausteine ins Feld «Paket» und rufe sie mit einem einzigen Baustein auf.',
+    '<b>Bis zum Ziel</b>: wiederholt, bis der Roboter im Tor steht.',
+    '<b>Wenn blau</b> und <b>Wenn rosa</b>: der Inhalt läuft nur, wenn der Roboter auf einem Feld mit dieser Farbe steht.')},
+  {t: 'Sterne', h: ul(
+    'Am Ziel gibt es <b>1 bis 3 Sterne</b>. Je weniger Bausteine, desto mehr Sterne.',
+    'Der <b>Tipp</b> legt den nächsten richtigen Baustein. Damit gibt es höchstens 2 Sterne.',
+    'Nach 40 Stufen kommen <b>freie Stufen</b>, immer neue. Rekord = höchste gelöste Stufe.')},
+  {t: 'Zu zweit', h: ul(
+    'Beide bekommen die <b>gleiche Aufgabe</b> und bauen gleichzeitig, jeder in seiner Werkstatt.',
+    'Wer zuerst im Tor steht, holt den Punkt. <b>3 Punkte</b> gewinnen.',
+    'Fehlversuche kosten nur Zeit: Der Roboter steht danach wieder am Anfang.')},
+  {t: 'Kniffe', h: ul(
+    'Stell dir vor, du <b>stehst selbst</b> auf dem Feld und schaust in Richtung des Pfeils.',
+    'Suche im Weg ein <b>Muster</b>. Was sich wiederholt, gehört in «Wiederholen» oder ins Paket.',
+    'Mit dem Finger neben dem Feld kannst du die Bühne <b>drehen</b>. Doppelt tippen stellt sie gerade.')}
 ]}
 };
 

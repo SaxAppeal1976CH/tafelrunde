@@ -29,6 +29,8 @@ main{position:relative;flex:1;min-height:0;display:grid;gap:var(--rand);grid-tem
 .gross em{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.200vmin,24px);padding:0 24px;height:clamp(46px,5.200vmin,58px);border-radius:99px;font:600 clamp(16px,2vmin,21px)/1 Jost;color:#2a1a04;background:linear-gradient(180deg,#ffe9b8,#e6c483 55%,#c99c52);box-shadow:0 6px 24px rgba(230,170,80,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .gross em svg{width:22px;height:22px;stroke-width:2.200}
 .offen .bild{position:absolute;inset:-2%;background:url(wissen/motoren.jpg) 50% 14%/cover;animation:atmen 22s ease-in-out infinite alternate}
+.koerper .bild{background:url(wissen/koerper.jpg) 50% 12%/cover;animation-delay:-9s}
+.roboter .bild{background:url(wissen/roboter.jpg) 50% 30%/cover;animation-delay:-15s}
 .offen .text{position:absolute;left:0;right:0;bottom:0;padding:clamp(34px,7vmin,70px) clamp(12px,2vmin,24px) clamp(12px,2vmin,24px);text-align:left;background:linear-gradient(transparent,rgba(4,5,13,.9) 60%)}
 .offen .text small{color:#ddd4c3}
 .bald{display:flex;flex-direction:column;padding:clamp(12px,2vmin,24px);background:linear-gradient(150deg,rgba(28,33,66,.55),rgba(8,10,24,.8));cursor:default}

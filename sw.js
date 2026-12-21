@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = 'eb976359b759';
+const V = 'd4bfce5a92ff';
 const DATEIEN = [
 "./",
 "app.js",
@@ -72,6 +72,14 @@ const DATEIEN = [
 "spiele/kalaha.css",
 "spiele/kalaha.html",
 "spiele/kalaha.js",
+"spiele/koerper-bild.js",
+"spiele/koerper-daten.js",
+"spiele/koerper-klappen.js",
+"spiele/koerper-themen.js",
+"spiele/koerper.bin",
+"spiele/koerper.css",
+"spiele/koerper.html",
+"spiele/koerper.js",
 "spiele/leiter-regeln.js",
 "spiele/leiter.css",
 "spiele/leiter.html",
@@ -128,6 +136,11 @@ const DATEIEN = [
 "spiele/reversi.css",
 "spiele/reversi.html",
 "spiele/reversi.js",
+"spiele/roboter-regeln.js",
+"spiele/roboter-szene.js",
+"spiele/roboter.css",
+"spiele/roboter.html",
+"spiele/roboter.js",
 "spiele/schach-regeln.js",
 "spiele/schach.css",
 "spiele/schach.html",
@@ -169,7 +182,9 @@ const DATEIEN = [
 "wissen.css",
 "wissen.html",
 "wissen.js",
+"wissen/koerper.jpg",
 "wissen/motoren.jpg",
+"wissen/roboter.jpg",
 "wissen/sonnensystem-hoch.jpg",
 "wissen/sonnensystem.jpg",
 "zukunft.css",

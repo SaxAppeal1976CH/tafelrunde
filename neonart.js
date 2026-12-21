@@ -50,6 +50,9 @@ window.NEONART = (() => {
     t(30, 36, 14, '1', 'nt d') + t(70, 76, 14, '2', 'nt d') + t(70, 36, 14, '3');
   A.planeten = '<circle class="nl" cx="50" cy="50" r="17"/><path class="nl t" d="M35 43C44 47 56 47 65 43M34 55C44 59 56 59 66 55" opacity=".6"/><path class="nl" d="M30 58C18 66 22 72 38 68 56 63 80 46 78 38 77 34 71 35 67 37"/>' +
     '<path class="nm glow" d="M16 84C8 48 30 14 58 18 72 20 80 22 85 17" stroke-dasharray="1 5.5"/><circle class="nf2" cx="16" cy="86" r="6"/><circle class="nf" cx="87" cy="15" r="6"/>';
+  A.roboter = '<path class="nl" d="M50 24V14"/><circle class="nf2 glow" cx="50" cy="10" r="5"/><rect class="nl" x="26" y="24" width="48" height="34" rx="13"/><path class="nl t" d="M20 36v10M80 36v10"/>' +
+    '<circle class="nf glow" cx="40" cy="40" r="5"/><circle class="nf glow" cx="60" cy="40" r="5"/><path class="nm" d="M43 50c4 3 10 3 14 0"/>' +
+    '<rect class="nf" x="8" y="70" width="24" height="22" rx="7"/><rect class="nl" x="38" y="70" width="24" height="22" rx="7"/><rect class="nf2" x="68" y="70" width="24" height="22" rx="7"/><path class="nl" d="M50 87V76M45.5 80 50 75.5l4.5 4.5"/>';
   return A;
 })();
 // Verläufe für die Symbole (einmal pro Seite)

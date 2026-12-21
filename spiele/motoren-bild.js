@@ -94,7 +94,7 @@ vec3 studio(vec3 d,float r){ d=vec3(d.x*uDr.x-d.z*uDr.y,d.y,d.z*uDr.x+d.x*uDr.y)
 float schatten(){ vec3 p=vS.xyz*.5+.5; if(any(greaterThan(abs(p-.5),vec3(.499)))) return 1.; float s=0.; for(int i=0;i<9;i++) s+=texture(uS,vec3(p.xy+vec2(float(i%3)-1.,float(i/3)-1.)*.00085,p.z-.0016)); return s/9.; }
 void main(){
  if(uFade<1.){ vec2 q=floor(mod(gl_FragCoord.xy,4.)); float b=mod(q.x*2.+q.y*3.+floor(q.x*.5+q.y)*5.,16.)/16.+.03; if(b>uFade) discard; }
- vec3 n=normalize(vN),v=normalize(uAuge-vW); if(uMus==9){ float r=length(vW.xz)/900.; float s=schatten(); vec3 c=mix(vec3(.020,.022,.036),vec3(.0048,.0056,.0135),smoothstep(0.,.62,r))*(.38+.62*s); c+=vec3(.05,.035,.018)*exp(-r*r*34.)*s; o=vec4(pow(c,vec3(1./2.2)),smoothstep(.95,.35,r)); return; }
+ vec3 n=normalize(vN),v=normalize(uAuge-vW); if(uMus==9){ float r=length(vW.xz)/900.; float s=schatten(); vec3 c=mix(vec3(.020,.022,.036),vec3(.0048,.0056,.0135),smoothstep(0.,.62,r))*(.38+.62*s); c+=uGlut*exp(-r*r*(uLauf>1.?9.:34.))*s; if(uLauf>1.){ vec2 q=abs(fract(vW.xz/uLauf)-.5)*uLauf,w=fwidth(vW.xz)*.8; float g=max(smoothstep(.55+w.x,.55,uLauf*.5-q.x),smoothstep(.55+w.y,.55,uLauf*.5-q.y)); c+=uGlut*2.6*g*exp(-r*r*5.)*(.35+.65*s); } o=vec4(pow(c,vec3(1./2.2)),smoothstep(.95,.35,r)); return; }
  vec3 F=uF; float me=uMe,ra=uRa; bool schnitt=uSch>.5&&vL.z>-.06&&vNL.z>.97;
  if(schnitt){ float w=rau(vL*vec3(.10,1.7,1.)); F=uSch>1.5?mix(vec3(.225,.215,.200),vec3(.180,.172,.160),w):mix(vec3(.335,.026,.022),vec3(.285,.020,.018),w); me=0.; ra=.34; }
  else if(uMus==1){ float w=rau(vec3(vT.y*3.2,vT.x*.05,1.))-.5; ra+=w*.12; n=normalize(n+w*.035); }
@@ -158,7 +158,7 @@ window.MotorBild = function (cv) {
     const male = t => { const s = t.stoff; gl.bindVertexArray(t.m.v); P.teil.set({uM: t.M, uM3: t.M, uF: t.farbe || s.f, uMe: s.me, uRa: s.ra, uMus: s.mus || 0, uGlut: t.glut || [0, 0, 0], uAl: t.al == null ? 1 : t.al, uFade: t.fade == null ? 1 : t.fade, uSch: +t.schnitt || 0, uWahl: t.wahl || 0, uLauf: t.lauf || 0, uBl: t.hell || 0, uTief: t.tief || 0}); gl.drawArrays(gl.TRIANGLES, 0, t.m.n); };
     for (const t of T) if (!t.glas) male(t);
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE); gl.depthMask(false);
-    if (!o.ohneBoden) { gl.bindVertexArray(boden.v); P.teil.set({uM: M.ort(0, sz.boden, 0), uMus: 9, uFade: 1, uAl: 1}); gl.drawArrays(gl.TRIANGLES, 0, boden.n); }
+    if (!o.ohneBoden) { gl.bindVertexArray(boden.v); P.teil.set({uM: M.ort(0, sz.boden, 0), uMus: 9, uFade: 1, uAl: 1, uGlut: sz.bodenGlut || [.05, .035, .018], uLauf: sz.raster || 0}); gl.drawArrays(gl.TRIANGLES, 0, boden.n); }
     for (const t of T) if (t.glas) male(t);
     if (sz.funken && sz.funken.length) { gl.bindVertexArray(fu.v); gl.bindBuffer(gl.ARRAY_BUFFER, fu.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sz.funken), gl.DYNAMIC_DRAW); P.funke.set({uVP: S.vp, uM: sz.funkenM || M.ein(), uPx: (o.h || cv.height) / S.tan / 2}); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (sz.hell) gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, sz.funken.length / 8); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);

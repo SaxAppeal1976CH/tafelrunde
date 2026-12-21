@@ -17,9 +17,10 @@ const GAMES = [
   {id: 'tictac', n: 'Super-Tic-Tac-Toe', c: 'Duell', p: '1–2'},
   {id: 'aufgaben', n: 'Schach-Aufgaben', c: 'Knobeln', p: '1'},
   {id: 'farbfolge', n: 'Farbfolge', c: 'Gedächtnis', p: '1–2'},
-  {id: 'planeten', n: 'Planeten-Duell', c: 'Duell', p: '1–2'}
+  {id: 'planeten', n: 'Planeten-Duell', c: 'Duell', p: '1–2'},
+  {id: 'roboter', n: 'Roboter-Labor', c: 'Programmieren', p: '1–2'}
 ];
-const FERTIG = new Set(['bloecke', 'lichtstrahl', 'leitungen', 'farbflut', 'minen', 'zahlen', 'sudoku', 'bildraetsel', 'schalter', 'tictac', 'aufgaben', 'farbfolge', 'planeten']);
+const FERTIG = new Set(['bloecke', 'lichtstrahl', 'leitungen', 'farbflut', 'minen', 'zahlen', 'sudoku', 'bildraetsel', 'schalter', 'tictac', 'aufgaben', 'farbfolge', 'planeten', 'roboter']);
 const welt = document.getElementById('welt');
 const IC = {
   holz: '<svg viewBox="0 0 24 24"><path d="M3 9h18l-2 3H5z"/><path d="M6 12v8M18 12v8M9 9V6.5a3 3 0 0 1 6 0V9"/></svg>',
