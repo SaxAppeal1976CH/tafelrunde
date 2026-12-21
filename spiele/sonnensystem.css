@@ -225,3 +225,108 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
   #leiste{display:none}#zeit{bottom:var(--rand)}body.tafel #kopf nav{opacity:0;pointer-events:none}
 }
 @media (max-width:380px){#tafel .art{font-size:12.5px;letter-spacing:.05em}}
+
+/* ---------- Geburtstag ---------- */
+.felder2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.felder2 button{text-align:left;padding:10px 14px;min-height:62px;border-radius:14px;border:1px solid var(--gold2);background:rgba(255,255,255,.045);min-width:0}
+.felder2 small{display:block;color:var(--leise);font-size:14px;line-height:1.2}
+.felder2 b{display:block;font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.felder2 i{font-style:normal;font-weight:400;color:var(--gold)}
+.chips.leute{margin:-4px 0 14px}
+.radkopf,.raeder.fuenf{display:grid;grid-template-columns:.85fr 2.05fr 1.2fr .9fr .9fr;gap:2px}
+.radkopf{font-size:13.5px;color:var(--gold);text-align:center}
+.raeder.fuenf{height:176px;margin:4px 0 12px}
+.raeder.fuenf::before{top:66px}
+.raeder.fuenf .rad::before,.raeder.fuenf .rad::after{height:66px}
+.raeder.fuenf .rad div{font-size:18.5px}
+.raeder.fuenf .rad,.radkopf span{transition:opacity .25s}
+.raeder.fuenf.ohne .rad:nth-child(n+4){opacity:.18;pointer-events:none}
+.schalter.eng{margin:0 0 14px}
+.weg{color:var(--gold);text-decoration:underline;padding:8px 4px}
+.orte{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.orte button{min-height:46px;padding:6px 12px;border-radius:12px;text-align:left;background:rgba(255,255,255,.045);border:1px solid transparent;line-height:1.2}
+.orte button.an{border-color:var(--gold);background:rgba(230,196,131,.16);color:#ffe9bd}
+.pfeile.drei .pille{flex:1 1 auto;width:auto;padding:0 14px}
+.pfeile.drei .voll{flex:2 1 auto}
+.horo{display:block;margin:0 auto 12px}
+.zs{width:28px;height:28px;stroke-width:1.7}
+.zkarte{display:grid;grid-template-columns:58px 1fr;gap:4px 14px;align-items:center;padding:16px 16px 14px;margin-bottom:12px;border-radius:16px;background:rgba(230,196,131,.07);border:1px solid rgba(230,196,131,.2)}
+.zkarte>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);background:radial-gradient(circle at 40% 30%,rgba(150,112,46,.6),rgba(14,16,34,.8));color:#ffe7b3}
+.zkarte .zs{width:36px;height:36px;stroke-width:1.5}
+.zkarte small{display:block;color:var(--gold);font-size:15px;line-height:1.2}
+.zkarte b{display:block;font:500 25px/1.2 Cinzel,serif}
+.zkarte em{font-style:normal;font-size:18px;color:var(--leise)}
+.zkarte p{grid-column:1/-1;margin:6px 0 0!important}
+.pzeichen{list-style:none;margin:0;padding:0}
+.pzeichen li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pzeichen li:first-child{border-top:0}
+.pzeichen .zs{color:var(--gold)}
+.pzeichen b{display:block;font-weight:600;line-height:1.25}
+.pzeichen small{display:block;color:var(--leise);font-size:15px;line-height:1.3}
+.pzeichen em{font-style:normal;text-align:right;font-weight:500;color:#ffe9bd}
+.pzeichen em small{font-weight:400}
+.pzeichen .r{color:#ff9d80}
+.leben{text-align:center;padding:6px 0 18px}
+.leben i{display:grid;place-items:center;width:132px;height:132px;margin:0 auto 12px;border-radius:50%;font:500 72px/1 Cinzel,serif;font-style:normal;color:#ffe7b3;border:1px solid var(--gold);background:radial-gradient(circle at 40% 30%,rgba(150,112,46,.6),rgba(14,16,34,.8));box-shadow:0 0 50px rgba(230,196,131,.18)}
+.leben small{color:var(--gold);font-size:15.5px}
+.leben b{display:block;font:500 25px/1.25 Cinzel,serif;margin:2px 0 8px}
+.leben p{margin:0 0 8px!important}
+.leben p+small{color:var(--leise)}
+.zahl2{display:grid;grid-template-columns:58px 1fr;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08);align-items:start}
+.zahl2 i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:1px solid var(--gold2);font:500 27px/1 Cinzel,serif;font-style:normal;color:#ffe9bd}
+.zahl2 small,.paar small{color:var(--gold);font-size:15px;display:block;line-height:1.3}
+.zahl2 b{font-weight:600}
+.zahl2 p{margin:2px 0 0!important}
+.paar{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.paar:first-child{border-top:0;padding-top:2px}
+.paar b{display:block;font:500 23px/1.25 Cinzel,serif}
+.paar p{margin:3px 0 0!important}
+.stein{display:inline-block;width:18px;height:18px;margin-right:10px;transform:rotate(45deg) translateY(1px);background:linear-gradient(135deg,rgba(255,255,255,.75),var(--f) 45%,var(--f));border-radius:3px}
+/* Vorschau des Blatts */
+#vorschau{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:rgba(4,5,13,.975);opacity:0;transition:opacity .3s;padding:var(--rand)}
+#vorschau.an{opacity:1}
+#vorschau header{display:flex;justify-content:space-between;align-items:center}
+#vorschau header b{font:500 clamp(24px,3.2vmin,36px)/1 Cinzel,serif}
+#vorschau .seiten{flex:1;min-height:0;display:flex;gap:clamp(12px,3vw,48px);justify-content:center;align-items:center;margin:12px 0;overflow:hidden}
+#vorschau .seiten p{font-size:20px;color:var(--gold)}
+#vorschau figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;cursor:zoom-in}
+#vorschau img{min-height:0;flex:0 1 auto;max-width:100%;max-height:calc(100% - 34px);object-fit:contain;border-radius:4px;box-shadow:0 14px 50px rgba(0,0,0,.7)}
+#vorschau figcaption{font-size:16px;color:var(--leise);padding-top:8px;height:34px}
+#vorschau .seiten.eine{display:block;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
+#vorschau .seiten.eine figure{display:none}
+#vorschau .seiten.eine figure.gross{display:block;height:auto;max-width:1240px;margin:0 auto;cursor:zoom-out}
+#vorschau .seiten.eine img{width:100%;max-height:none;display:block}
+#vorschau footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:52px}
+#vorschau footer .pille{justify-content:center;text-align:center}
+#vorschau footer .voll{width:auto;min-width:180px}
+#vorschau footer small{width:100%;text-align:center;color:var(--leise);font-size:15px}
+#druck{display:none}
+/* Bildschirmtastatur im Stil dieser Seite */
+.ovl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(3,4,11,0);transition:background .3s}
+.ovl.on{background:rgba(3,4,11,.72)}
+.ovlbox{width:min(96vw,900px);max-height:94vh;overflow:auto;padding:clamp(14px,2.6vmin,28px);border-radius:var(--r);background:linear-gradient(170deg,#14172c,#090a16);border:1px solid var(--gold2);box-shadow:0 30px 80px rgba(0,0,0,.7);opacity:0;transition:opacity .3s}
+.ovl.on .ovlbox{opacity:1}
+.ovlbox .ttl{font:500 clamp(20px,3vmin,28px)/1.2 Cinzel,serif;text-align:center;margin-bottom:14px}
+.ovlbox .feld{display:flex;align-items:center;justify-content:center;height:60px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid var(--gold2);font-size:26px;font-weight:500;margin-bottom:14px;white-space:pre}
+.ovlbox .cur{width:2px;height:1.1em;background:var(--gold);margin-left:3px;animation:blinz 1s steps(2) infinite}
+@keyframes blinz{50%{opacity:0}}
+.ovlbox .keys{display:flex;flex-direction:column;gap:7px}
+.ovlbox .row{display:flex;gap:clamp(3px,.7vw,7px);justify-content:center}
+.key{flex:0 1 72px;min-width:0;height:clamp(44px,6.6vmin,64px);border-radius:10px;background:rgba(255,255,255,.09);font-size:clamp(18px,2.6vmin,26px);font-weight:500}
+.key:active{background:rgba(230,196,131,.35)}
+.key.shift,.key.del{flex-basis:96px;color:var(--gold)}
+.key.shift.an{background:#c99c52;color:#23180a}
+.key.space{flex-basis:340px;font-size:16px;color:var(--leise)}
+.ovlbox .acts{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.ghost,.brass{height:52px;padding:0 26px;border-radius:99px;font-weight:600;border:1px solid var(--gold2)}
+.brass{background:linear-gradient(180deg,#f1d79f,#c99c52);color:#23180a}
+.brass:disabled{opacity:.4}
+@media (max-width:640px){.pfeile.drei .pille{padding:0 12px;font-size:15px}.raeder.fuenf .rad div{font-size:17px}.raeder.fuenf{height:132px;margin-bottom:6px}.raeder.fuenf::before{top:44px}.raeder.fuenf .rad::before,.raeder.fuenf .rad::after{height:44px}.schalter.eng{margin-bottom:8px}#vorschau .seiten:not(.eine){gap:10px}#vorschau footer .pille{flex:1}}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;transform:none!important;background:#fff!important}
+  body>*{display:none!important}
+  body>#druck{display:block!important}
+  #druck img{display:block;width:210mm;height:296.8mm;break-inside:avoid}
+  #druck img:first-child{break-after:page}
+}
