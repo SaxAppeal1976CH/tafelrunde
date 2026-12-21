@@ -56,8 +56,9 @@ function werkstatt(sp, i) {
 }
 function vorrat(P) {
   if (P.zahl) { P.pal.className = 'pal zahlen'; P.pal.style.removeProperty('--n'); P.pal.innerHTML = [2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}"${n === P.zahl.n ? ' class="an"' : ''}>${n}×</button>`).join(''); return; }
-  const da = [...L.erlaubt], neu = duell || nr < 2 || nr > R.STUFEN.length ? [] : da.filter(t => !R.STUFEN.slice(0, nr - 1).some(q => q.b.includes(t))), n = da.length, breite = P.el.clientWidth * (P.el.classList.contains('breit') ? .44 : 1), sp = n * 74 <= breite ? n : Math.ceil(n / 2);
+  const da = [...L.erlaubt], neu = duell || nr < 2 || nr > R.STUFEN.length ? [] : da.filter(t => !R.STUFEN.slice(0, nr - 1).some(q => q.b.includes(t))), n = da.length, breite = P.el.clientWidth * (P.el.classList.contains('breit') ? .44 : 1), sp = n * Math.max(74, Math.min(innerWidth, innerHeight) * .094) <= breite ? n : Math.ceil(n / 2);
   P.pal.className = 'pal'; P.pal.style.setProperty('--n', Math.max(3, sp)); const puls = pulsen(P); P.pal.innerHTML = da.map(t => `<button class="f-${t}${neu.includes(t) ? ' neu' : ''}${puls === t ? ' puls' : ''}" data-t="${t}" aria-label="${BAU[t].n}"><i>${svg(BAU[t].d)}</i><span>${BAU[t].n}</span></button>`).join('');
+  for (const k of [Math.ceil(n / 2), Math.ceil(n / 3)]) { if (k >= sp || ![...P.pal.querySelectorAll('span')].some(e => e.scrollWidth > e.parentElement.clientWidth - 4)) continue; P.pal.style.setProperty('--n', k); }
 }
 // In der ersten Stufe und bei neuen Bausteinen zeigen, was zu tippen ist
 function pulsen(P) { if (duell || P.lauf) return null; if (nr === 1) return P.haupt.length < 3 ? 'v' : 'los'; const t = R.schreiben(P.haupt) + R.schreiben(P.paket), n = {7: 'h', 17: 'w', 25: 'p', 31: 'z', 32: 'a', 33: 'c'}[nr]; return n && !t.includes(n) ? n : null; }

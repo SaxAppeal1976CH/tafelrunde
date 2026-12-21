@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = 'd4bfce5a92ff';
+const V = '7dfcdefba2c3';
 const DATEIEN = [
 "./",
 "app.js",
