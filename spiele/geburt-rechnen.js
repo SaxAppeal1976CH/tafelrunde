@@ -37,7 +37,25 @@ function achsen(d, ort) {
   if (norm(asc - mc) > 180) asc = norm(asc + 180);
   return {asc, mc, q, e};
 }
-function haeuser(d, ort) { // Placidus; nahe den Polen gleich grosse Häuser
+// Aufgehender Punkt der Ekliptik für eine beliebige Sternzeit (Grad) am gleichen Ort
+function ascBei(q, e, la) {
+  const th = q * R, mc = norm(Math.atan2(Math.sin(th), Math.cos(th) * Math.cos(e)) / R);
+  let a = norm(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(la) * Math.sin(e))) / R);
+  return norm(a - mc) > 180 ? norm(a + 180) : a;
+}
+// Häuser nach Koch (Geburtsorthäuser): Der Tagbogen des MC-Grads wird in drei gleiche Zeiten geteilt.
+// Spitze 11 und 12 = was 2/3 bzw. 1/3 dieses Bogens vor der Geburt aufging, Spitze 2 und 3 = was 1/3 bzw. 2/3 danach aufgeht.
+function koch(d, ort) {
+  const {asc, mc, q, e} = achsen(d, ort), la = ort.lat * R, c = new Array(12);
+  const x = Math.tan(la) * Math.tan(Math.asin(Math.sin(mc * R) * Math.sin(e)));
+  if (Math.abs(x) >= 1) { for (let i = 0; i < 12; i++) c[i] = norm(asc + i * 30); return {spitzen: c, gleich: true, asc, mc, system: 'koch'}; }
+  const tag = 90 + Math.asin(x) / R; // halber Tagbogen des MC-Grads
+  [c[0], c[1], c[2], c[9], c[10], c[11]] = [asc, ascBei(q + tag / 3, e, la), ascBei(q + 2 * tag / 3, e, la), mc, ascBei(q - 2 * tag / 3, e, la), ascBei(q - tag / 3, e, la)];
+  for (const i of [0, 1, 2]) { c[i + 6] = norm(c[i] + 180); c[i + 3] = norm(c[(i + 9) % 12] + 180); }
+  return {spitzen: c, gleich: false, asc, mc, system: 'koch', tag};
+}
+function haeuser(d, ort, art) { // Koch (Standard) oder Placidus; nahe den Polen gleich grosse Häuser
+  if (art !== 'placidus') return koch(d, ort);
   const {asc, mc, q, e} = achsen(d, ort), tl = Math.tan(ort.lat * R), c = new Array(12); let gleich = false;
   const spitze = (unten, anteil) => { // anteil des Tag- bzw. Nachtbogens ab Himmelsmitte bzw. ab der Tiefe
     let ra = unten ? q + 180 - anteil * 90 : q + anteil * 90;
@@ -47,7 +65,7 @@ function haeuser(d, ort) { // Placidus; nahe den Polen gleich grosse Häuser
   const c11 = spitze(false, 1 / 3), c12 = spitze(false, 2 / 3), c2 = spitze(true, 2 / 3), c3 = spitze(true, 1 / 3);
   if (gleich) for (let i = 0; i < 12; i++) c[i] = norm(asc + i * 30);
   else { [c[0], c[1], c[2], c[9], c[10], c[11]] = [asc, c2, c3, mc, c11, c12]; for (const i of [0, 1, 2]) { c[i + 6] = norm(c[i] + 180); c[i + 3] = norm(c[(i + 9) % 12] + 180); } }
-  return {spitzen: c, gleich, asc, mc};
+  return {spitzen: c, gleich, asc, mc, system: 'placidus'};
 }
 const hausVon = (l, c) => { for (let i = 0; i < 12; i++) if (norm(l - c[i]) < norm(c[(i + 1) % 12] - c[i])) return i + 1; return 1; };
 
@@ -110,5 +128,5 @@ function rechne(e) {
 }
 const uhr = (ms, zone) => new Intl.DateTimeFormat('de-CH', {timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(ms));
 
-window.Geburt = {FOLGE, rechne, utVon, versatz, sommerzeit, laenge, achsen, haeuser, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
+window.Geburt = {FOLGE, rechne, utVon, versatz, sommerzeit, laenge, achsen, haeuser, ascBei, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
 })();

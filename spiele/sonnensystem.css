@@ -248,7 +248,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .orte button.an{border-color:var(--gold);background:rgba(230,196,131,.16);color:#ffe9bd}
 .pfeile.drei .pille{flex:1 1 auto;width:auto;padding:0 14px}
 .pfeile.drei .voll{flex:2 1 auto}
-.horo{display:block;margin:0 auto 12px}
+.horo{display:block;margin:0 auto 4px;cursor:zoom-in}
+.horotipp{margin:0 0 14px;text-align:center;font-size:13px;color:#b9b2a6;letter-spacing:.03em}
+.radgross{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;background:#04050d;animation:rgAuf .22s ease}
+.radgross.weg{opacity:0;transition:opacity .2s}
+.radgross canvas{transform-origin:center;will-change:transform}
+.radgross .zu{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:54px;height:54px;border-radius:50%;border:1px solid var(--gold2,#b8975a);background:rgba(18,20,39,.85);color:#f3e2b5;font-size:24px;line-height:1;cursor:pointer}
+.radgross p{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;color:#b9b2a6;pointer-events:none;text-shadow:0 1px 6px #000}
+@keyframes rgAuf{from{opacity:0}to{opacity:1}}
 .zs{width:28px;height:28px;stroke-width:1.7}
 .zkarte{display:grid;grid-template-columns:58px 1fr;gap:4px 14px;align-items:center;padding:16px 16px 14px;margin-bottom:12px;border-radius:16px;background:rgba(230,196,131,.07);border:1px solid rgba(230,196,131,.2)}
 .zkarte>span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);background:radial-gradient(circle at 40% 30%,rgba(150,112,46,.6),rgba(14,16,34,.8));color:#ffe7b3}
