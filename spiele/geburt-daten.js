@@ -70,6 +70,40 @@ const PLANET = {
   neptun: {n: 'Neptun', thema: 'Träume', w: 'M12 3V21M5 5C5 11 8 14 12 14S19 11 19 5M8.500 18H15.500'},
   pluto: {n: 'Pluto', thema: 'Wandel', w: 'M7 21V3H13A4.700 4.700 0 0 1 13 12.400H7M7 21H16'}
 };
+// Erklärungen für die Legende beim grossen Horoskop-Rad
+const PLANETLANG = {
+  sonne: 'Die Sonne zeigt deinen Kern: was dir Kraft gibt und wofür du leuchten willst. Ihr Zeichen ist dein Sternzeichen.',
+  mond: 'Der Mond steht für Gefühle und Bedürfnisse. Er zeigt, was dir Geborgenheit gibt und wie du dich erholst.',
+  merkur: 'Merkur steht für Denken, Lernen und Reden. Er zeigt, wie du Dinge verstehst und erklärst.',
+  venus: 'Venus steht für Liebe, Schönheit und Genuss. Sie zeigt, was dir gefällt und wie du Nähe zeigst.',
+  mars: 'Mars steht für Kraft, Mut und Willen. Er zeigt, wie du anpackst und dich durchsetzt.',
+  jupiter: 'Jupiter steht für Wachstum, Vertrauen und Sinn. Wo er steht, fällt dir vieles leicht.',
+  saturn: 'Saturn steht für Ausdauer, Regeln und Verantwortung. Wo er steht, lernst du langsam, aber gründlich.',
+  uranus: 'Uranus steht für Freiheit, neue Ideen und plötzliche Wechsel. Er braucht 84 Jahre für eine Runde und prägt ganze Jahrgänge.',
+  neptun: 'Neptun steht für Träume, Fantasie und Mitgefühl. Er braucht 165 Jahre für eine Runde und prägt eine ganze Generation.',
+  pluto: 'Pluto steht für tiefe Wandlung und innere Kraft. Er braucht 248 Jahre für eine Runde und prägt eine ganze Generation.'
+};
+const HAUSLANG = [
+  'Es beginnt beim Aszendenten und zeigt, wie du auftrittst und Neues anpackst.',
+  'Es zeigt, was dir gehört und was dir Sicherheit gibt: Geld, Besitz und deine Talente.',
+  'Es steht für Lernen, Reden und kurze Wege, für Geschwister und Nachbarn.',
+  'Es beginnt bei der Himmelstiefe und steht für Herkunft, Familie und Zuhause.',
+  'Es steht für Freude, Spiel, Kreativität, Verliebtsein und Kinder.',
+  'Es steht für Alltag, Arbeit, Ordnung und Gesundheit.',
+  'Es beginnt beim Deszendenten und steht für Partnerschaft und alle engen Beziehungen.',
+  'Es steht für tiefe Bindungen, Geteiltes, Krisen und Neuanfang.',
+  'Es steht für Reisen, Weltbild, Glaube und alles, was den Horizont weitet.',
+  'Es beginnt bei der Himmelsmitte und steht für Beruf, Ziele und deinen Platz in der Welt.',
+  'Es steht für Freunde, Gruppen und Wünsche für die Zukunft.',
+  'Es steht für Rückzug, Stille, Träume und das, was im Verborgenen wirkt.'
+];
+const ACHSE = {
+  AC: ['Aszendent', 'Das Zeichen, das bei der Geburt im Osten aufging. Es zeigt, wie du auf andere wirkst und wie du Neues anfängst.'],
+  DC: ['Deszendent', 'Der Punkt gegenüber dem Aszendenten, im Westen. Er zeigt, was du bei anderen Menschen suchst.'],
+  MC: ['Himmelsmitte', 'Der höchste Punkt der Sonnenbahn über dem Geburtsort. Er steht für Ziele, Beruf und Ansehen.'],
+  IC: ['Himmelstiefe', 'Der Punkt gegenüber der Himmelsmitte, ganz unten. Er steht für Wurzeln, Familie und Zuhause.']
+};
+const KREUZ = [['kardinal', 'Es beginnt eine Jahreszeit. Kardinale Zeichen ergreifen gern die Initiative.'], ['fix', 'Die Jahreszeit steht in voller Kraft. Fixe Zeichen sind beständig und ausdauernd.'], ['veränderlich', 'Die Jahreszeit geht zu Ende. Veränderliche Zeichen sind beweglich und passen sich an.']];
 const HAUS = ['Ich selbst', 'Besitz', 'Austausch', 'Zuhause', 'Freude', 'Alltag', 'Partner', 'Wandel', 'Ferne', 'Beruf', 'Freunde', 'Stille'];
 const ASPEKT = {konjunktion: ['stehen zusammen', '#b98a2e'], sextil: ['helfen einander', '#3f7fc4'], trigon: ['verstehen sich gut', '#3f7fc4'], quadrat: ['reiben sich', '#c4472f'], opposition: ['stehen sich gegenüber', '#c4472f']};
 
@@ -119,5 +153,5 @@ const WELT = [['Ägypten', 'Africa/Cairo', 'Kairo|30.04|31.24'], ['Äthiopien', 
 WELT.forEach(([l, z, t]) => dazu('welt', l, z, t));
 const ORTGRUPPEN = [['ch', 'Schweiz'], ['nah', 'Nachbarn'], ['eu', 'Europa'], ['welt', 'Welt']];
 
-window.GeburtWissen = {ELEMENT, ZEICHEN, PLANET, HAUS, ASPEKT, ZAHL, JAHR, TIER, STOFF, MAYA, STEIN, STEINF, BLUME, WOCHE, STERN, sternZu, ORTE, ORTGRUPPEN, ort: id => ORTE.find(o => o.id === id) || ORTE.find(o => o.id === 'Luzern')};
+window.GeburtWissen = {ELEMENT, ZEICHEN, PLANET, PLANETLANG, HAUS, HAUSLANG, ACHSE, KREUZ, ASPEKT, ZAHL, JAHR, TIER, STOFF, MAYA, STEIN, STEINF, BLUME, WOCHE, STERN, sternZu, ORTE, ORTGRUPPEN, ort: id => (id && typeof id === 'object' && isFinite(id.lat) && id.zone) ? id : ORTE.find(o => o.id === id) || ORTE.find(o => o.id === 'Luzern')};
 })();

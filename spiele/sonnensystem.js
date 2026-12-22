@@ -480,9 +480,70 @@ function geburtstagTafel() {
   $('[data-los]', innen).onclick = () => { ton.tipp(); lies(); store.set('person', EIN); if (EIN.name) store.set('personen', [...P.filter(p => p.name !== EIN.name), Object.assign({}, EIN)].slice(-12)); geburtstagZeigen(EIN); };
 }
 function ortTafel() {
-  const L = BW.ORTE.filter(o => o.gruppe === ortGruppe), land = [...new Set(L.map(o => o.land))], knopf = o => `<button data-ort="${esc(o.id)}" class="${EIN.ort === o.id ? 'an' : ''}">${esc(o.name)}</button>`;
-  tafelAuf(`<div class="art">Geburtsort</div><h2>Wo war es?</h2><p>Nimm den nächsten Ort in der Liste. Ein paar Kilometer machen nichts aus.</p><div class="chips">${BW.ORTGRUPPEN.map(([a, n]) => `<button data-c="${a}" class="${a === ortGruppe ? 'an' : ''}">${n}</button>`).join('')}</div>${land.map(l => `${l ? `<h3>${l}</h3>` : ''}<div class="orte">${L.filter(o => o.land === l).map(knopf).join('')}</div>`).join('')}<div class="pfeile"><button class="pille" data-z="zurueck">‹ Zurück</button></div>`, {art: 'geburtstag'});
-  innen.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { ton.knopf(); ortGruppe = b.dataset.c; ortTafel(); }; }); innen.querySelectorAll('[data-ort]').forEach(b => { b.onclick = () => { ton.knopf(); EIN.ort = b.dataset.ort; geburtstagTafel(); }; }); $('[data-z]', innen).onclick = () => { ton.knopf(); geburtstagTafel(); };
+  const L = BW.ORTE.filter(o => o.gruppe === ortGruppe), land = [...new Set(L.map(o => o.land))], jetzt = EIN.ort && EIN.ort.id || EIN.ort, knopf = o => `<button data-ort="${esc(o.id)}" class="${jetzt === o.id ? 'an' : ''}">${esc(o.name)}</button>`;
+  tafelAuf(`<div class="art">Geburtsort</div><h2>Wo war es?</h2><button class="suchfeld" data-suche><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.500 15.500 21 21" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><span>Ort oder Postleitzahl suchen</span></button><p>Alle Orte der Schweiz und 34'000 Städte weltweit. Oder nimm einen Ort aus der Liste.</p><div class="chips">${BW.ORTGRUPPEN.map(([a, n]) => `<button data-c="${a}" class="${a === ortGruppe ? 'an' : ''}">${n}</button>`).join('')}</div>${land.map(l => `${l ? `<h3>${l}</h3>` : ''}<div class="orte">${L.filter(o => o.land === l).map(knopf).join('')}</div>`).join('')}<div class="pfeile"><button class="pille" data-z="zurueck">‹ Zurück</button></div>`, {art: 'geburtstag'});
+  innen.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { ton.knopf(); ortGruppe = b.dataset.c; ortTafel(); }; }); innen.querySelectorAll('[data-ort]').forEach(b => { b.onclick = () => { ton.knopf(); EIN.ort = b.dataset.ort; geburtstagTafel(); }; }); $('[data-z]', innen).onclick = () => { ton.knopf(); geburtstagTafel(); }; $('[data-suche]', innen).onclick = () => { ton.knopf(); ortSuche(); };
+}
+// ---------- Ortssuche: alle Ortschaften der Schweiz (swisstopo) und rund 34'000 Städte weltweit (GeoNames) ----------
+let ORTSDATEN = null, LANDNAME = null;
+const falte = s => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+function ortsdaten() {
+  if (!ORTSDATEN) ORTSDATEN = fetch('orte.txt').then(r => { if (!r.ok) throw new Error('Ortsliste ' + r.status); return r.text(); }).then(t => {
+    const L = [], Z = []; let teil = '';
+    for (const z of t.split('\n')) {
+      if (!z) continue;
+      if (z[0] === '#') { if (z.startsWith('#ZONEN ')) Z.push(...z.slice(7).split(',')); else if (z === '#CH' || z === '#WELT') teil = z; continue; }
+      const f = z.split('|');
+      if (teil === '#CH') L.push({n: f[0], k: falte(f[0]), plz: f[1], kt: f[2], lat: +f[3], lon: +f[4], zone: 'Europe/Zurich', ch: true, alt: f[5] ? [falte(f[5])] : null});
+      else L.push({n: f[0], k: falte(f[0]), cc: f[1], zone: Z[+f[2]], lat: +f[3], lon: +f[4], alt: f[5] ? f[5].split(';').map(falte) : null});
+    }
+    return L;
+  }).catch(e => { ORTSDATEN = null; throw e; });
+  return ORTSDATEN;
+}
+const landName = cc => { if (!cc || cc.length > 2) return cc || ''; try { LANDNAME = LANDNAME || new Intl.DisplayNames(['de'], {type: 'region'}); return LANDNAME.of(cc) || cc; } catch (e) { return cc; } };
+function ortFinden(L, q) {
+  q = falte(q.trim()); if (!q) return [];
+  const zahl = /^\d+$/.test(q), R = [], wort = k => k.includes(' ' + q) || k.includes('-' + q) || k.includes('/' + q);
+  for (let i = 0; i < L.length; i++) {
+    const o = L[i]; let s = -1;
+    if (zahl) { if (o.plz && o.plz.startsWith(q)) s = o.plz === q ? 1 + o.n.length / 100 : 2 + o.n.length / 100; }
+    else if (o.k === q) s = 0; else if (o.alt && o.alt.includes(q)) s = .5; else if (o.k.startsWith(q)) s = 1; else if (wort(o.k)) s = 2;
+    else if (o.alt && q.length > 2 && o.alt.some(a => a.startsWith(q))) s = 3; else if (q.length > 3 && o.k.includes(q)) s = 4;
+    if (s >= 0) R.push([s, i]);
+  }
+  R.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return R.slice(0, 8).map(x => L[x[1]]);
+}
+function ortSuche() {
+  const REIHEN = ['1234567890', 'qwertzuiopü', 'asdfghjklöä', 'yxcvbnm-⌫'];
+  tafelAuf(`<div class="art">Geburtsort</div><h2>Ort suchen</h2><div class="sfeld"><span class="txt"></span><span class="cur"></span><button data-x aria-label="Löschen">✕</button></div><div class="treffer"></div><div class="tasten">${REIHEN.map(r => `<div class="row">${[...r].map(k => `<button data-k="${k}"${k === '⌫' ? ' class="weg" aria-label="Löschen"' : ''}>${k}</button>`).join('')}</div>`).join('')}<div class="row"><button data-k=" " class="leer">Leerschlag</button></div></div><p class="quelle">Ortsdaten: Amtliches Ortschaftenverzeichnis der Schweiz (swisstopo) und GeoNames (CC BY 4.0).</p><div class="pfeile"><button class="pille" data-z="zurueck">‹ Zurück</button></div>`, {art: 'geburtstag'});
+  const txt = $('.sfeld .txt', innen), box = $('.treffer', innen); let L = null, v = '', R = [];
+  const aus = () => removeEventListener('keydown', kd);
+  const waehle = o => { aus(); EIN.ort = {id: (o.ch ? 'ch:' + o.plz + ':' : 'w:' + o.cc + ':') + o.n, name: o.n, land: o.ch ? '' : landName(o.cc), zone: o.zone, lat: o.lat, lon: o.lon}; geburtstagTafel(); };
+  const zeig = () => {
+    txt.textContent = v.replace(/(^|[\s\-/])\S/g, m => m.toUpperCase());
+    if (!v.trim()) { box.innerHTML = '<p class="leise">Tippe die ersten Buchstaben oder die Postleitzahl.</p>'; return; }
+    if (!L) { box.innerHTML = '<p class="leise">Ortsliste wird geladen …</p>'; return; }
+    R = ortFinden(L, v);
+    box.innerHTML = R.length ? `<div class="orte eins">${R.map((o, i) => `<button data-i="${i}"><b>${esc(o.n)}</b><small>${o.ch ? `${o.plz} · ${o.kt}` : esc(landName(o.cc))}</small></button>`).join('')}</div>` : '<p class="leise">Kein Ort gefunden. Versuch es mit weniger Buchstaben.</p>';
+    box.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { ton.knopf(); waehle(R[+b.dataset.i]); }; });
+  };
+  const tippe = k => { if (k === '⌫') v = v.slice(0, -1); else if (v.length < 30) v += k; zeig(); };
+  const kd = e => {
+    if (!txt.isConnected) return aus();
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Backspace') { e.preventDefault(); tippe('⌫'); }
+    else if (e.key === 'Enter') { if (R[0]) waehle(R[0]); }
+    else if (e.key === 'Escape') { aus(); ortTafel(); }
+    else if (e.key.length === 1) { e.preventDefault(); tippe(e.key.toLowerCase()); }
+  };
+  addEventListener('keydown', kd);
+  innen.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { if (ton.taste) ton.taste(); tippe(b.dataset.k); }; });
+  $('[data-x]', innen).onclick = () => { ton.knopf(); v = ''; zeig(); };
+  $('[data-z]', innen).onclick = () => { ton.knopf(); aus(); ortTafel(); };
+  zeig();
+  ortsdaten().then(d => { L = d; if (txt.isConnected) zeig(); }).catch(() => { if (txt.isConnected) box.innerHTML = '<p class="leise">Die Ortsliste konnte nicht geladen werden. Nimm einen Ort aus der Liste.</p>'; });
 }
 function geburtstagZeigen(p, tab = 'himmel') {
   EIN = Object.assign({}, p); const e = Object.assign({}, p, {ort: BW.ort(p.ort)}), r = BG.rechne(e), d = r.d, n = jetzt(), h0 = new Date(), tg = Math.round((Date.UTC(h0.getFullYear(), h0.getMonth(), h0.getDate()) - Date.UTC(e.j, e.m, e.t)) / 864e5), wt = BW.WOCHE[BB.wochentag(e)], uz = x => BG.uhr(H.ms(x), e.ort.zone) + ' Uhr';
@@ -493,7 +554,7 @@ function geburtstagZeigen(p, tab = 'himmel') {
   const zeig = t => {
     innen.querySelectorAll('.reiter button').forEach(b => b.classList.toggle('an', b.dataset.t === t)); let h = '';
     if (t === 'himmel') h = `<h3 style="margin-top:4px">Wo die Planeten standen</h3><ul class="sicht">${H.HELLE.map(q => { const x = r.P.find(y => y.p === q); return `<li><button data-p="${q}"><span data-bild="${q}" data-px="42"></span><span><b>${K[q].n}</b></span><em>vor dem Sternbild ${x.bild}${e.zeit ? `<small>${x.hoch > 0 ? `am Himmel im ${H.richtung(x.az)}` : 'unter dem Horizont'}</small>` : ''}</em></button></li>`; }).join('')}</ul>${tg > 0 ? `<h3>So alt bist du auf anderen Planeten</h3><div class="alter">${UM.map(([q, u]) => `<div><span data-bild="${q}" data-px="40"></span><b>${(tg / u) >= 10 ? Math.floor(tg / u) : (tg / u).toFixed(1).replace('.', ',')}</b><small>${K[q].n}</small></div>`).join('')}</div><div class="jetzt"><b>${reiz(tg)} Tage</b><small>bist du alt. In dieser Zeit bist du mit der Erde rund ${reiz(Math.round(tg * 2.5732 / 100) / 10)} Milliarden km um die Sonne geflogen.</small></div><p style="margin-top:12px">Dein nächster Planeten-Geburtstag: <b>${datumText(naechst.d)}</b>. Dann wirst du ${naechst.z} auf ${naechst.p === 'venus' ? 'der Venus' : K[naechst.p].n}.</p>` : ''}`;
-    else if (t === 'zeichen') h = `<canvas class="horo" title="Antippen zum Vergrössern"></canvas><p class="horotipp">Antippen zum Vergrössern</p>${karte(ZE[S.z].w, 'Sternzeichen', `${ZE[S.z].n} <em>${g0(S.l)}</em>`, (w.sonne ? `An diesem Tag wechselte die Sonne um ${uz(w.sonne.d)} vom Zeichen ${ZE[w.sonne.von].n} ins Zeichen ${ZE[w.sonne.nach].n}. ` : '') + ZE[S.z].S)}${r.az != null ? karte(ZE[r.az].w, 'Aszendent', `${ZE[r.az].n} <em>${g0(r.asc)}</em>`, ZE[r.az].A) : karte('M12 3V12L18 15.500M21 12A9 9 0 1 1 3 12 9 9 0 1 1 21 12', 'Aszendent', 'Uhrzeit fehlt', 'Er wechselt etwa alle zwei Stunden. Tippe auf «Ändern» und stell die Uhrzeit ein. Das Zivilstandsamt am Geburtsort kann sie meistens nachschauen.')}${w.mond ? karte(ZE[w.mond.nach].w, 'Mondzeichen', `${ZE[w.mond.von].n} / ${ZE[w.mond.nach].n}`, `Der Mond wechselte an diesem Tag um ${uz(w.mond.d)} das Zeichen. Mit der Uhrzeit weiss man, welches deines ist.`) : karte(ZE[M.z].w, 'Mondzeichen', `${ZE[M.z].n}${e.zeit ? ` <em>${g0(M.l)}</em>` : ''}`, ZE[M.z].M)}<h3>Alle Planeten</h3><ul class="pzeichen">${r.P.map(x => `<li>${zSym(BW.PLANET[x.p].w)}<span><b>${BW.PLANET[x.p].n}</b><small>${BW.PLANET[x.p].thema}</small></span><em>${ZE[x.z].im}${x.haus ? `<small>Haus ${x.haus}: ${BW.HAUS[x.haus - 1]}</small>` : ''}${x.rueck ? '<small class="r">rückläufig</small>' : ''}</em></li>`).join('')}</ul><h3>Deine Elemente</h3>${balken(BW.ELEMENT.map((x, i) => [x.n, r.element[i], x.f]).filter(x => x[1])).replace(/ %</g, '<')}<p class="quelle">Die Orte sind genau gerechnet${r.sommer ? ', die Sommerzeit von damals ist berücksichtigt' : ''}${e.zeit ? ', die Häuser nach Koch (Geburtsorthäuser)' : ''}. Was die Zeichen über dich sagen, ist alte Überlieferung und nicht bewiesen. Durch das Taumeln der Erdachse steht die Sonne heute meist vor einem anderen Sternbild als dem Sternzeichen, bei dir vor dem Sternbild ${S.bild}.</p>`;
+    else if (t === 'zeichen') h = `<canvas class="horo" title="Antippen zum Vergrössern"></canvas><p class="horotipp">Antippen zum Vergrössern</p>${karte(ZE[S.z].w, 'Sternzeichen', `${ZE[S.z].n} <em>${g0(S.l)}</em>`, (w.sonne ? `An diesem Tag wechselte die Sonne um ${uz(w.sonne.d)} vom Zeichen ${ZE[w.sonne.von].n} ins Zeichen ${ZE[w.sonne.nach].n}. ` : '') + ZE[S.z].S)}${r.az != null ? karte(ZE[r.az].w, 'Aszendent', `${ZE[r.az].n} <em>${g0(r.asc)}</em>`, ZE[r.az].A) : karte('M12 3V12L18 15.500M21 12A9 9 0 1 1 3 12 9 9 0 1 1 21 12', 'Aszendent', 'Uhrzeit fehlt', 'Er wechselt etwa alle zwei Stunden. Tippe auf «Ändern» und stell die Uhrzeit ein. Das Zivilstandsamt am Geburtsort kann sie meistens nachschauen.')}${w.mond ? karte(ZE[w.mond.nach].w, 'Mondzeichen', `${ZE[w.mond.von].n} / ${ZE[w.mond.nach].n}`, `Der Mond wechselte an diesem Tag um ${uz(w.mond.d)} das Zeichen. Mit der Uhrzeit weiss man, welches deines ist.`) : karte(ZE[M.z].w, 'Mondzeichen', `${ZE[M.z].n}${e.zeit ? ` <em>${g0(M.l)}</em>` : ''}`, ZE[M.z].M)}<h3>Alle Planeten</h3><ul class="pzeichen">${r.P.map(x => `<li>${zSym(BW.PLANET[x.p].w)}<span><b>${BW.PLANET[x.p].n}</b><small>${BW.PLANET[x.p].thema}</small></span><em>${ZE[x.z].im}${x.haus ? `<small>Haus ${x.haus}: ${BW.HAUS[x.haus - 1]}</small>` : ''}${x.rueck ? '<small class="r">rückläufig</small>' : ''}</em></li>`).join('')}</ul><h3>Deine Elemente</h3>${balken(BW.ELEMENT.map((x, i) => [x.n, r.element[i], x.f]).filter(x => x[1])).replace(/ %</g, '<')}<p class="quelle">Die Orte sind genau gerechnet${r.sommer ? ', die Sommerzeit von damals ist berücksichtigt' : ''}${e.zeit ? ', die Häuser nach Koch (Geburtsorthäuser)' : ''}. Die Planetenbahnen stammen von der NASA (JPL Horizons). Was die Zeichen über dich sagen, ist alte Überlieferung und nicht bewiesen. Durch das Taumeln der Erdachse steht die Sonne heute meist vor einem anderen Sternbild als dem Sternzeichen, bei dir vor dem Sternbild ${S.bild}.</p>`;
     else if (t === 'zahlen') { const z = BW.ZAHL[r.leben], jz = BG.jahreszahl(e.t, e.m, h0.getFullYear()), kl = (a, q, x) => `<div class="zahl2"><i>${q}</i><div><small>${a}</small><b>${BW.ZAHL[q][0].replace('Meisterzahl: ', '')}</b><p>${x || BW.ZAHL[q][1]}</p></div></div>`; h = `<div class="leben"><i>${r.leben}</i><small>Deine Lebenszahl</small><b>${z[0]}</b><p>${z[1]}</p><small>${r.weg}</small></div>${kl('Geburtstagszahl', r.tagzahl)}${r.name ? kl('Namenszahl', r.name) : '<p style="margin-top:14px;color:#b9b2a6">Mit deinem Namen gibt es auch die Namenszahl.</p>'}<div class="zahl2"><i>${jz}</i><div><small>Dein Jahr ${h0.getFullYear()}</small><b>${BW.JAHR[jz]}</b></div></div><p class="quelle">Numerologie zählt die Ziffern des Datums zusammen, beim Namen hat jeder Buchstabe eine Zahl von 1 bis 9. Das ist Überlieferung und kein Beweis.</p>`; }
     else { const C = r.china, MY = r.maya, a = tg / 365.2425, st = BW.sternZu(a), so = r.sonne, nj = BG.neujahr(C.jahr); h = `${tg > 1000 ? paar('Dein Geburtsstern', st[0], Math.abs(st[2] - a) < 6 ? `Sternbild ${st[1]}. ${BB.sternText(st, a)}` : `Er ist ${String(st[2]).replace('.', ',')} Lichtjahre entfernt.`) : ''}${paar('Sonne an diesem Tag', so.auf && so.unter ? `${uz(so.auf).replace(' Uhr', '')} bis ${uz(so.unter)}` : so.hell ? 'ging nicht unter' : 'ging nicht auf', `Aufgang und Untergang in ${esc(e.ort.name)}.`)}${paar('Chinesisches Jahr', `${BW.STOFF[C.element]}-${BW.TIER[C.tier][0]}`, `Gilt als ${BW.TIER[C.tier][1].replace(/, ([^,]*)$/, ' und $1')}. Das Jahr begann am ${nj[1]}. ${MONATE[nj[0]]} ${C.jahr}.`)}${paar('Tag bei den Maya', `${MY.zahl} ${BW.MAYA[MY.tag][0]} (${BW.MAYA[MY.tag][1]})`, `In der langen Zählung: ${MY.lang.join('.')}`)}${paar('Wochentag', wt[0], `Er ist seit der Antike ${wt[1]} geweiht.`)}${paar('Geburtsstein', `<i class="stein" style="--f:${BW.STEINF[e.m]}"></i>${BW.STEIN[e.m]}`)}${paar('Geburtsblume', BW.BLUME[e.m])}`; }
     blatt.innerHTML = fest(h); innen.scrollTop = 0; bilderSetzen(); blatt.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { ton.knopf(); zuPlanet(b.dataset.p); }; });
@@ -505,35 +566,100 @@ function geburtstagZeigen(p, tab = 'himmel') {
 }
 // Blatt zum Drucken: Vorschau, dann drucken oder als PDF sichern
 // Horoskop-Rad gross: Antippen öffnet, zwei Finger oder Mausrad zoomen, ziehen verschiebt, Doppeltippen springt
+// Grosses Horoskop-Rad: vergrössern, verschieben, und jedes Zeichen antippen → Erklärung in der Legende
 function radGross(r) {
-  const o = document.createElement('div'); o.className = 'radgross';
-  o.innerHTML = '<canvas></canvas><button class="zu" aria-label="Schliessen">✕</button><p>Mit zwei Fingern vergrössern · doppelt tippen</p>';
+  const W = BW, o = document.createElement('div'), quer = innerWidth >= innerHeight * 1.05;
+  const PB = quer ? Math.round(Math.max(290, Math.min(470, innerWidth * .36))) : 0, bw = innerWidth - PB, bh = quer ? innerHeight : Math.round(innerHeight * .56);
+  const S = Math.floor(Math.min(bw * (quer ? .96 : .97), bh - 30));
+  o.className = 'radgross' + (quer ? ' quer' : '');
+  o.innerHTML = `<div class="radbox" style="${quer ? `width:${bw}px;height:100%` : `width:100%;height:${bh}px`}"><div class="flaeche"><canvas></canvas><i class="ring"></i></div><p>Zeichen antippen erklärt es · zwei Finger vergrössern</p></div><aside class="radleg"><div class="info"></div><div class="liste"></div></aside><button class="zu" aria-label="Schliessen">✕</button>`;
   document.body.appendChild(o);
-  const c = o.querySelector('canvas'), S = Math.floor(Math.min(innerWidth, innerHeight) * .96);
-  const q = Math.min(3200, S * (devicePixelRatio || 1) * 3) / S;
+  const box = o.querySelector('.radbox'), fl = o.querySelector('.flaeche'), c = o.querySelector('canvas'), ring = o.querySelector('.ring'), info = o.querySelector('.info'), liste = o.querySelector('.liste'), leg = o.querySelector('.radleg');
+  const q = Math.min(3200, S * (devicePixelRatio || 1) * 3) / S; let ZI = [];
   c.width = c.height = Math.round(S * q); c.style.width = c.style.height = S + 'px';
-  const x = c.getContext('2d'); x.scale(q, q); BB.schriften().then(() => { x.clearRect(0, 0, S, S); BB.rad(x, S / 2, S / 2, S * .455, r, false); });
+  const x = c.getContext('2d'); x.scale(q, q); BB.schriften().then(() => { x.clearRect(0, 0, S, S); ZI = BB.rad(x, S / 2, S / 2, S * .455, r, false) || []; });
+  // ---- Texte ----
+  const gl = (w, k = '') => `<svg viewBox="0 0 24 24" class="gl ${k}"><path d="${w}"/></svg>`, gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const ART = {konjunktion: ['Konjunktion', 0], sextil: ['Sextil', 60], quadrat: ['Quadrat', 90], trigon: ['Trigon', 120], opposition: ['Opposition', 180]};
+  const ohne = p => !r.e.zeit && p.p === 'mond', ort = l => `${W.ZEICHEN[BG.zeichen(l)].n} ${BG.gradText(l)}`, pn = p => W.PLANET[p].n;
+  const zeile = (k, inhalt, d) => `<button class="zl" data-k="${k}">${inhalt}</button>`;
+  const planetText = p => {
+    const P = r.P.find(v => v.p === p), z = W.ZEICHEN[P.z], A = r.aspekte.filter(s => s.a === p || s.b === p);
+    return `<div class="kopf">${gl(W.PLANET[p].w)}<div><b>${pn(p)}</b><span>${W.PLANET[p].thema}</span></div></div>
+      <p class="wo">steht ${z.im}${ohne(P) ? '' : ' auf ' + BG.gradText(P.l)}${P.haus ? `, im ${P.haus}. Haus` : ''}${P.rueck ? ' · rückläufig' : ''}</p>
+      <p>${W.PLANETLANG[p]}</p><p>${gross(z.im)} heisst das: ${z.wort}.${p === 'sonne' ? ' Darum ist dein Sternzeichen ' + z.n + '.' : p === 'mond' ? ' Darum ist dein Mondzeichen ' + z.n + '.' : ''}</p>
+      ${P.haus ? `<p><b>${P.haus}. Haus, ${W.HAUS[P.haus - 1]}:</b> ${W.HAUSLANG[P.haus - 1]}</p>` : ''}
+      ${P.rueck ? '<p><b>Rückläufig:</b> Von der Erde aus scheint der Planet gerade rückwärts zu wandern, weil die Erde ihn auf ihrer Bahn überholt. Seine Kraft wirkt dann eher nach innen.</p>' : ''}
+      ${A.length ? `<p class="unter">Aspekte: Winkel zu anderen Planeten</p><ul>${A.map(s => `<li><i class="asp ${s.art}"></i>mit ${pn(s.a === p ? s.b : s.a)}: ${W.ASPEKT[s.art][0]} <small>${ART[s.art][0]} ${ART[s.art][1]}°</small></li>`).join('')}</ul>` : ''}`;
+  };
+  const zeichenText = i => {
+    const z = W.ZEICHEN[i], el = W.ELEMENT[i % 4], kr = W.KREUZ[i % 3], da = r.P.filter(v => v.z === i && !ohne(v)).map(v => pn(v.p));
+    if (r.az === i) da.push('Aszendent'); if (r.mz === i) da.push('Himmelsmitte');
+    return `<div class="kopf">${gl(z.w, 'el' + i % 4)}<div><b>${z.n}</b><span>${z.ab}</span></div></div>
+      <p><b>Element ${el.n}:</b> ${el.t}. Die Farbe im Ring zeigt das Element.</p><p><b>${gross(kr[0])}:</b> ${kr[1]}</p>
+      <p><b>Herrscher:</b> ${z.herr} · <b>Typisch:</b> ${z.wort}</p>${da.length ? `<p class="wo">In deinem Horoskop hier: ${da.join(', ')}</p>` : ''}`;
+  };
+  const hausText = i => { const da = r.P.filter(v => v.haus === i + 1).map(v => pn(v.p));
+    return `<div class="kopf"><em class="nr">${i + 1}</em><div><b>${i + 1}. Haus</b><span>${W.HAUS[i]}</span></div></div><p>${W.HAUSLANG[i]}</p>
+      <p class="wo">beginnt bei ${ort(r.spitzen[i])}${da.length ? ` · hier stehen: ${da.join(', ')}` : ' · hier steht kein Planet'}</p>
+      <p class="leise">Die Häuser teilen den Himmel über dem Geburtsort in zwölf Lebensbereiche (nach Koch). Sie hängen von Uhrzeit und Ort ab.</p>`; };
+  const achsText = n => { const l = {AC: r.asc, DC: r.asc + 180, MC: r.mc, IC: r.mc + 180}[n], [na, tx] = W.ACHSE[n];
+    return `<div class="kopf"><em class="nr">${n}</em><div><b>${na}</b><span>${ort(l)}</span></div></div><p>${tx}</p>`; };
+  const aspText = s => `<div class="kopf"><i class="asp gross ${s.art}"></i><div><b>${ART[s.art][0]} · ${ART[s.art][1]}°</b><span>${pn(s.a)} und ${pn(s.b)}</span></div></div>
+    <p>${pn(s.a)} und ${pn(s.b)} ${W.ASPEKT[s.art][0]}. Im Tierkreis stehen sie ${abst(s).toFixed(1).replace(".", ",")}° auseinander, nahe bei ${ART[s.art][1]}°.</p>
+    <p class="leise">${/quadrat|opp/.test(s.art) ? 'Rote Linien zeigen Spannung: Da reibt sich etwas, das gibt aber auch Antrieb.' : 'Blaue Linien zeigen Harmonie: Da arbeiten zwei Kräfte gut zusammen. Gestrichelt ist das schwächere Sextil.'}</p>`;
+  const abst = s => { const la = r.P.find(v => v.p === s.a).l, lb = r.P.find(v => v.p === s.b).l; return Math.abs(((lb - la) % 360 + 540) % 360 - 180); };
+  const TEXT = {planet: z => planetText(z.p), zeichen: z => zeichenText(z.i), haus: z => hausText(z.i), achse: z => achsText(z.n), aspekt: z => aspText(z.s)};
+  const zeig = z => {
+    info.innerHTML = TEXT[z.t](z) + '<button class="pille alle">Zur ganzen Legende</button>'; info.classList.add('an'); leg.scrollTop = 0;
+    info.querySelector('.alle').onclick = () => { ton.knopf(); leer(); };
+    if (z.t === 'aspekt') ring.style.display = 'none';
+    else { const rr = Math.max(z.r * 1.25, 16); Object.assign(ring.style, {display: 'block', left: z.x - rr + 'px', top: z.y - rr + 'px', width: 2 * rr + 'px', height: 2 * rr + 'px'}); }
+  };
+  const leer = () => { info.innerHTML = '<p class="hinweis">Tippe auf ein Zeichen im Rad oder auf eine Zeile hier.</p>'; info.classList.remove('an'); ring.style.display = 'none'; };
+  // ---- Legende ----
+  const ziel = (t, k) => ZI.find(z => z.t === t && (t === 'planet' ? z.p === k : t === 'achse' ? z.n === k : z.i === k)) || {t, p: k, i: k, n: k, x: -999, y: -999, r: 0};
+  liste.innerHTML = `<h3>Planeten</h3>${r.P.map(p => zeile('planet:' + p.p, `${gl(W.PLANET[p.p].w)}<b>${pn(p.p)}</b><span>${ohne(p) ? W.ZEICHEN[p.z].n + ' (Zeit fehlt)' : ort(p.l)}${p.rueck ? ' R' : ''}</span><small>${p.haus ? p.haus + '. Haus' : ''}</small>`)).join('')}
+    ${r.spitzen ? `<h3>Achsen</h3>${['AC', 'MC', 'DC', 'IC'].map(n => zeile('achse:' + n, `<em class="nr">${n}</em><b>${W.ACHSE[n][0]}</b><span>${ort({AC: r.asc, DC: r.asc + 180, MC: r.mc, IC: r.mc + 180}[n])}</span>`)).join('')}` : ''}
+    <h3>Tierkreis (äusserer Ring)</h3><div class="zgitter">${W.ZEICHEN.map((z, i) => `<button class="zl" data-k="zeichen:${i}">${gl(z.w, 'el' + i % 4)}<span>${z.n}</span></button>`).join('')}</div>
+    <div class="farben">${W.ELEMENT.map((e, i) => `<span><i class="f${i}"></i>${e.n}</span>`).join('')}</div>
+    <h3>Linien in der Mitte</h3><p class="lin"><i class="asp quadrat"></i>rot: Spannung (Quadrat 90°, Opposition 180°)</p><p class="lin"><i class="asp trigon"></i>blau: Harmonie (Trigon 120°)</p><p class="lin"><i class="asp sextil"></i>blau gestrichelt: leichte Harmonie (Sextil 60°)</p>
+    <p class="leise">Die kleinen Zahlen neben den Planeten sind die Grade im Zeichen (0 bis 29). Ein Zeichen hat 30 Grad, ein Grad 60 Minuten (′).</p>
+    ${r.spitzen ? `<h3>Häuser (Zahlen innen)</h3>${W.HAUS.map((h, i) => zeile('haus:' + i, `<em class="nr">${i + 1}</em><b>${h}</b><span>ab ${ort(r.spitzen[i])}</span>`)).join('')}` : '<p class="leise">Für Häuser, Aszendent und Himmelsmitte braucht es die Uhrzeit der Geburt.</p>'}`;
+  liste.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { ton.knopf(); const [t, k] = b.dataset.k.split(':'); zeig(ziel(t, t === 'zeichen' || t === 'haus' ? +k : k)); }; });
+  leer();
+  // ---- Zoom und Antippen ----
   let z = 1, tx = 0, ty = 0, vorher = null, tipp = 0, bewegt = 0; const P = new Map();
-  const setz = (glatt) => { z = Math.max(1, Math.min(4, z)); const m = S * (z - 1) / 2;tx = Math.max(-m, Math.min(m, tx)); ty = Math.max(-m, Math.min(m, ty)); c.style.transition = glatt ? 'transform .25s ease' : 'none'; c.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; };
-  const mitte = e => ({x: e.clientX - innerWidth / 2, y: e.clientY - innerHeight / 2});
+  const setz = (glatt) => { z = Math.max(1, Math.min(4, z)); const m = S * (z - 1) / 2; tx = Math.max(-m, Math.min(m, tx)); ty = Math.max(-m, Math.min(m, ty)); fl.style.transition = glatt ? 'transform .25s ease' : 'none'; fl.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; ring.style.borderWidth = 2.5 / z + 'px'; };
+  const mitte = e => { const b = box.getBoundingClientRect(); return {x: e.clientX - b.left - b.width / 2, y: e.clientY - b.top - b.height / 2}; };
   const zoomUm = (p, z2) => { z2 = Math.max(1, Math.min(4, z2)); tx = p.x - (p.x - tx) * z2 / z; ty = p.y - (p.y - ty) * z2 / z; z = z2; };
   const lage = () => { const a = [...P.values()]; if (a.length < 2) return null; return {d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), p: {x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2}}; };
+  const treffer = p => {
+    const cx = (p.x - tx) / z + S / 2, cy = (p.y - ty) / z + S / 2; let best = null, bd = 0;
+    for (const t of ZI) { if (t.t === 'aspekt') continue; const d = Math.hypot(cx - t.x, cy - t.y) / Math.max(t.r, 20 / z); if (d < 1 && (!best || d < bd)) { best = t; bd = d; } }
+    if (best) return best;
+    for (const t of ZI) { if (t.t !== 'aspekt') continue; const vx = t.x2 - t.x1, vy = t.y2 - t.y1, k = Math.max(0, Math.min(1, ((cx - t.x1) * vx + (cy - t.y1) * vy) / (vx * vx + vy * vy))), d = Math.hypot(cx - t.x1 - k * vx, cy - t.y1 - k * vy); if (d < 12 / z && (!best || d < bd)) { best = t; bd = d; } }
+    return best;
+  };
   const zu = () => { removeEventListener('keydown', taste, true); o.classList.add('weg'); setTimeout(() => o.remove(), 220); };
   const taste = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); zu(); } };
   addEventListener('keydown', taste, true);
   o.querySelector('.zu').onclick = e => { e.stopPropagation(); ton.knopf(); zu(); };
-  o.addEventListener('pointerdown', e => { if (e.target.closest('.zu')) return; o.setPointerCapture(e.pointerId); P.set(e.pointerId, mitte(e)); vorher = lage(); bewegt = 0; });
-  o.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const alt = P.get(e.pointerId), neu = mitte(e); P.set(e.pointerId, neu); bewegt += Math.hypot(neu.x - alt.x, neu.y - alt.y);
+  box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); P.set(e.pointerId, mitte(e)); vorher = lage(); bewegt = 0; });
+  box.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const alt = P.get(e.pointerId), neu = mitte(e); P.set(e.pointerId, neu); bewegt += Math.hypot(neu.x - alt.x, neu.y - alt.y);
     const l = lage(); if (l && vorher) { zoomUm(l.p, z * l.d / vorher.d); tx += l.p.x - vorher.p.x; ty += l.p.y - vorher.p.y; vorher = l; setz(); }
     else if (P.size === 1 && z > 1) { tx += neu.x - alt.x; ty += neu.y - alt.y; setz(); } });
   const los = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); vorher = lage();
     if (e.type !== 'pointerup' || P.size || bewegt > 12) return;
     const jetzt = performance.now();
     if (jetzt - tipp < 320) { tipp = 0; zoomUm(p, z > 1.2 ? 1 : 2.5); if (z === 1) tx = ty = 0; setz(true); return; }
-    tipp = jetzt; const ausserhalb = Math.hypot(p.x - tx, p.y - ty) > S * z * .5;
+    tipp = jetzt; const t = treffer(p);
+    if (t) { ton.knopf(); zeig(t); return; }
+    const ausserhalb = Math.hypot(p.x - tx, p.y - ty) > S * z * .5;
     if (ausserhalb && z === 1) setTimeout(() => { if (tipp === jetzt) zu(); }, 330); };
-  o.addEventListener('pointerup', los); o.addEventListener('pointercancel', los);
-  o.addEventListener('wheel', e => { e.preventDefault(); zoomUm(mitte(e), z * Math.exp(-e.deltaY / 300)); if (z === 1) tx = ty = 0; setz(); }, {passive: false});
+  box.addEventListener('pointerup', los); box.addEventListener('pointercancel', los);
+  box.addEventListener('wheel', e => { e.preventDefault(); zoomUm(mitte(e), z * Math.exp(-e.deltaY / 300)); if (z === 1) tx = ty = 0; setz(); }, {passive: false});
+  window.__rad = {treffer: (px, py) => treffer({x: px, y: py}), ziele: () => ZI, S};
 }
 async function blattZeigen(r) {
   let o = $('#vorschau'); if (o) o.remove(); o = document.createElement('div'); o.id = 'vorschau'; o.innerHTML = `<header><b>Dein Blatt</b><button class="rund" data-v="zu" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="seiten"><p>Dein Blatt wird gezeichnet …</p></div><footer></footer>`; body.appendChild(o); requestAnimationFrame(() => o.classList.add('an'));

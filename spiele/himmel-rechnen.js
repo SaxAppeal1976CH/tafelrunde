@@ -5,7 +5,21 @@
 const R = Math.PI / 180, AE = 149597870.7, RE = 6378.137; // km
 const tage = ms => ms / 864e5 - 10957.5, ms = d => (d + 10957.5) * 864e5;
 const norm = w => ((w % 360) + 360) % 360, pm = w => { w = norm(w); return w > 180 ? w - 360 : w; };
-const DT = 71 / 86400; // Erdrotation gegen Atomzeit
+// Erdrotation gegen Atomzeit (ΔT in Sekunden): Espenak & Meeus, ab 2005 gemessene Werte, danach langsam steigend
+function deltaT(d) {
+  const y = 2000 + d / 365.25;
+  if (y < 1860) { const u = (y - 1820) / 100; return -20 + 32 * u * u; }
+  if (y < 1900) { const t = y - 1860; return 7.62 + .5737 * t - .251754 * t * t + .01680668 * t ** 3 - .0004473624 * t ** 4 + t ** 5 / 233174; }
+  if (y < 1920) { const t = y - 1900; return -2.79 + 1.494119 * t - .0598939 * t * t + .0061966 * t ** 3 - .000197 * t ** 4; }
+  if (y < 1941) { const t = y - 1920; return 21.2 + .84493 * t - .0761 * t * t + .0020936 * t ** 3; }
+  if (y < 1961) { const t = y - 1950; return 29.07 + .407 * t - t * t / 233 + t ** 3 / 2547; }
+  if (y < 1986) { const t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718; }
+  if (y < 2005) { const t = y - 2000; return 63.86 + .3345 * t - .060374 * t * t + .0017275 * t ** 3 + .000651814 * t ** 4 + .00002373599 * t ** 5; }
+  const M = [[2005, 64.69], [2010, 66.07], [2015, 67.64], [2020, 69.36], [2025, 69.2]];
+  if (y < 2025) { let i = 0; while (M[i + 1][0] < y) i++; const [a, b] = M[i], [c, e] = M[i + 1]; return b + (e - b) * (y - a) / (c - a); }
+  return 69.2 + .25 * (y - 2025);
+}
+const DT = d => deltaT(d) / 86400;
 
 // a, e, i, L, Perihel, Knoten + Änderung pro Jahrhundert
 const EL = {
@@ -19,7 +33,7 @@ const EL = {
   neptun: [[30.06992276, .00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574], [2.6291e-4, 5.105e-5, 3.5372e-4, 218.45945325, -.32241464, -.00508664]]
 };
 const NAMEN = Object.keys(EL);
-function elemente(p, d) { const T = (d + DT) / 36525, [a, b] = EL[p]; return a.map((v, i) => v + b[i] * T); }
+function elemente(p, d) { const T = (d + DT(d)) / 36525, [a, b] = EL[p]; return a.map((v, i) => v + b[i] * T); }
 function ausElementen([a, e, i, L, w, O], E) {
   const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E), o = (w - O) * R; i *= R; O *= R;
   const co = Math.cos(o), so = Math.sin(o), cO = Math.cos(O), sO = Math.sin(O), ci = Math.cos(i), si = Math.sin(i);
@@ -47,7 +61,7 @@ const BB = [[0, 0, 0, 1, 5128122], [0, 0, 1, 1, 280602], [0, 0, 1, -1, 277693], 
   [0, 1, -1, 1, -1565], [1, 0, 0, 1, -1491], [0, 1, 1, 1, -1475], [0, 1, 1, -1, -1410], [0, 1, 0, -1, -1344], [1, 0, 0, -1, -1335], [0, 0, 3, 1, 1107], [4, 0, 0, -1, 1021]];
 // Mond von der Erde aus: Länge (J2000) und Breite in Grad, Abstand in km, Vektor in km
 function mond(d) {
-  const T = (d + DT) / 36525, E1 = 1 - .002516 * T;
+  const T = (d + DT(d)) / 36525, E1 = 1 - .002516 * T;
   const L = 218.3164477 + 481267.88123421 * T - .0015786 * T * T, D = (297.8501921 + 445267.1114034 * T - .0018819 * T * T) * R, M = (357.5291092 + 35999.0502909 * T) * R,
     Q = (134.9633964 + 477198.8675055 * T + .0087414 * T * T) * R, F = (93.272095 + 483202.0175233 * T - .0036539 * T * T) * R;
   let l = 0, r = 0, b = 0;
@@ -201,5 +215,5 @@ function ereignisse(a, b) {
   return r.filter(x => x.art !== 'vollmond').concat(Object.values(jahr).map(x => Object.assign(x, {art: 'supermond'}))).sort((x, y) => x.d - y.d);
 }
 
-window.Himmel = {tage, ms, NAMEN, HELLE, AE, RE, planet, phase, bahn, elemente, ausElementen, kepler, mond, geo, elongation, laenge, breite, winkel, sternbild, BILDER, achsen, pol, hoehe, richtung, nacht, mittagVor, mondphase, schatten, bedeckung, schweiz, erdschatten, ereignisse, eklip, aequat, norm, pm, len, ACHSE};
+window.Himmel = {deltaT, tage, ms, NAMEN, HELLE, AE, RE, planet, phase, bahn, elemente, ausElementen, kepler, mond, geo, elongation, laenge, breite, winkel, sternbild, BILDER, achsen, pol, hoehe, richtung, nacht, mittagVor, mondphase, schatten, bedeckung, schweiz, erdschatten, ereignisse, eklip, aequat, norm, pm, len, ACHSE};
 })();

@@ -19,18 +19,56 @@ function sommerzeit(zone, ms) { const j = new Date(ms).getUTCFullYear(), a = ver
 // ---------- Längen im Tierkreis (Frühlingspunkt des Datums) ----------
 const PLUTO = [[39.48211675, .2488273, 17.14001206, 238.92903833, 224.06891629, 110.30393684], [-3.1596e-4, 5.17e-5, 4.818e-5, 145.20780515, -.04062942, -.01183482]];
 function pluto(d) { const T = d / 36525, el = PLUTO[0].map((v, i) => v + PLUTO[1][i] * T); return H.ausElementen(el, H.kepler((el[3] - el[4]) * R, el[1])); }
+// Genaue Bahnen aus JPL Horizons (bahnen-daten.js): Jupiter bis Pluto, Chiron, Asteroiden, Kuipergürtel.
+// Elemente vom nächsten Zeitpunkt der Tabelle, dann Kepler-Bewegung bis zum gesuchten Moment.
+const BD = {};
+function bd(n) {
+  if (n in BD) return BD[n]; const x = window.BahnDaten && window.BahnDaten[n];
+  return BD[n] = x ? {t0: x[0], s: x[1], z: x[2].split('|').map(r => r.split(',').map(Number))} : null;
+}
+function bahnVek(n, d) {
+  const b = bd(n); if (!b) return null; const t = d + H.deltaT(d) / 86400, k = Math.max(0, Math.min(b.z.length - 1, Math.round((t - b.t0) / b.s)));
+  const [a, e, i, O, w, M0, nn] = b.z[k], E = H.kepler((M0 + nn * (t - b.t0 - k * b.s)) * R, e);
+  const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)), r = a * (1 - e * Math.cos(E)), u = w * R + nu, o = O * R, ii = i * R;
+  return [r * (Math.cos(o) * Math.cos(u) - Math.sin(o) * Math.sin(u) * Math.cos(ii)), r * (Math.sin(o) * Math.cos(u) + Math.cos(o) * Math.sin(u) * Math.cos(ii)), r * Math.sin(u) * Math.sin(ii)];
+}
 function geoP(p, d) {
+  if (bd(p)) { const e = H.planet('erde', d), f = t => bahnVek(p, t).map((x, i) => x - e[i]), v = f(d); return f(d - H.len(v) * .0057755); }
   if (p !== 'pluto') return H.geo(p, d);
   const e = H.planet('erde', d), f = t => pluto(t).map((x, i) => x - e[i]), v = f(d); return f(d - H.len(v) * .0057755);
 }
+// Mondknoten (wahrer, Meeus Kap. 47) und Lilith (mittlerer Mondapogäum), bezogen auf den Frühlingspunkt des Datums
+function mondGrund(d) {
+  const T = (d + H.deltaT(d) / 86400) / 36525;
+  return {T, om: 125.04452 - 1934.136261 * T + .0020708 * T * T + T * T * T / 450000, D: 297.8501921 + 445267.1114034 * T - .0018819 * T * T, M: 357.5291092 + 35999.0502909 * T, Mm: 134.9633964 + 477198.8675055 * T + .0087414 * T * T, F: 93.272095 + 483202.0175233 * T - .0036539 * T * T};
+}
+function knoten(d) { const {om, D, M, Mm, F} = mondGrund(d); return norm(om - 1.4979 * Math.sin(2 * (D - F) * R) - .15 * Math.sin(M * R) - .1226 * Math.sin(2 * D * R) + .1176 * Math.sin(2 * F * R) - .0801 * Math.sin(2 * (Mm - F) * R)); }
+function lilith(d) { const {T} = mondGrund(d); return norm(83.3532465 + 4069.0137287 * T - .01032 * T * T - T * T * T / 80053 + 180); }
+// Fixsterne und galaktische Punkte: Ort J2000 (Rektaszension in Stunden, Deklination in Grad) → Länge im Tierkreis des Datums
+const EPS0 = 23.4392911 * R;
+function eklLaenge(ra, de) { const a = ra * 15 * R, b = de * R; return norm(Math.atan2(Math.sin(a) * Math.cos(EPS0) + Math.tan(b) * Math.sin(EPS0), Math.cos(a)) / R); }
+const sternLaenge = (s, d) => norm(eklLaenge(s.ra, s.de) + prae(d));
 const prae = d => 1.39697 * d / 36525;
-function laenge(p, d) { return p === 'mond' ? H.mond(d).datum : norm(H.laenge(geoP(p, d)) + prae(d) - (p === 'sonne' ? .0057 : 0)); }
+// Nutation (Schwanken der Erdachse, Meeus Kap. 22, kurze Form) in Grad
+function nutation(d) {
+  const T = d / 36525, O = (125.04452 - 1934.136261 * T) * R, S2 = 2 * (280.4665 + 36000.7698 * T) * R, M2 = 2 * (218.3165 + 481267.8813 * T) * R;
+  return {psi: (-17.2 * Math.sin(O) - 1.32 * Math.sin(S2) - .23 * Math.sin(M2) + .21 * Math.sin(2 * O)) / 3600, eps: (9.2 * Math.cos(O) + .57 * Math.cos(S2) + .1 * Math.cos(M2) - .09 * Math.cos(2 * O)) / 3600};
+}
+// Scheinbare Länge: Frühlingspunkt des Datums, Nutation, Lichtlaufzeit und Aberration (Bewegung der Erde)
+function laenge(p, d) {
+  const n = nutation(d).psi;
+  if (p === 'mond') return norm(H.mond(d).datum + n);
+  const v = geoP(p, d), l = H.laenge(v) + prae(d);
+  if (p === 'sonne') return norm(l - .0057 + n);
+  const e = H.planet('erde', d), ls = H.laenge([-e[0], -e[1], -e[2]]) + prae(d), b = Math.asin(v[2] / H.len(v));
+  return norm(l + n - .0056932 * Math.cos((ls - l) * R) / Math.cos(b));
+}
 const schiefe = d => (23.4392911 - .0130042 * d / 36525) * R;
 const sternzeit = (d, lon) => norm(280.46061837 + 360.98564736629 * d + lon);
 
 // ---------- Aszendent, Himmelsmitte, Häuser ----------
 function achsen(d, ort) {
-  const q = sternzeit(d, ort.lon), e = schiefe(d), th = q * R, la = ort.lat * R;
+  const n = nutation(d), e = schiefe(d) + n.eps * R, q = norm(sternzeit(d, ort.lon) + n.psi * Math.cos(e)), th = q * R, la = ort.lat * R;
   const mc = norm(Math.atan2(Math.sin(th), Math.cos(th) * Math.cos(e)) / R);
   let asc = norm(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(la) * Math.sin(e))) / R);
   // Der Aszendent liegt immer auf der Ostseite, also in den 180 Grad nach der Himmelsmitte
@@ -128,5 +166,5 @@ function rechne(e) {
 }
 const uhr = (ms, zone) => new Intl.DateTimeFormat('de-CH', {timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(ms));
 
-window.Geburt = {FOLGE, rechne, utVon, versatz, sommerzeit, laenge, achsen, haeuser, ascBei, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
+window.Geburt = {FOLGE, rechne, utVon, versatz, sommerzeit, laenge, nutation, geoP, bahnVek, knoten, lilith, eklLaenge, sternLaenge, prae, achsen, haeuser, ascBei, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
 })();
