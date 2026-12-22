@@ -177,12 +177,21 @@ void main(){ float r=length(vQ); if(r>1.) discard; float s=r/uAnteil/uRand; vec2
    float k2=pow(1./max(s,1.),4.6-2.0*bu-1.2*str)*(.22+.75*str+.55*bu)*(.45+1.10*fs); vec3 n=mix(vec3(1.,.74,.44),vec3(.80,.70,.72),smoothstep(0.,1.6,y))*k2*1.15+vec3(1.,.55,.20)*(exp(-y*26.)*1.1+exp(-y*7.)*.42)+vec3(.55,.40,.36)*.10/(1.+s*s*.5);
    // Saum aus kleinen Flammen
    float fl=.010+.026*pow(rau(vec3(di*46.,uZeit*.35)),2.)+.012*rau(vec3(di*110.,uZeit*.6)); n+=vec3(1.7,.36,.07)*smoothstep(fl,fl*.25,y)*1.1;
-   // Bögen (Protuberanzen): entstehen, wachsen, verblassen
-   if(y<.55) for(int i=0;i<3;i++){ float fi=float(i),T=uZeit/(58.+fi*13.)+fi*.21+.25,m=floor(T),q=T-m,gk=i==0?1.30:i==1?.72:.42; float a=6.2831853*fract((i==0?.33:i==1?.90:.60)+.08*h1(m*7.3+fi*13.7)+.37*m); float x=w-a; x-=6.2831853*floor(x/6.2831853+.5); x*=s;
-     float br=gk*(.085+.060*h1(m*3.1+fi*1.7)),ho=gk*(.115+.085*h1(m*5.7+fi*2.3))*(.40+.60*smoothstep(0.,.45,q)); float an=smoothstep(0.,.10,q)*smoothstep(1.,.78,q); if(abs(x)>br*2.4||y>ho*1.9) continue;
-     vec2 v=vec2(x,y)+(vec2(rau(vec3(x*9.,y*9.,uZeit*.07+fi*5.)),rau(vec3(x*9.+9.,y*9.,uZeit*.07+fi*7.)))-.5)*.045+(vec2(rau(vec3(x*34.,y*34.,uZeit*.12+fi)),rau(vec3(x*34.+5.,y*34.,uZeit*.12+fi)))-.5)*.010; v.x+=(h1(m+fi*4.)-.5)*v.y*.7; vec2 k=vec2(v.x/br,v.y/ho); float e=length(k),th=atan(k.y,k.x);
-     float f1=rau(vec3(th*2.2+fi*3.,e*9.,uZeit*.12+fi*9.)),f2=rau(vec3(th*4.5,e*24.,-uZeit*.16+fi*3.)),f3=rau(vec3(th*7.,e*38.,uZeit*.2+fi)); float fa=f1*.45+f2*.35+f3*.20; float ha=smoothstep(1.22,.96,e)*smoothstep(.34,.82,e); float bo=ha*(.16+1.7*fa*fa*fa+.36*smoothstep(.50,.85,f2))+.07*smoothstep(1.05,.3,e); float fus=1.+1.3*exp(-y*26.);
-     n+=mix(vec3(1.35,.22,.045),vec3(1.9,.86,.30),smoothstep(.35,1.25,bo))*bo*an*fus*1.25+vec3(1.,.25,.06)*exp(-pow((e-.90)/.45,2.))*.17*an; }
+   // Bögen (Protuberanzen): entstehen, wachsen, verblassen; manche reissen ab und fliegen als Wolke ins All
+   if(y<1.8) for(int i=0;i<6;i++){ float fi=float(i),T=uZeit/(34.+fi*8.)+fi*.17+.25,m=floor(T),q=T-m,gk=i==0?1.55:i==1?1.05:i==2?.62:i==3?1.25:i==4?.80:.50;
+     float a=6.2831853*fract((i==0?.33:i==1?.90:i==2?.60:i==3?.12:i==4?.47:.75)+.08*h1(m*7.3+fi*13.7)+.37*m); float x=w-a; x-=6.2831853*floor(x/6.2831853+.5); x*=s;
+     float er=step(.45,h1(m*11.7+fi*3.1))*step(fi,3.5),hoch=er*pow(smoothstep(.42,1.,q),1.5)*(.95+.6*h1(m+fi*2.)),gw=1.+hoch*1.6;
+     float br=gk*(.085+.060*h1(m*3.1+fi*1.7))*gw,ho=gk*(.17+.12*h1(m*5.7+fi*2.3))*(.40+.60*smoothstep(0.,.45,q))*gw; float an=smoothstep(0.,.10,q)*smoothstep(1.,.80,q)*(1.-.5*smoothstep(.2,1.5,hoch)),yy=y-hoch;
+     if(abs(x)>br*2.4||yy>ho*1.9||yy<-ho*1.2) continue;
+     vec2 v=vec2(x,yy)+(vec2(rau(vec3(x*9.,y*9.,uZeit*.07+fi*5.)),rau(vec3(x*9.+9.,y*9.,uZeit*.07+fi*7.)))-.5)*.045+(vec2(rau(vec3(x*34.,y*34.,uZeit*.12+fi)),rau(vec3(x*34.+5.,y*34.,uZeit*.12+fi)))-.5)*.010; v.x+=(h1(m+fi*4.)-.5)*max(v.y,0.)*.7; vec2 k=vec2(v.x/br,v.y/ho); float e=length(k),th=atan(k.y,k.x);
+     float f1=rau(vec3(th*2.2+fi*3.,e*9.,uZeit*.12+fi*9.)),f2=rau(vec3(th*4.5,e*24.,-uZeit*.16+fi*3.)),f3=rau(vec3(th*7.,e*38.,uZeit*.2+fi)); float fa=f1*.45+f2*.35+f3*.20; float ha=smoothstep(1.22,.96,e)*smoothstep(.34,.82,e)*(yy<0.?smoothstep(.0,.25,hoch):1.); float bo=ha*(.16+1.7*fa*fa*fa+.36*smoothstep(.50,.85,f2))+.07*smoothstep(1.05,.3,e); float fus=1.+1.3*exp(-y*26.)*(1.-smoothstep(.0,.08,hoch));
+     n+=mix(vec3(1.35,.22,.045),vec3(1.9,.86,.30),smoothstep(.35,1.25,bo))*bo*an*fus*1.6+vec3(1.,.25,.06)*exp(-pow((e-.90)/.45,2.))*.22*an; }
+   // Fontänen: schmale Strahlen schiessen hoch und fallen zurück
+   if(y<.6) for(int j=0;j<4;j++){ float fj=float(j),T=uZeit/(15.+fj*5.)+fj*.31,m=floor(T),q=T-m*1.,q2=q*1.6; if(q2>1.) continue;
+     float a=6.2831853*fract(.21+fj*.29+.41*m+.1*h1(m*5.1+fj)); float x=w-a; x-=6.2831853*floor(x/6.2831853+.5); x*=s;
+     float hj=(.12+.20*h1(m*2.3+fj))*sin(3.14159*q2),wj=.010+.012*h1(m*4.7+fj),xx=x-(h1(m*6.1+fj)-.5)*.6*y; if(abs(xx)>wj*4.||y>hj*1.15) continue;
+     float st=rau(vec3(xx*90.,y*26.-uZeit*1.2,fj*7.)); float kj=exp(-pow(xx/wj,2.))*smoothstep(hj*1.12,hj*.55,y)*(.55+.9*st);
+     n+=mix(vec3(1.45,.28,.05),vec3(1.9,.8,.28),exp(-y*14.))*kj*1.5*smoothstep(0.,.12,q2)*smoothstep(1.,.75,q2); }
    c=mix(c,n*1.35,uNah); }
  c*=rand*uKraft*smoothstep(.965,1.004,s); o=vec4(1.-exp(-c*1.2),0.); }`;
 // Linien: Band mit weichem Rand, p und q in Sonnenkoordinaten (AE) oder direkt in Bildkoordinaten

@@ -171,5 +171,27 @@ function alleEreignisse(H, jetzt) {
   // feste Termine ersetzen den berechneten am gleichen Tag
   return L.filter(x => x.titel || !L.some(y => y.titel && y.art === x.art && Math.abs(y.d - x.d) < 1)).sort((x, y) => x.d - y.d);
 }
-window.SonnenWissen = {K, FOLGE, MONDE, MONDTEXT, LUFT, WASSER, ARTEN, FEST, beschreibe, alleEreignisse};
+// Sonne genauer: Schichten von innen nach aussen, Ausbrüche und Stürme
+const SONNE = {
+  schicht: [
+    ['Kern', '15 Mio. °C', 'Reicht bis zu einem Viertel des Radius. Hier verschmilzt Wasserstoff zu Helium, daraus kommt die ganze Energie. Das Gas ist 13-mal dichter als Blei.', '#fff4cf'],
+    ['Strahlungszone', '7 bis 2 Mio. °C', 'Das Licht prallt hier unzählige Male hin und her. Bis es durch ist, dauert es Zehntausende Jahre.', '#ffbf45'],
+    ['Brodelzone', '2 Mio. bis 5500 °C', 'Die obersten 200\u202F000 km. Heisses Gas steigt auf wie Wasser im Kochtopf, kühlt oben ab und sinkt wieder.', '#e8661a'],
+    ['Oberfläche (Photosphäre)', '5500 °C', 'Nur rund 500 km dick. Von hier kommt das Licht, das wir sehen. Sie besteht aus brodelnden Körnern, jedes etwa 1000 km gross und nur rund 10 Minuten alt.', '#ffcf6a'],
+    ['Chromosphäre', '4000 bis 20\u202F000 °C', 'Eine dünne rote Schicht über der Oberfläche. Man sieht sie nur bei einer totalen Sonnenfinsternis als roten Saum.', '#ff5a3a'],
+    ['Korona', '1 bis 3 Mio. °C', 'Der Strahlenkranz, Millionen Kilometer weit. Warum er so viel heisser ist als die Oberfläche, ist noch nicht ganz geklärt.', '#f4ecdc']
+  ],
+  sturm: [
+    ['Sonnenflecken', 'Dunkle Stellen, an denen starke Magnetfelder die Hitze bremsen. Sie sind rund 1500 °C kühler als ihre Umgebung und oft grösser als die Erde. Über ihnen entstehen die meisten Ausbrüche.'],
+    ['Protuberanzen', 'Riesige Bögen und Fontänen aus glühendem Gas. Sie folgen den Magnetfeldern über den Flecken und werden oft Hunderttausende Kilometer hoch. Darunter hätten viele Erden Platz.'],
+    ['Sonneneruption (Flare)', 'Ein Blitz auf der Sonne: In wenigen Minuten wird so viel Energie frei wie bei Milliarden Wasserstoffbomben. Ihr Röntgenlicht ist nach gut 8 Minuten bei der Erde.'],
+    ['Koronaler Massenauswurf', 'Eine Wolke aus Milliarden Tonnen Gas reisst sich los und rast mit 300 bis 3000 km/s ins All. Bis zur Erde braucht sie meist 1 bis 4 Tage.'],
+    ['Sonnensturm', 'Trifft so eine Wolke die Erde, rüttelt sie an unserem Magnetfeld. Dann leuchten Polarlichter, Funk und GPS stören, Satelliten und Stromnetze können Schaden nehmen. Uns Menschen am Boden schützen Magnetfeld und Lufthülle.'],
+    ['Sonnenwind', 'Auch ohne Ausbruch bläst die Sonne ständig Teilchen ins All, mit rund 400 km/s. Er formt die Schweife der Kometen.'],
+    ['Der 11-Jahre-Takt', 'Etwa alle 11 Jahre hat die Sonne besonders viele Flecken und Ausbrüche. Das letzte Maximum war um 2024 und 2025, das nächste kommt um 2035.']
+  ],
+  beruehmt: [['1859', 'Carrington-Sturm: Polarlichter bis in die Karibik, Telegrafenleitungen sprühten Funken.'], ['1989', 'In Québec (Kanada) fiel für 9 Stunden der Strom aus.'], ['Mai 2024', 'Der stärkste Sonnensturm seit 2003: Polarlichter waren auch über der Schweiz zu sehen.']],
+  sicher: 'Nie mit Feldstecher oder Fernrohr in die Sonne schauen, auch nicht kurz. Das gebündelte Licht zerstört die Netzhaut sofort und für immer. Sicher geht es so: mit einer geprüften Sonnenfinsternis-Brille (nur mit blossem Auge), mit dem Bild der Sonne auf einem Blatt Papier oder an einer Sternwarte mit Sonnenteleskop. Die roten Bögen sieht man nur mit einem besonderen H-Alpha-Sonnenteleskop oder bei einer totalen Sonnenfinsternis. Die nächste in Europa: am 2. August 2027 in Südspanien.'
+};
+window.SonnenWissen = {SONNE, K, FOLGE, MONDE, MONDTEXT, LUFT, WASSER, ARTEN, FEST, beschreibe, alleEreignisse};
 })();

@@ -336,7 +336,7 @@ const balken = t => { const s = t.reduce((a, x) => a + x[1], 0); return `<div cl
 const JA = {ja: ['ja', 'Ja'], nein: ['nein', 'Nein'], spuren: ['spuren', 'Ein wenig'], offen: ['offen2', 'Noch offen']}, frage = (t, [a, x], ueb) => `<div class="frage ${JA[a][0]}"><header><b>${t}</b><em>${ueb || JA[a][1]}</em></header><p>${x}</p></div>`;
 function kmh(v) { const x = v * 3600; return reiz(x > 1e4 ? Math.round(x / 100) * 100 : Math.round(x / 10) * 10); }
 function planetTafel(p, tab = 'brief') {
-  const k = K[p], i = D.FOLGE.indexOf(p), vor = D.FOLGE[(i + D.FOLGE.length - 1) % D.FOLGE.length], nach = D.FOLGE[(i + 1) % D.FOLGE.length], T2 = [['brief', 'Steckbrief'], ['bau', 'Aufbau'], ['leben', 'Wasser & Leben'], ['spez', 'Besonderes']]; if (D.MONDE[p]) T2.push(['monde', D.MONDE[p].length > 1 ? 'Monde' : 'Mond']); if (p === 'erde') T2.push(['luft', 'Luft'], ['arten', 'Arten']);
+  const k = K[p], i = D.FOLGE.indexOf(p), vor = D.FOLGE[(i + D.FOLGE.length - 1) % D.FOLGE.length], nach = D.FOLGE[(i + 1) % D.FOLGE.length], T2 = [['brief', 'Steckbrief'], ['bau', 'Aufbau'], ['leben', 'Wasser & Leben'], ['spez', 'Besonderes']]; if (D.MONDE[p]) T2.push(['monde', D.MONDE[p].length > 1 ? 'Monde' : 'Mond']); if (p === 'erde') T2.push(['luft', 'Luft'], ['arten', 'Arten']); if (p === 'sonne') T2.splice(2, 0, ['sturm', 'Ausbrüche']);
   tafelAuf(`<div class="art">${k.typ}</div><h2>${k.n}</h2><p class="lead">${k.satz}</p><div class="reiter${T2.length === 5 ? ' eng' : ''}">${T2.map(([a, n]) => `<button data-t="${a}">${n}</button>`).join('')}</div><div class="blatt"></div><div class="pfeile"><button class="pille" data-p="${vor}">‹ ${K[vor].n}</button><button class="pille" data-p="${nach}">${K[nach].n} ›</button></div>`, {art: 'planet', p});
   const blatt = $('.blatt', innen);
   const zeig = t => {
@@ -349,7 +349,9 @@ function planetTafel(p, tab = 'brief') {
       if (p !== 'erde') h += `<h3>Wie schwer wärst du dort?</h3><div class="gewicht"><button class="rund" data-g="-5" aria-label="weniger">−</button><div><b id="g1"></b><small>auf der Erde</small></div><div><b id="g2"></b><small>auf ${p === 'sonne' ? 'der Sonne' : p === 'venus' ? 'der Venus' : p === 'mond' ? 'dem Mond' : k.n}</small></div><button class="rund" data-g="5" aria-label="mehr">+</button></div>`;
       if (p === 'sonne' || p === 'uranus') h += `<p class="quelle">${p === 'sonne' ? 'Farben und Flecken sind verstärkt gezeichnet, damit man mehr sieht.' : 'Wolken und Ringe sind verstärkt gezeichnet. In Wirklichkeit sind die Ringe dunkel wie Kohle.'}</p>`;
     } else if (t === 'bau') {
-      h = `${schnitt(k)}<ul class="schichten">${k.schicht.map(s => `<li><i style="background:${s[3]}"></i><div><b>${s[1]}</b><span>${s[2]}</span></div></li>`).join('')}</ul><h3>Woraus ${p === 'sonne' || p === 'venus' || p === 'erde' ? 'sie' : 'er'} besteht</h3>${balken(k.stoff)}<p style="margin-top:8px;color:#b9b2a6;font-size:15px">${k.stoffText}</p>${k.luft ? `<h3>Lufthülle</h3><p>${k.luft}</p>` : ''}`;
+      h = p === 'sonne' ? `${sonnenSchnitt()}<p class="bildtext">Sonne mit herausgeschnittenem Viertel. Die äusseren Schichten sind dicker gezeichnet, als sie sind.</p><ul class="schichten">${D.SONNE.schicht.map(([n, g, x, f]) => `<li><i style="background:${f}"></i><div><b>${n}</b><em>${g}</em><span>${x}</span></div></li>`).join('')}</ul><h3>Woraus sie besteht</h3>${balken(k.stoff)}<p style="margin-top:8px;color:#b9b2a6;font-size:15px">${k.stoffText}</p>` : `${schnitt(k)}<ul class="schichten">${k.schicht.map(s => `<li><i style="background:${s[3]}"></i><div><b>${s[1]}</b><span>${s[2]}</span></div></li>`).join('')}</ul><h3>Woraus ${p === 'sonne' || p === 'venus' || p === 'erde' ? 'sie' : 'er'} besteht</h3>${balken(k.stoff)}<p style="margin-top:8px;color:#b9b2a6;font-size:15px">${k.stoffText}</p>${k.luft ? `<h3>Lufthülle</h3><p>${k.luft}</p>` : ''}`;
+    } else if (t === 'sturm') {
+      const S = D.SONNE; h = `${sturmBild()}<p class="bildtext">Eine Gaswolke fliegt zur Erde. Trifft sie das Magnetfeld, leuchten an den Polen Polarlichter.</p><p>Im grossen Bild siehst du am Rand der Sonne glühende Bögen und Fontänen. Manchmal reisst einer ab und fliegt als Wolke davon.</p><ul class="ausbruch">${S.sturm.map(([n, x]) => `<li><b>${n}</b><span>${x}</span></li>`).join('')}</ul><h3>Berühmte Sonnenstürme</h3><ul class="ausbruch jahre">${S.beruehmt.map(([j, x]) => `<li><b>${j}</b><span>${x}</span></li>`).join('')}</ul><div class="warnung"><b>Achtung, Augen!</b><p>${S.sicher}</p></div>`;
     } else if (t === 'leben') {
       h = frage('Wasser', k.wasser) + frage('Leben', k.leben, k.leben[0] === 'ja' ? 'Ja, überall' : k.leben[0] === 'offen' ? 'Noch offen' : 'Nicht gefunden');
       if (p === 'erde') h += `<h3>Das Wasser der Erde</h3><p>${D.WASSER.text}</p>${balken(D.WASSER.teile)}<h3>${D.WASSER.suess}</h3>${balken(D.WASSER.teile2)}<p style="margin-top:10px">Trinkbar und leicht erreichbar ist also nur ein winziger Teil.</p>`;
@@ -374,6 +376,51 @@ function schnitt(k) {
   S2.forEach((s, i) => { const r = Math.max(s[0] * R, 3); d += `<path d="M${cx} ${cy}V${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z" fill="${s[3]}"/><path d="M${cx} ${cy}V${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z" fill="url(#${id}b)"/>`; });
   const n = k.schicht.length; k.schicht.forEach((s, i) => { const u = i ? k.schicht[i - 1][0] : 0, rm = (u + s[0]) / 2 * R, w = (-78 + i * (60 / Math.max(1, n - 1))) * -1 * Math.PI / 180, y = 34 + (n - 1 - i) * 33, a = .30 + (n - 1 - i) * .02, x1 = cx + Math.cos(.62 + i * .06) * rm, y1 = cy - Math.sin(.62 + i * .06) * rm; t += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L244 ${y}H254" stroke="#f4e6c8" stroke-opacity=".75" stroke-width="1.1"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.6" fill="#fff6dc" stroke="none"/><text x="260" y="${y + 6}" fill="#f8f1e2" stroke="none" font-size="17.5" font-family="Jost">${s[1]}</text>`; });
   return `<svg class="schnitt" viewBox="0 0 470 262"><defs><radialGradient id="${id}a" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#02030a" stop-opacity=".85"/></radialGradient><radialGradient id="${id}b" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="${k.farbe}" stroke="none"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}a)" stroke="none"/><g stroke="none">${d}</g>${t}</svg>`;
+}
+
+// Sonne im Querschnitt: Kern, Strahlungszone (Zickzack des Lichts), Brodelzone (Kreisläufe), Oberfläche, Chromosphäre, Korona, Protuberanz
+function sonnenSchnitt() {
+  const cx = 156, cy = 152, R = 106, P = (r, g) => [cx + r * Math.sin(g * Math.PI / 180), cy - r * Math.cos(g * Math.PI / 180)], f = v => v.map(z => z.toFixed(1)).join(' ');
+  const keil = r => `M${cx} ${cy}V${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z`;
+  let weg = `M${f(P(14, 40))}`; for (let i = 1; i <= 16; i++) { const r = 14 + i * 4.1, g = 40 + Math.sin(i * 2.3) * 16 + (i % 2 ? 9 : -9); weg += ` L${f(P(r, g))}`; }
+  const zelle = g => { const [x, y] = P(97, g); return `<g class="brodel" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"><path d="M${(x - 8).toFixed(1)} ${y.toFixed(1)}a8 8 0 1 1 8 8" stroke="#fff3d0" stroke-width="1.6" fill="none" stroke-opacity=".85"/><path d="M${(x - 0.5).toFixed(1)} ${(y + 4.6).toFixed(1)}l3 3.400-3.600 2.200" stroke="#fff3d0" stroke-width="1.6" fill="none" stroke-opacity=".85"/></g>`; };
+  const [a1x, a1y] = P(R + 1, 125), [a2x, a2y] = P(R + 1, 145), [b1x, b1y] = P(R + 52, 122), [b2x, b2y] = P(R + 52, 148), spx = .125 * (a1x + a2x) + .375 * (b1x + b2x), spy = .125 * (a1y + a2y) + .375 * (b1y + b2y);
+  const L = [['Kern', '15 Mio. °C', P(12, 45)], ['Strahlungszone', '7–2 Mio. °C', P(56, 30)], ['Brodelzone', 'bis 5500 °C', P(100, 72)], ['Oberfläche', '5500 °C', P(R - 2, 99)], ['Chromosphäre', 'bis 20\u202F000 °C', P(R + 1.6, 106)], ['Korona', '1–3 Mio. °C', P(R + 24, 113)], ['Protuberanz', 'glühendes Gas', [spx, spy]]];
+  const marke = L.map(([n, g, [x, y]], i) => { const ty = 26 + i * 37; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L292 ${ty - 5}H300" stroke="#f4e6c8" stroke-opacity=".6" stroke-width="1" fill="none"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.500" fill="#fff6dc" stroke="none"/><text x="306" y="${ty}" stroke="none" fill="#f8f1e2" font-size="16" font-weight="600" font-family="Jost">${n}</text><text x="306" y="${ty + 15}" stroke="none" fill="#e6c483" font-size="12.500" font-family="Jost">${g}</text>`; }).join('');
+  return `<svg class="schnitt sonnenschnitt" viewBox="0 0 470 300"><defs>
+<radialGradient id="ssKor" cx="${cx}" cy="${cy}" r="${R * 1.45}" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#ffd38a" stop-opacity=".55"/><stop offset=".78" stop-color="#ffb35a" stop-opacity=".16"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+<radialGradient id="ssOb" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".75" stop-color="#ffb13d"/><stop offset="1" stop-color="#e8741c"/></radialGradient>
+<radialGradient id="ssKe" cx="${cx}" cy="${cy}" r="${R * .25}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff0b8"/></radialGradient>
+<pattern id="ssKorn" width="7" height="7" patternUnits="userSpaceOnUse"><ellipse cx="3.500" cy="3.500" rx="2.600" ry="2.200" fill="#fff6c8" fill-opacity=".22" stroke="none"/></pattern></defs>
+<circle cx="${cx}" cy="${cy}" r="${R * 1.45}" fill="url(#ssKor)" stroke="none"/>
+<path class="prot" d="M${a1x.toFixed(1)} ${a1y.toFixed(1)}C${b1x.toFixed(1)} ${b1y.toFixed(1)} ${b2x.toFixed(1)} ${b2y.toFixed(1)} ${a2x.toFixed(1)} ${a2y.toFixed(1)}" stroke="#ff6a3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="${cx}" cy="${cy}" r="${R + 1.6}" fill="none" stroke="#ff5a3a" stroke-width="3.200"/>
+<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#ssOb)" stroke="none"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#ssKorn)" stroke="none"/>
+<circle cx="${cx - 52}" cy="${cy + 40}" r="6" fill="#6a3210" stroke="none"/><circle cx="${cx - 40}" cy="${cy + 46}" r="3.500" fill="#6a3210" stroke="none"/>
+<path d="${keil(R)}" fill="#e8661a" stroke="none"/><path d="${keil(R * .7)}" fill="#ffbf45" stroke="none"/><path d="${keil(R * .25)}" fill="url(#ssKe)" stroke="none"/>
+<path class="weg" d="${weg}" stroke="#fff8e0" stroke-width="1.400" fill="none" stroke-linejoin="round"/>
+${[18, 45, 72].map(zelle).join('')}
+<circle class="glut" cx="${cx + 9}" cy="${cy - 9}" r="5" fill="#fff" stroke="none"/>
+${marke}</svg>`;
+}
+// Vom Ausbruch zum Polarlicht: Wolke fliegt zur Erde, Magnetfeld, Polarlicht
+function sturmBild() {
+  const ex = 398, ey = 108;
+  return `<svg class="sturm" viewBox="0 0 470 216"><defs>
+<radialGradient id="stS" cx="-40" cy="108" r="128" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1c0"/><stop offset=".8" stop-color="#ffb13d"/><stop offset=".86" stop-color="#ff8a2a"/><stop offset=".87" stop-color="#ff9d45" stop-opacity=".5"/><stop offset="1" stop-color="#ff9d45" stop-opacity="0"/></radialGradient>
+<radialGradient id="stW" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset=".55" stop-color="#ff8a3a" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="stE" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".6" stop-color="#2f72c4"/><stop offset="1" stop-color="#14305a"/></radialGradient></defs>
+<g class="wind" stroke="#ffcf8a" stroke-opacity=".35" stroke-width="1.200">${[40, 70, 96, 120, 146, 176].map((y, i) => `<line x1="96" y1="${y}" x2="360" y2="${y + (y - 108) * .25}" style="animation-delay:-${i * .37}s"/>`).join('')}</g>
+<circle cx="-40" cy="108" r="128" fill="url(#stS)" stroke="none"/>
+<path d="M84 60C108 36 122 58 98 70" stroke="#ff6a3a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 150c26 4 30 26 6 26" stroke="#ff6a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g class="cme"><ellipse cx="112" cy="104" rx="24" ry="34" fill="url(#stW)" stroke="none"/><path d="M94 82c10-14 30-12 34 6s-6 40-24 36-22-26-10-42z" stroke="#ff7a3a" stroke-width="2.400" fill="none" stroke-opacity=".9"/></g>
+<g class="mag" fill="none" stroke="#8fc4ff" stroke-opacity=".55" stroke-width="1.300">
+<path d="M${ex + 6} 18Q${ex - 74} ${ey} ${ex + 6} 198" stroke-dasharray="3 4" stroke-opacity=".7"/>
+${[16, 26, 38].map(r => `<path d="M${ex} ${ey - r * .9}C${ex - r * 1.3} ${ey - r * .9} ${ex - r * 1.3} ${ey + r * .9} ${ex} ${ey + r * .9}"/><path d="M${ex} ${ey - r * .9}C${ex + r * 2.4} ${ey - r * 1.1} ${ex + r * 3.6} ${ey - r * .4} 470 ${ey - r * .3}M${ex} ${ey + r * .9}C${ex + r * 2.4} ${ey + r * 1.1} ${ex + r * 3.6} ${ey + r * .4} 470 ${ey + r * .3}"/>`).join('')}</g>
+<circle cx="${ex}" cy="${ey}" r="13" fill="url(#stE)" stroke="none"/>
+<g class="polar"><path d="M${ex - 9} ${ey - 13}q9-7 18 0" stroke="#5dff9a" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M${ex - 9} ${ey + 13}q9 7 18 0" stroke="#5dff9a" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M${ex - 7} ${ey - 17}q7-5 14 0" stroke="#ff5a8a" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g font-family="Jost" font-size="14" fill="#f8f1e2" stroke="none"><text x="8" y="206">Sonne</text><text x="150" y="26">Gaswolke, 1 bis 4 Tage unterwegs</text><text x="${ex - 18}" y="${ey + 40}" font-size="13">Erde</text><text x="${ex - 92}" y="206" font-size="13" fill="#8fc4ff">Magnetfeld</text><text x="${ex - 34}" y="${ey - 30}" font-size="13" fill="#5dff9a" class="polar">Polarlicht</text></g>
+<path d="M150 34H330" stroke="#e6c483" stroke-opacity=".6" stroke-width="1.200"/><path d="M324 30l6 4-6 4" stroke="#e6c483" stroke-opacity=".6" stroke-width="1.200" fill="none"/></svg>`;
 }
 
 // ---------- Kalender ----------

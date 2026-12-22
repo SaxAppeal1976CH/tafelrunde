@@ -402,3 +402,34 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .tasten button.weg{flex:1.5;text-transform:none}
 .tasten button.leer{text-transform:none;font-size:16px;color:var(--leise)}
 @media (max-width:640px){.tasten button{height:44px;font-size:17px}.tasten .row{gap:3px}}
+
+.schichten em{font-style:normal;color:var(--gold);font-size:15px;margin-left:8px;white-space:nowrap}
+.bildtext{margin:-4px 0 12px!important;color:#b9b2a6;font-size:14px!important;text-align:center}
+.sonnenschnitt .weg{stroke-dasharray:5 5;animation:ssWeg 2.4s linear infinite}
+@keyframes ssWeg{to{stroke-dashoffset:-30}}
+.sonnenschnitt .brodel{animation:ssDreh 6s linear infinite}
+@keyframes ssDreh{to{transform:rotate(360deg)}}
+.sonnenschnitt .glut{animation:ssGlut 1.6s ease-in-out infinite}
+@keyframes ssGlut{50%{opacity:.35}}
+.sonnenschnitt .prot{filter:drop-shadow(0 0 4px #ff5a2a);animation:ssProt 5s ease-in-out infinite}
+@keyframes ssProt{50%{stroke-width:8;opacity:.8}}
+.sturm{display:block;width:100%;margin:2px 0 10px;border-radius:14px;background:radial-gradient(circle at 20% 50%,#2a1608,#070914 60%)}
+.sturm .cme{transform-box:fill-box;transform-origin:left center;animation:stCme 9s cubic-bezier(.45,0,.75,1) infinite}
+@keyframes stCme{0%{transform:translateX(0) scale(.35);opacity:0}8%{opacity:1}62%{transform:translateX(196px) scale(1.2);opacity:.95}71%{transform:translateX(214px) scale(1.32);opacity:0}100%{transform:translateX(214px) scale(1.32);opacity:0}}
+.sturm .polar{opacity:0;animation:stPolar 9s ease-in-out infinite}
+@keyframes stPolar{0%,63%{opacity:0}71%{opacity:1}92%{opacity:.85}100%{opacity:0}}
+.sturm .mag{transform-box:view-box;transform-origin:398px 108px;animation:stMag 9s ease-in-out infinite}
+@keyframes stMag{0%,60%{transform:none}68%{transform:scaleX(.82)}86%{transform:scaleX(.9)}100%{transform:none}}
+.sturm .wind line{stroke-dasharray:5 22;animation:stWind 1.3s linear infinite}
+@keyframes stWind{to{stroke-dashoffset:-27}}
+.ausbruch{list-style:none;margin:0;padding:0}
+.ausbruch li{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.ausbruch li:first-child{border-top:0}
+.ausbruch b{display:block;font-weight:600;color:#ffe2a8}
+.ausbruch span{display:block;color:#d9d1c2;font-size:16px}
+.ausbruch.jahre li{display:grid;grid-template-columns:84px 1fr;gap:10px}
+.ausbruch.jahre b{color:var(--gold)}
+.warnung{margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:rgba(255,90,60,.1);border:1px solid rgba(255,110,80,.55)}
+.warnung b{color:#ff9a7a;font-size:17px}
+.warnung p{margin:6px 0 0!important;font-size:15.5px}
+@media (prefers-reduced-motion:reduce){.sturm *,.sonnenschnitt *{animation:none!important}.sturm .polar{opacity:1}}
