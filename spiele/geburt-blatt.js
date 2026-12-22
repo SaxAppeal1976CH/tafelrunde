@@ -116,7 +116,10 @@ function seite2(r) {
   const c = document.createElement('canvas'); c.width = BR; c.height = HO; const x = c.getContext('2d'), e = r.e, T = '#1d2140', G = '#96671d', L = '#5d6078', l = 170, br = BR - 2 * l, re = BR - l, enge = [];
   x.fillStyle = '#fffdf7'; x.fillRect(0, 0, BR, HO); x.strokeStyle = 'rgba(168,120,42,.75)'; x.lineWidth = 4; x.strokeRect(92, 92, BR - 184, HO - 184); x.strokeStyle = 'rgba(168,120,42,.35)'; x.lineWidth = 2; x.strokeRect(110, 110, BR - 220, HO - 220);
   const titel = (t, px, y) => text(x, t.toUpperCase(), px, y, '600 35px Jost', G, {sp: 6});
-  text(x, e.name || 'Dein Geburtstag', l, 268, '500 104px Cinzel', T, {max: br}); text(x, `Geboren am ${W.WOCHE[wochentag(e)][0]}, ${datum(e)}${e.zeit ? ' um ' + zeitText(e) : ''} in ${e.ort.name}`, l, 346, '400 48px Jost', L, {max: br}); linie(x, l, 388, re, 388, 'rgba(168,120,42,.6)', 3);
+  const VN = e.name && window.Vornamen ? Vornamen.finde(e.name) : [], hv = VN.length ? 30 : 0; // mit Namensbedeutung rückt der Kopf etwas nach oben
+  text(x, e.name || 'Dein Geburtstag', l, 268 - hv, '500 104px Cinzel', T, {max: br}); text(x, `Geboren am ${W.WOCHE[wochentag(e)][0]}, ${datum(e)}${e.zeit ? ' um ' + zeitText(e) : ''} in ${e.ort.name}`, l, 346 - hv * 1.3, '400 48px Jost', L, {max: br});
+  if (VN.length) { const f = '500 40px Jost', lang = VN.map(q => `${q.name}: ${Vornamen.kurz(q)}`).join('  ·  '), knapp = VN.map(q => `${q.name}: ${q.sinn === 'Herkunft offen' ? 'Bedeutung offen' : `«${q.sinn.replace('vielleicht: ', '')}»`}`).join('  ·  '); x.font = f; text(x, x.measureText(lang).width <= br ? lang : knapp, l, 370, f, G, {max: br}); }
+  linie(x, l, 388 + hv * .2, re, 388 + hv * .2, 'rgba(168,120,42,.6)', 3);
   // Rad und die drei Zeichen
   rad(x, l + 520, 958, 490, r, true); const S = r.P[0], M = r.P[1], K = 1290, KB = re - K, q = r.wechsel || {}, wt = w => `${B.uhr(H.ms(w.d), e.ort.zone)} Uhr`;
   const KA = [], karte = (...a) => KA.push(a), malen = (gr, y, w, ueber, name, t, h) => { kreis(x, K + 62, y + 62, 62, '#fbf1da', G, 3); zeichen(x, w, K + 62, y + 62, 74, T, 1.6); text(x, ueber.toUpperCase(), K + 156, y + 40, '600 31px Jost', G, {sp: 4, max: KB - 156}); text(x, name, K + 156, y + 104, '500 60px Cinzel', T, {max: KB - 156}); const u = absatz(x, t, K, y + 136, KB, gr, T, {h}); enge.push(['karte', u, y + 136 + h + 14]); };

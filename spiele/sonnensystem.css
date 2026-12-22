@@ -446,3 +446,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .pzeichen b.mit{display:inline;color:#ffe2a8;font-weight:600}
 .pzeichen.fix{margin-bottom:6px}
 .radleg .gl.gold{stroke:#ffd27a}
+.vorname{padding:4px 0 18px}
+.vorname+.vorname{border-top:1px solid rgba(255,255,255,.08);padding-top:18px}
+.vorname small{display:block;color:var(--gold);font-size:15px;line-height:1.3}
+.vorname>b{display:block;font:500 36px/1.2 Cinzel,serif;margin:2px 0 4px;overflow-wrap:anywhere}
+.vorname>em{display:block;font-style:normal;font-weight:500;font-size:21px;line-height:1.35;color:#ffe7b3}
+.vorname p{margin:8px 0 0!important}
+.vorname .formen{margin-top:14px}
+.vorname .formen p{margin:2px 0 0!important}
+.buchst{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.buchst span{display:grid;justify-items:center;min-width:36px;padding:6px 4px 5px;border-radius:9px;border:1px solid rgba(230,196,131,.28);background:rgba(230,196,131,.07)}
+.buchst b{font:500 19px/1.2 Cinzel,serif}
+.buchst i{font-style:normal;color:var(--gold);font-size:16px;line-height:1.3}
