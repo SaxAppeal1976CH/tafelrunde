@@ -433,3 +433,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .warnung b{color:#ff9a7a;font-size:17px}
 .warnung p{margin:6px 0 0!important;font-size:15.5px}
 @media (prefers-reduced-motion:reduce){.sturm *,.sonnenschnitt *{animation:none!important}.sturm .polar{opacity:1}}
+
+.pzeichen .nr{font-style:normal;font:600 15px/1 Jost;color:var(--gold);text-align:center;white-space:nowrap}
+.pzeichen.achsen .nr{font-size:13.5px}
+.pzeichen li.gold .zs{color:#ffd27a}
+.pzeichen li.sued .zs{transform:scaleY(-1)}
+.pzeichen.klein li{padding:7px 0}
+.pzeichen.klein small{font-size:14px}
+.pzeichen.klein em{font-size:15px}
+.pzeichen li.fixtr b{color:#ffe2a8}
+.pzeichen li.fixtr .zs{color:#ffd27a;filter:drop-shadow(0 0 5px rgba(255,210,122,.6))}
+.pzeichen b.mit{display:inline;color:#ffe2a8;font-weight:600}
+.pzeichen.fix{margin-bottom:6px}
+.radleg .gl.gold{stroke:#ffd27a}

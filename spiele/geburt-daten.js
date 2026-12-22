@@ -68,7 +68,10 @@ const PLANET = {
   saturn: {n: 'Saturn', thema: 'Ausdauer', w: 'M8 3V16M5 6.500H12M8 11.500C9 9.800 10.500 9 12.300 9 14.800 9 16.500 10.700 16.500 13 16.500 16 13.500 17 13.500 19.300 13.500 20.500 14.300 21 15.300 21 16.300 21 17 20.500 17.300 19.600'},
   uranus: {n: 'Uranus', thema: 'Freiheit', w: 'M12 3V15.500M6 3V12M18 3V12M6 7.500H18M14.500 18A2.500 2.500 0 1 1 9.500 18 2.500 2.500 0 1 1 14.500 18'},
   neptun: {n: 'Neptun', thema: 'Träume', w: 'M12 3V21M5 5C5 11 8 14 12 14S19 11 19 5M8.500 18H15.500'},
-  pluto: {n: 'Pluto', thema: 'Wandel', w: 'M7 21V3H13A4.700 4.700 0 0 1 13 12.400H7M7 21H16'}
+  pluto: {n: 'Pluto', thema: 'Wandel', w: 'M7 21V3H13A4.700 4.700 0 0 1 13 12.400H7M7 21H16'},
+  knoten: {n: 'Mondknoten', thema: 'Lebensaufgabe', w: 'M8.200 16.500C5.200 14.300 4.300 11 5.400 8.200 6.500 5.300 9 3.500 12 3.500S17.500 5.300 18.600 8.200C19.700 11 18.800 14.300 15.800 16.500M10.200 18.500A2.200 2.200 0 1 1 5.800 18.500 2.200 2.200 0 1 1 10.200 18.500M18.200 18.500A2.200 2.200 0 1 1 13.800 18.500 2.200 2.200 0 1 1 18.200 18.500'},
+  lilith: {n: 'Lilith', thema: 'Ursprüngliche Kraft', w: 'M15.500 3A6 6 0 1 0 15.500 14.500 7.200 7.200 0 0 1 15.500 3ZM10.500 15V21.500M7 18.500H14'},
+  chiron: {n: 'Chiron', thema: 'Wunde und Heilung', w: 'M12 3V15.500M12 9.500L17 4.500M12 9.500L17 14.500M15 18.500A3 3 0 1 1 9 18.500 3 3 0 1 1 15 18.500'}
 };
 // Erklärungen für die Legende beim grossen Horoskop-Rad
 const PLANETLANG = {
@@ -81,7 +84,10 @@ const PLANETLANG = {
   saturn: 'Saturn steht für Ausdauer, Regeln und Verantwortung. Wo er steht, lernst du langsam, aber gründlich.',
   uranus: 'Uranus steht für Freiheit, neue Ideen und plötzliche Wechsel. Er braucht 84 Jahre für eine Runde und prägt ganze Jahrgänge.',
   neptun: 'Neptun steht für Träume, Fantasie und Mitgefühl. Er braucht 165 Jahre für eine Runde und prägt eine ganze Generation.',
-  pluto: 'Pluto steht für tiefe Wandlung und innere Kraft. Er braucht 248 Jahre für eine Runde und prägt eine ganze Generation.'
+  pluto: 'Pluto steht für tiefe Wandlung und innere Kraft. Er braucht 248 Jahre für eine Runde und prägt eine ganze Generation.',
+  knoten: 'Der Mondknoten ist kein Himmelskörper. Er ist der Punkt, an dem die Mondbahn die Sonnenbahn von Süden nach Norden kreuzt. Nur in seiner Nähe gibt es Finsternisse. In der Astrologie zeigt er, wohin du wachsen willst. Der Südknoten gegenüber steht für das, was du schon mitbringst.',
+  lilith: 'Lilith, auch Schwarzer Mond genannt, ist der Punkt, an dem die Mondbahn am weitesten von der Erde wegführt. Gerechnet ist der mittlere Punkt. In der Astrologie steht sie für Wildes und Eigenes, das sich nicht zähmen lässt.',
+  chiron: 'Chiron ist ein Brocken aus Eis und Gestein zwischen Saturn und Uranus, 1977 entdeckt. Er braucht rund 50 Jahre für eine Runde. In der Astrologie steht er für eine alte Wunde und die Kraft, daraus zu lernen und anderen zu helfen.'
 };
 const HAUSLANG = [
   'Es beginnt beim Aszendenten und zeigt, wie du auftrittst und Neues anpackst.',
@@ -153,5 +159,51 @@ const WELT = [['Ägypten', 'Africa/Cairo', 'Kairo|30.04|31.24'], ['Äthiopien', 
 WELT.forEach(([l, z, t]) => dazu('welt', l, z, t));
 const ORTGRUPPEN = [['ch', 'Schweiz'], ['nah', 'Nachbarn'], ['eu', 'Europa'], ['welt', 'Welt']];
 
-window.GeburtWissen = {ELEMENT, ZEICHEN, PLANET, PLANETLANG, HAUS, HAUSLANG, ACHSE, KREUZ, ASPEKT, ZAHL, JAHR, TIER, STOFF, MAYA, STEIN, STEINF, BLUME, WOCHE, STERN, sternZu, ORTE, ORTGRUPPEN, ort: id => (id && typeof id === 'object' && isFinite(id.lat) && id.zone) ? id : ORTE.find(o => o.id === id) || ORTE.find(o => o.id === 'Luzern')};
+// Asteroiden und ferne Zwergplaneten: [Name, Gruppe, Tatsache, Deutung]
+const PUNKT = {
+  ceres: ['Ceres', 'a', 'Der grösste Brocken im Asteroidengürtel, 940 km gross, ein Zwergplanet.', 'Fürsorge und Nahrung'],
+  pallas: ['Pallas', 'a', 'Asteroid, 510 km gross, mit stark geneigter Bahn.', 'Klugheit und Weitblick'],
+  juno: ['Juno', 'a', 'Asteroid, rund 250 km gross.', 'Partnerschaft und Treue'],
+  vesta: ['Vesta', 'a', 'Asteroid, 525 km gross, der hellste von allen.', 'Hingabe und inneres Feuer'],
+  eris: ['Eris', 'f', 'Zwergplanet, 2005 entdeckt, fast so gross wie Pluto. Ihretwegen gilt Pluto seit 2006 nicht mehr als Planet.', 'Streit, der die Wahrheit ans Licht bringt'],
+  sedna: ['Sedna', 'f', 'Eine der fernsten bekannten Welten. Eine Runde um die Sonne dauert über 11\u202F000 Jahre.', 'Tiefe Kränkung und Neubeginn'],
+  haumea: ['Haumea', 'f', 'Zwergplanet, dreht sich in knapp 4 Stunden und ist darum länglich wie ein Rugbyball.', 'Fruchtbarkeit und Neuanfang'],
+  makemake: ['Makemake', 'f', 'Zwergplanet, 2005 kurz nach Ostern entdeckt, benannt nach einem Gott der Osterinsel.', 'Schöpferkraft und Natur'],
+  gonggong: ['Gonggong', 'f', 'Rötlicher Zwergplanet, benannt nach einem chinesischen Wassergott.', 'Umbruch, aus dem Neues entsteht'],
+  quaoar: ['Quaoar', 'f', 'Hat einen Ring, obwohl er so klein ist. Benannt nach dem Schöpfer der Tongva in Kalifornien.', 'Ordnung und Schöpfung'],
+  orcus: ['Orcus', 'f', 'Braucht gleich lang für eine Runde wie Pluto, steht aber immer auf der anderen Seite der Sonne.', 'Versprechen und ihre Folgen'],
+  varuna: ['Varuna', 'f', 'Benannt nach einem indischen Gott des Himmels und des Wassers.', 'Ansehen und Weite'],
+  ixion: ['Ixion', 'f', 'Benannt nach einem König aus den griechischen Sagen, der sich zu viel herausnahm.', 'Grenzen überschreiten'],
+  huya: ['Huya', 'f', 'Benannt nach dem Regengott der Wayuu in Südamerika.', 'Erneuerung'],
+  salacia: ['Salacia', 'f', 'Benannt nach der römischen Göttin des Meerwassers.', 'Tiefe Gefühle'],
+  chaos: ['Chaos', 'f', 'Benannt nach dem Urzustand in den griechischen Sagen, aus dem alles entstand.', 'Ursprung und Formloses']
+};
+// Fixsterne und galaktische Punkte: [Name, Rektaszension J2000 (h), Deklination (°), Eigenbewegung RA·cos δ, Dekl. (mas/Jahr), Text, galaktisch]
+const FIXSTERN = [
+  ['Achernar', 1.628568, -57.236753, 87, -38.2, 'Der helle Stern am Ende des Himmelsflusses Eridanus. Überliefert: Erfolg und hohe Ziele.'],
+  ['Acrux', 12.443304, -63.099092, -35.8, -14.9, 'Der hellste Stern im Kreuz des Südens. Überliefert: Sinn für Feierliches und Geheimnisvolles.'],
+  ['Aldebaran', 4.598678, 16.509303, 63.5, -188.9, 'Das rote Auge des Stiers, einer der vier Königssterne. Überliefert: Mut und Ehre, solange man ehrlich bleibt.'],
+  ['Alpha Centauri', 14.660137, -60.833992, -3679.3, 473.7, 'Der nächste Stern, nur 4,4 Lichtjahre entfernt. Überliefert: Freundschaft und Hilfsbereitschaft.'],
+  ['Altair', 19.846389, 8.868322, 536.2, 385.3, 'Der Adler im Sommerdreieck. Überliefert: Kühnheit und schneller Aufstieg.'],
+  ['Antares', 16.490128, -26.432003, -12.1, -23.3, 'Das rote Herz des Skorpions, ein riesiger Stern und einer der vier Königssterne. Überliefert: Leidenschaft und Kampfgeist.'],
+  ['Arcturus', 14.261020, 19.182408, -1093.4, -2000.1, 'Der hellste Stern am Nordhimmel, im Bärenhüter. Überliefert: neue Wege und Wohlstand.'],
+  ['Fomalhaut', 22.960846, -29.622236, 329, -164.7, 'Das Maul des Südlichen Fisches, einer der vier Königssterne. Überliefert: Ideale, Fantasie und Ruhm.'],
+  ['Orionnebel', 5.588139, -5.391111, 0, 0, 'Eine leuchtende Wolke, in der gerade neue Sterne entstehen. Überliefert: Blick ins Verborgene.'],
+  ['Plejaden (Alcyone)', 3.791410, 24.105136, 19.3, -43.7, 'Der hellste Stern des Siebengestirns. Überliefert: Feingefühl und Ehrgeiz.'],
+  ['Polarstern', 2.530303, 89.264108, 44.5, -11.9, 'Er zeigt fast genau nach Norden. Überliefert: Orientierung und Beständigkeit.'],
+  ['Pollux', 7.755264, 28.026200, -626.6, -45.8, 'Der hellere der beiden Zwillinge. Überliefert: Mut und Durchsetzungskraft.'],
+  ['Regulus', 10.139531, 11.967208, -248.7, 5.6, 'Das Herz des Löwen, einer der vier Königssterne. Überliefert: Führung und Erfolg, solange man nicht nachtragend ist.'],
+  ['Rigel', 5.242298, -8.201639, 1.3, .5, 'Der blaue Fuss des Orion, ein riesiger Stern. Überliefert: Wissensdurst und Erfindergeist.'],
+  ['Sirius', 6.752477, -16.716117, -546, -1223.1, 'Der hellste Stern am Nachthimmel. Überliefert: Ehre, Treue und Ansehen.'],
+  ['Spica', 13.419883, -11.161319, -42.4, -30.7, 'Die Ähre in der Hand der Jungfrau. Überliefert: Begabung, Glück und Schutz.'],
+  ['Thuban', 14.073153, 64.375850, -56.5, 17.2, 'Der Polarstern zur Zeit der Pyramiden. Überliefert: Hüter von Schätzen und Wissen.'],
+  ['Wega', 18.615649, 38.783689, 200.9, 286.2, 'Der hellste Stern der Leier, in 12\u202F000 Jahren wieder Polarstern. Überliefert: Kunst, Musik und Charme.'],
+  ['Galaktisches Zentrum', 17.761122, -29.007825, 0, 0, 'Das schwarze Loch in der Mitte unserer Milchstrasse, 26\u202F000 Lichtjahre entfernt. Überliefert: Verbindung zum grossen Ganzen.', 1],
+  ['Superhaufen-Zentrum', 12.513728, 12.391111, 0, 0, 'Der Virgo-Haufen, die Mitte unseres Superhaufens aus Tausenden Galaxien. Überliefert: Blick über das Eigene hinaus.', 1],
+  ['Grosser Attraktor', 16.250833, -60.9, 0, 0, 'Eine riesige Ansammlung von Masse, zu der unsere Milchstrasse hingezogen wird. Überliefert: eine Kraft, die einen Weg vorgibt.', 1],
+  ['Shapley-Superhaufen', 13.465833, -31.483333, 0, 0, 'Die grösste Ansammlung von Galaxien in unserer Gegend des Alls. Überliefert: das ganz Grosse.', 1]
+];
+// Häuserachsen (Paare gegenüberliegender Häuser)
+const HAUSACHSE = [['1–7', 'Ich und Du', 'Wie du auftrittst und was du beim Gegenüber suchst.'], ['2–8', 'Besitz und Bindung', 'Was dir gehört und was du mit anderen teilst.'], ['3–9', 'Wissen und Weltbild', 'Was du lernst und wie du es zu einem grossen Bild fügst.'], ['4–10', 'Wurzeln und Ziele', 'Woher du kommst und wohin du willst.'], ['5–11', 'Liebe und Freundschaft', 'Was dir Freude macht und mit wem du sie teilst.'], ['6–12', 'Alltag und Rückzug', 'Wie du arbeitest und wo du Ruhe findest.']];
+window.GeburtWissen = {PUNKT, FIXSTERN, HAUSACHSE, ELEMENT, ZEICHEN, PLANET, PLANETLANG, HAUS, HAUSLANG, ACHSE, KREUZ, ASPEKT, ZAHL, JAHR, TIER, STOFF, MAYA, STEIN, STEINF, BLUME, WOCHE, STERN, sternZu, ORTE, ORTGRUPPEN, ort: id => (id && typeof id === 'object' && isFinite(id.lat) && id.zone) ? id : ORTE.find(o => o.id === id) || ORTE.find(o => o.id === 'Luzern')};
 })();

@@ -42,12 +42,34 @@ function mondGrund(d) {
   const T = (d + H.deltaT(d) / 86400) / 36525;
   return {T, om: 125.04452 - 1934.136261 * T + .0020708 * T * T + T * T * T / 450000, D: 297.8501921 + 445267.1114034 * T - .0018819 * T * T, M: 357.5291092 + 35999.0502909 * T, Mm: 134.9633964 + 477198.8675055 * T + .0087414 * T * T, F: 93.272095 + 483202.0175233 * T - .0036539 * T * T};
 }
-function knoten(d) { const {om, D, M, Mm, F} = mondGrund(d); return norm(om - 1.4979 * Math.sin(2 * (D - F) * R) - .15 * Math.sin(M * R) - .1226 * Math.sin(2 * D * R) + .1176 * Math.sin(2 * F * R) - .0801 * Math.sin(2 * (Mm - F) * R)); }
-function lilith(d) { const {T} = mondGrund(d); return norm(83.3532465 + 4069.0137287 * T - .01032 * T * T - T * T * T / 80053 + 180); }
+// Knoten-Tabelle (NASA JPL): Abweichung des wahren (oskulierenden) Knotens von der Meeus-Formel, 1 Tag Schritt
+let KT = null;
+function knotenTab(t) {
+  if (KT === null) { KT = false; const k = window.KnotenDaten; if (k) { const s = atob(k[1]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); KT = {t0: k[0], v: new Int16Array(b.buffer)}; } }
+  if (!KT) return 0; const x = t - KT.t0, i = Math.floor(x), f = x - i, v = KT.v; if (i < 1 || i + 2 >= v.length) return 0;
+  return (-f * (f - 1) * (f - 2) / 6 * v[i - 1] + (f + 1) * (f - 1) * (f - 2) / 2 * v[i] - (f + 1) * f * (f - 2) / 2 * v[i + 1] + (f + 1) * f * (f - 1) / 6 * v[i + 2]) / 3600;
+}
+function knoten(d) { const {T, om, D, M, Mm, F} = mondGrund(d); return norm(om - 1.4979 * Math.sin(2 * (D - F) * R) - .15 * Math.sin(M * R) - .1226 * Math.sin(2 * D * R) + .1176 * Math.sin(2 * F * R) - .0801 * Math.sin(2 * (Mm - F) * R) + knotenTab(T * 36525) + nutation(d).psi); }
+// Lilith: mittleres Mondapogäum, liegt in der Mondbahn (5,145° geneigt) und wird auf die Ekliptik gelegt
+function lilith(d) { const {T, om} = mondGrund(d), a = 83.3532465 + 4069.0137287 * T - .01032 * T * T - T * T * T / 80053 + T ** 4 / 18999000 + 180, u = (a - om) * R, i = 5.1453964 * R;
+  return norm(om + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) / R + nutation(d).psi); }
 // Fixsterne und galaktische Punkte: Ort J2000 (Rektaszension in Stunden, Deklination in Grad) → Länge im Tierkreis des Datums
 const EPS0 = 23.4392911 * R;
 function eklLaenge(ra, de) { const a = ra * 15 * R, b = de * R; return norm(Math.atan2(Math.sin(a) * Math.cos(EPS0) + Math.tan(b) * Math.sin(EPS0), Math.cos(a)) / R); }
-const sternLaenge = (s, d) => norm(eklLaenge(s.ra, s.de) + prae(d));
+// Ekliptik J2000 → Ekliptik des Datums (strenge Präzession, Meeus 21.5), Grad
+function eklPraez(l0, b0, T) {
+  const eta = (47.0029 * T - .03302 * T * T + .00006 * T ** 3) / 3600 * R, Pi = (174.876384 - (869.8089 * T + .03536 * T * T) / 3600) * R, p = (5029.0966 * T + 1.11113 * T * T - .000006 * T ** 3) / 3600 * R, l = l0 * R, b = b0 * R;
+  const A = Math.cos(eta) * Math.cos(b) * Math.sin(Pi - l) - Math.sin(eta) * Math.sin(b), B = Math.cos(b) * Math.cos(Pi - l), C = Math.cos(eta) * Math.sin(b) + Math.sin(eta) * Math.cos(b) * Math.sin(Pi - l);
+  return [norm((p + Pi - Math.atan2(A, B)) / R), Math.asin(C) / R];
+}
+// Fixstern am Datum: Eigenbewegung, Präzession, Nutation und Aberration → scheinbare Länge und Breite
+function sternOrt(s, d) {
+  const T = (d + H.deltaT(d) / 86400) / 36525, y = T * 100, de = s.de + (s.pd || 0) * y / 3.6e6, ra = s.ra * 15 + (s.pr || 0) * y / 3.6e6 / Math.cos(s.de * R), a = ra * R, b = de * R;
+  const l0 = Math.atan2(Math.sin(a) * Math.cos(EPS0) + Math.tan(b) * Math.sin(EPS0), Math.cos(a)) / R, b0 = Math.asin(Math.sin(b) * Math.cos(EPS0) - Math.cos(b) * Math.sin(EPS0) * Math.sin(a)) / R;
+  const [l, bb] = eklPraez(l0, b0, T), ls = laenge('sonne', d), k = 20.49552 / 3600, pi = (102.93735 + 1.71946 * T) * R, cb = Math.cos(bb * R);
+  return [norm(l + nutation(d).psi + (-k * Math.cos((ls - l) * R) + .016708634 * k * Math.cos(pi - l * R)) / cb), bb];
+}
+const sternLaenge = (s, d) => sternOrt(s, d)[0];
 const prae = d => 1.39697 * d / 36525;
 // Nutation (Schwanken der Erdachse, Meeus Kap. 22, kurze Form) in Grad
 function nutation(d) {
@@ -110,6 +132,10 @@ const hausVon = (l, c) => { for (let i = 0; i < 12; i++) if (norm(l - c[i]) < no
 const zeichen = l => Math.floor(norm(l) / 30) % 12, grad = l => norm(l) % 30;
 const gradText = l => { let m = Math.floor(grad(l) * 60 + 1e-6); return `${Math.floor(m / 60)}°\u202F${String(m % 60).padStart(2, '0')}′`; };
 
+// ---------- weitere Punkte: Mondknoten, Lilith, Chiron, Asteroiden, Zwergplaneten ----------
+const PUNKTE = ['knoten', 'lilith', 'chiron', 'ceres', 'pallas', 'juno', 'vesta', 'eris', 'sedna', 'haumea', 'makemake', 'gonggong', 'quaoar', 'orcus', 'varuna', 'ixion', 'huya', 'salacia', 'chaos'];
+const punktLaenge = (p, d) => p === 'knoten' ? knoten(d) : p === 'lilith' ? lilith(d) : laenge(p, d);
+
 // ---------- Aspekte ----------
 const ASPEKTE = [['konjunktion', 0, 8], ['sextil', 60, 5], ['quadrat', 90, 7], ['trigon', 120, 7], ['opposition', 180, 8]];
 function aspekte(P) {
@@ -161,10 +187,15 @@ function rechne(e) {
   const r = {e, ms, d, P, sommer: sommerzeit(e.ort.zone, ms), aspekte: aspekte(P), mond: H.mondphase(d), sonne: sonnenlauf(a, e.ort, Math.round((b - a) * 24)), leben: lebenszahl(e.t, e.m, e.j), weg: lebensweg(e.t, e.m, e.j), tagzahl: verdichte(e.t), name: e.name ? namenszahl(e.name) : null, china: china(e.j, e.m, e.t), maya: maya(e.j, e.m, e.t)};
   if (e.zeit) { Object.assign(r, haeuser(d, e.ort)); P.forEach(x => { x.haus = hausVon(x.l, r.spitzen); }); r.az = zeichen(r.asc); r.mz = zeichen(r.mc); }
   else { r.wechsel = {}; for (const p of ['sonne', 'mond']) r.wechsel[p] = wechsel(p, a, b - 1e-6); r.aspekte = r.aspekte.filter(x => x.a !== 'mond' && x.b !== 'mond'); }
+  r.X = PUNKTE.filter(p => p === 'knoten' || p === 'lilith' || bd(p)).map(p => { const l = punktLaenge(p, d), x = {p, l, z: zeichen(l), rueck: p !== 'lilith' && pm(punktLaenge(p, d + .25) - punktLaenge(p, d - .25)) < 0}; if (r.spitzen) x.haus = hausVon(l, r.spitzen); return x; });
+  const FX = window.GeburtWissen && window.GeburtWissen.FIXSTERN;
+  if (FX) { r.sterne = FX.map(([n, ra, de, pr, pd, , gal], i) => { const l = sternLaenge({ra, de, pr, pd}, d); return {i, n, l, z: zeichen(l), gal: !!gal}; });
+    const mit = P.filter(x => e.zeit || x.p !== 'mond').map(x => [x.p, x.l]); if (e.zeit) mit.push(['AC', r.asc], ['MC', r.mc]);
+    r.fix = []; for (const s of r.sterne) for (const [p, l] of mit) { const ab = Math.abs(pm(s.l - l)); if (ab <= 1.5) r.fix.push({s: s.i, p, ab}); } r.fix.sort((a, b) => a.ab - b.ab); }
   r.element = [0, 0, 0, 0]; P.forEach(x => { r.element[x.z % 4]++; }); if (e.zeit) r.element[r.az % 4]++;
   return r;
 }
 const uhr = (ms, zone) => new Intl.DateTimeFormat('de-CH', {timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(ms));
 
-window.Geburt = {FOLGE, rechne, utVon, versatz, sommerzeit, laenge, nutation, geoP, bahnVek, knoten, lilith, eklLaenge, sternLaenge, prae, achsen, haeuser, ascBei, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
+window.Geburt = {sternOrt, eklPraez, FOLGE, PUNKTE, punktLaenge, knotenTab, rechne, utVon, versatz, sommerzeit, laenge, nutation, geoP, bahnVek, knoten, lilith, eklLaenge, sternLaenge, prae, achsen, haeuser, ascBei, zeichen, grad, gradText, lebenszahl, jahreszahl, namenszahl, verdichte, neujahr, china, maya, uhr, sonnenlauf};
 })();
