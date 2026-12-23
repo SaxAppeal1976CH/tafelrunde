@@ -1,0 +1,77 @@
+/* Schachlehrer: Übersicht der Lektionen, Brett links (Tisch) oder oben (Handy), Lehrer mit Sprechblase daneben */
+[hidden]{display:none!important}
+.rundk{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(230,190,110,.5);background:rgba(0,0,0,.3);display:grid;place-items:center;padding:0;transition:transform .12s}
+.rundk:active{transform:scale(.93)}
+.rundk svg{width:52%;height:52%;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rundk.aus{opacity:.55}
+.tit{flex:1;min-width:0}
+/* Übersicht */
+#wahl{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:clamp(10px,calc(var(--u)*2.2),28px) clamp(12px,calc(var(--u)*5),70px);gap:clamp(8px,calc(var(--u)*1.6),20px)}
+#wahl header{display:flex;align-items:center;gap:16px;text-align:center}
+#wahl h1{margin:0;font:700 clamp(25px,calc(var(--u)*5),54px)/1.1 var(--serif);color:var(--gold);letter-spacing:.03em;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+#wahl header p{margin:4px 0 0;font-size:clamp(15px,calc(var(--u)*2),21px);color:#e6d2a0}
+.kapitel{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;padding:4px 0 8px}
+.kapitel::-webkit-scrollbar{display:none}
+.kapitel h3{margin:clamp(12px,calc(var(--u)*1.8),22px) 2px 8px;font:600 clamp(16px,calc(var(--u)*2),21px)/1.2 var(--serif);color:var(--gold2)}
+.kapitel section:first-child h3{margin-top:0}
+.kapitel section>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.kapitel button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;min-height:72px;border-radius:16px;border:1px solid rgba(230,190,110,.28);background:linear-gradient(180deg,rgba(54,32,16,.94),rgba(26,14,6,.96));transition:transform .12s}
+.kapitel button:active{transform:scale(.98)}
+.kapitel button.jetzt{border-color:#ffd682;box-shadow:0 0 22px rgba(255,190,90,.28)}
+.kapitel i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 19px/1 var(--sans);font-style:normal;color:var(--gold);border:1px solid rgba(230,190,110,.55)}
+.kapitel .ok i{background:var(--brass);border:0}
+.kapitel i svg{width:60%;fill:none;stroke:#2a1606;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.kapitel b{display:block;font-weight:600;font-size:18px;line-height:1.25;color:#fff0c8}
+.kapitel small{display:block;font-size:15px;line-height:1.3;color:#d3b981}
+#wahl footer{display:flex;justify-content:center}
+/* Lektion */
+#lektion{position:fixed;inset:0;z-index:4}
+#lehrer{position:absolute;display:flex;flex-direction:column;gap:clamp(8px,calc(var(--u)*1.6),20px);padding:clamp(10px,calc(var(--u)*2),26px);border-radius:20px;border:1px solid rgba(230,190,110,.4);
+  background:linear-gradient(180deg,rgba(40,22,10,.72),rgba(14,7,3,.86)),var(--nuss,#3a2010) center/cover;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+#lehrer header{display:flex;align-items:center;gap:14px}
+#lehrer h2{margin:0;font:700 clamp(20px,calc(var(--u)*3.3),36px)/1.15 var(--serif);color:var(--gold)}
+#lehrer header small{font-size:clamp(14px,calc(var(--u)*1.6),18px);color:#d3b981}
+.fort{height:6px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden;flex:none}
+.fort i{display:block;height:100%;width:0;background:var(--brass);border-radius:9px;transition:width .4s ease}
+.rede{display:flex;gap:clamp(8px,calc(var(--u)*1.4),18px);align-items:flex-end;min-height:0;flex:0 1 auto}
+.kopfb{flex:none;position:relative;width:clamp(48px,calc(var(--u)*11),120px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 30%,#8c6232,#3a210f 75%);border:2px solid rgba(230,190,110,.6)}
+.kopfb img{position:absolute;left:-12%;width:124%;max-width:none;top:-74%}
+.blase{flex:1;position:relative;align-self:stretch;max-height:100%;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;border-radius:18px 18px 18px 4px;padding:clamp(12px,calc(var(--u)*2),24px);background:#f6e9cc;color:#2c1808;transition:background .25s}
+.blase p{margin:0;font-weight:500;font-size:clamp(17px,calc(var(--u)*2.6),28px);line-height:1.38}
+.blase.frage{background:#ffe3a0}.blase.gut{background:#d2ecc0}.blase.schlecht{background:#ffd3c2}
+.merk{flex:1;min-height:0;display:flex;flex-direction:column}
+.merk h3{margin:0 0 6px;font:600 clamp(15px,calc(var(--u)*1.9),20px)/1.2 var(--serif);color:var(--gold2)}
+.merk ul{margin:0;padding:0;list-style:none;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;font-size:clamp(15px,calc(var(--u)*1.95),21px);line-height:1.35;color:#f3e3b4}
+.merk li{padding:7px 0 7px 22px;position:relative;border-top:1px solid rgba(230,190,110,.16)}
+.merk li:first-child{border-top:0}
+.merk li::before{content:"";position:absolute;left:4px;top:1.05em;width:8px;height:8px;border-radius:50%;background:var(--gold2)}
+.merk li.leer{color:#b99a60;padding-left:0}.merk li.leer::before{display:none}
+.tasten{display:flex;gap:10px;flex:none;margin-top:auto}
+.tasten button{flex:1;padding:0 8px;white-space:nowrap}
+.tasten .brass{flex:1.6}
+.tasten button:disabled{opacity:.35}
+/* Zeichen auf dem Brett */
+.mk.zeig{background:rgba(255,205,80,.55);box-shadow:inset 0 0 0 calc(var(--q)*.05) #ffe28a;animation:mkIn .35s ease both}
+.mk.rotf{background:rgba(225,45,25,.5);box-shadow:inset 0 0 0 calc(var(--q)*.05) #ff7a5e;animation:mkIn .35s ease both}
+.mk.nam{display:grid;place-items:center;font:600 calc(var(--q)*.27)/1 var(--sans);color:#4a2810}
+.mk.nam.d{color:#ffe9c0}
+.mk.stern{display:grid;place-items:center;animation:stern 1.8s ease-in-out infinite}
+.mk.stern svg{width:66%;fill:#ffd046;stroke:#5a3306;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes stern{50%{opacity:.8}}
+.mk.tipp{background:rgba(255,220,120,.6)}
+.rotp .pfeil{stroke:#ff6a4a}.rotp .pfeilk{fill:#ff6a4a}
+.umw{position:absolute;z-index:30;display:flex;gap:4px;padding:6px;border-radius:14px;background:rgba(30,16,6,.96);border:1px solid rgba(255,214,130,.7);box-shadow:0 14px 40px rgba(0,0,0,.7)}
+.umw button{position:relative;width:calc(var(--q) - 5px);height:var(--q);border:0;border-radius:10px;background:rgba(255,230,180,.16);padding:4px}
+.umw svg{width:100%;height:100%}
+/* Handy: Merkzettel nur, wenn Platz bleibt */
+.hoch #lehrer{gap:9px}
+.hoch .blase{border-radius:16px}
+.niedrig .merk{display:none}
+.niedrig .blase{padding:10px 12px}
+.niedrig.hoch .blase p{font-size:16px;line-height:1.32}
+.niedrig .rede{flex:1;align-items:stretch}
+.niedrig .kopfb{align-self:flex-end}
+.niedrig #lehrer{gap:7px;padding:9px}
+.niedrig #lehrer header .rundk{width:42px;height:42px}
+.niedrig .tasten button{height:42px}
+@media (prefers-reduced-motion:reduce){.mk.stern,.mk.ziel::after{animation:none}}

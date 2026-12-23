@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="../tafelrunde.png">
+<title>Schachlehrer – Tafelrunde</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="gemeinsam.css">
+<link rel="stylesheet" href="schach.css">
+<link rel="stylesheet" href="schach-lernen.css">
+</head>
+<body>
+<canvas id="tisch"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="figW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".45" stop-color="#f1e2c2"/><stop offset="1" stop-color="#c9ae7c"/></linearGradient>
+  <linearGradient id="figS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a4334"/><stop offset=".4" stop-color="#2a1d15"/><stop offset="1" stop-color="#0c0705"/></linearGradient>
+</defs></svg>
+
+<section id="wahl" aria-label="Lektionen">
+  <header>
+    <button class="rundk" data-w="weg" aria-label="Zurück zum Schach"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="tit"><h1>Schachlehrer</h1><p id="stand"></p></div>
+    <button class="rundk stimmk" data-w="stimme" aria-label="Vorlesen ein oder aus"></button>
+  </header>
+  <div class="kapitel"></div>
+  <footer><button class="brass" data-w="weiter"></button></footer>
+</section>
+
+<main id="lektion" hidden>
+  <div id="brett">
+    <canvas id="holzbrett"></canvas>
+    <div id="marken"></div>
+    <div id="figs"></div>
+    <svg id="pfeile" viewBox="0 0 8 8" aria-hidden="true"></svg>
+  </div>
+  <section id="lehrer">
+    <header>
+      <button class="rundk" data-a="liste" aria-label="Zu den Lektionen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="tit"><small id="kap"></small><h2 id="titel"></h2></div>
+      <button class="rundk stimmk" data-a="stimme" aria-label="Vorlesen ein oder aus"></button>
+    </header>
+    <div class="fort"><i></i></div>
+    <div class="rede"><div class="kopfb" aria-hidden="true"><img src="figuren/w_springer.webp?v=staunton2" alt=""></div><div class="blase" aria-live="polite"><p id="text"></p></div></div>
+    <div class="merk"><h3>Merkzettel</h3><ul></ul></div>
+    <div class="tasten"></div>
+  </section>
+</main>
+
+<script src="../vollbild.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="schach-regeln.js"></script>
+<script src="figuren.js?v=2"></script>
+<script src="motor.js"></script>
+<script src="stimme.js"></script>
+<script src="schach-lektionen.js"></script>
+<script src="schach-lernen.js"></script>
+</body>
+</html>

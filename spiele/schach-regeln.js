@@ -60,7 +60,8 @@ function attacked(b, sq, by) {
   return false;
 }
 const kingSq = (b, c) => b.indexOf(c === 'w' ? 'K' : 'k');
-const inCheck = (s, c = s.turn) => attacked(s.b, kingSq(s.b, c), c === 'w' ? 'b' : 'w');
+// Ohne König (Übungen des Schachlehrers) gibt es kein Schach
+const inCheck = (s, c = s.turn) => { const k = kingSq(s.b, c); return k >= 0 && attacked(s.b, k, c === 'w' ? 'b' : 'w'); };
 
 function pseudo(s) {
   const b = s.b, me = s.turn, op = me === 'w' ? 'b' : 'w', mv = [];
@@ -136,7 +137,7 @@ function moves(s) {
   const out = [];
   for (const m of pseudo(s)) {
     const n = play(s, m);
-    if (!attacked(n.b, kingSq(n.b, s.turn), n.turn)) out.push(m);
+    if (!inCheck(n, s.turn)) out.push(m);
   }
   return out;
 }

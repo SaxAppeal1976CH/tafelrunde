@@ -76,6 +76,7 @@ function motorInfo() {
 motor.bereit.then(motorInfo);
 start.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m === 'lernen') { ton.wisch(); document.body.classList.add('weg'); setTimeout(() => location.replace('schach-lernen.html' + location.search), 350); return; }
   if (b.dataset.m) { ton.knopf(); E.modus = b.dataset.m; merken(); startZeichnen(); return; }
   if (b.closest('.stufen')) { ton.knopf(); E.stufe = +b.dataset.i; merken(); startZeichnen(); return; }
   if (b.closest('.chips')) { ton.knopf(); E.uhr = +b.dataset.i; merken(); startZeichnen(); return; }
