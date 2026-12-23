@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Meer – Tafelrunde Wissen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#03101c">
+<link rel="icon" type="image/png" href="../tafelrunde.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="sonnensystem.css">
+<link rel="stylesheet" href="meer.css">
+</head>
+<body class="laden" data-modus="tauchen">
+<canvas id="all" aria-label="Meer in 3D"></canvas>
+<svg id="linien" aria-hidden="true"></svg>
+<div id="marken"></div>
+<div id="lot" aria-hidden="true"><i></i></div>
+<header id="kopf">
+  <button class="rund" data-a="zurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="titel"><small>Wissen</small><h1>Meer</h1></div>
+  <nav>
+    <span class="wahl">
+      <button class="pille" data-m="tauchen"><svg viewBox="0 0 24 24"><path d="M4 9.500h13a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4h-1.500l-2-2.500h-2l-2 2.500H7a4 4 0 0 1-4-4v-2a1 1 0 0 1 1-1zM20 3v9"/></svg><span>Tauchen</span></button>
+      <button class="pille" data-m="strom"><svg viewBox="0 0 24 24"><path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 13c3-3 6-3 9 0s6 3 9 0M3 18c3-3 6-3 9 0s6 3 9 0"/></svg><span>Strömungen</span></button>
+      <button class="pille" data-m="klima"><svg viewBox="0 0 24 24"><path d="M10 13.500V5a2.200 2.200 0 0 1 4.400 0v8.500a4.200 4.200 0 1 1-4.400 0zM12.200 9v8"/></svg><span>Klima</span></button>
+    </span>
+    <button class="pille" data-a="lehre"><svg viewBox="0 0 24 24"><path d="M4 5.500c3-1 5.500-.8 8 1 2.500-1.800 5-2 8-1V18c-3-1-5.500-.8-8 1-2.500-1.800-5-2-8-1zM12 6.500V19"/></svg><span>Erklärung</span></button>
+    <button class="pille" data-a="liste"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 14-1.500L21 7v10l-4-3.500C12 18 6 17 3 12z"/><circle cx="7.500" cy="11.300" r=".6"/></svg><span>Lebewesen</span></button>
+  </nav>
+</header>
+<p id="satz" aria-live="polite"></p>
+<section id="zeit">
+  <div class="datum"><b id="gross"></b><small id="klein"></small><div id="werte"></div></div>
+  <div class="steuer">
+    <button class="rund" data-a="rueck" aria-label="Voriges"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6.500 6v12"/></svg></button>
+    <button class="rund gross" data-a="tour" aria-label="Geführte Tauchfahrt"><svg viewBox="0 0 24 24"><path class="ip" d="M9 6v12M15 6v12"/><path class="is" d="M8 5.500v13l10.500-6.500z"/></svg></button>
+    <button class="rund" data-a="vor" aria-label="Nächstes"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM17.500 6v12"/></svg></button>
+    <button class="rund" data-a="stimme" aria-label="Vorlesen ein oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="laut" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="stumm" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </div>
+</section>
+<nav id="leiste" aria-label="Zonen"></nav>
+<aside id="tafel" aria-live="polite"><button class="rund zu" data-a="zu" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="inhalt"></div></aside>
+<div id="vorhang"><div><i class="welle"></i><b>Meer</b></div></div>
+<script src="../vollbild.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="stimme.js"></script>
+<script src="meer-bild.js"></script>
+<script src="meer-tiere.js"></script>
+<script src="meer-tiere2.js"></script>
+<script src="meer-welt.js"></script>
+<script src="meer-daten.js"></script>
+<script src="meer-lehre.js"></script>
+<script src="meer-globus.js"></script>
+<script src="meer.js"></script>
+</body>
+</html>
