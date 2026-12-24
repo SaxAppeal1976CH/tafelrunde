@@ -19,7 +19,7 @@ iframe.zu{opacity:0}
 (function () {
   'use strict';
   const Q = new URLSearchParams(location.search), s = Q.get('s') || '';
-  const ziel = /^(spiele\/[a-z]+\.html|zukunft\.html|wissen\.html)(\?[\w=&-]*)?$/.test(s) ? s : 'index.html?state=menu';
+  const ziel = /^(spiele\/[a-z]+\.html|zukunft\.html)(\?[\w=&-]*)?$/.test(s) ? s : 'index.html?state=menu';
   // allein, kleiner Bildschirm oder falsche Adresse: normal öffnen
   if (ziel !== s || !window.TafelSeite.tisch()) { location.replace(ziel); return; }
   const f = document.createElement('iframe');

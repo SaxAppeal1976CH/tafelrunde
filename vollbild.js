@@ -12,11 +12,13 @@
 
   // ---------- Ein- oder Zwei-Personen-Modus (gilt für Startseite und alle Spiele) ----------
   const hol = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
-  // Jeder Start der App beginnt im Ein-Personen-Modus; umgeschaltet gilt es, bis die App geschlossen wird.
+  // Start der App: wie in den Einstellungen gewählt (solo = eine Person, duo = zwei, zuletzt = wie beim letzten Mal).
+  // Umgeschaltet gilt es, bis die App geschlossen wird.
   try {
     if (!sessionStorage.getItem('tafelrunde.sitzung')) {
       sessionStorage.setItem('tafelrunde.sitzung', '1');
-      localStorage.setItem('tafelrunde.modus', 'solo');
+      const start = hol('tafelrunde.startmodus', 'solo');
+      if (start !== 'zuletzt') localStorage.setItem('tafelrunde.modus', start === 'duo' ? 'duo' : 'solo');
     }
   } catch (e) { /* ohne Speicher */ }
   // Läuft die Seite im Zweier-Rahmen (tisch.html), der sie bei querem Bildschirm ins Hochformat dreht?
@@ -45,14 +47,15 @@
       const z = TS.tisch() && !/^index/.test(url) ? 'tisch.html?s=' + encodeURIComponent(url) + (oben ? '&o=1' : '') : url;
       TS.fenster.location.replace(new URL(z, WURZEL).href);
     },
+    startmodus: () => { const m = hol('tafelrunde.startmodus', 'solo'); return ['solo', 'duo', 'zuletzt'].includes(m) ? m : 'solo'; },
+    startmodusSetzen(m) { try { localStorage.setItem('tafelrunde.startmodus', m); } catch (e) { /* ohne Speicher */ } },
     setzen(solo, seite) {
       TS.solo = !!solo; TS.seite = seite === 180 ? 180 : 0;
       try { localStorage.setItem('tafelrunde.modus', TS.solo ? 'solo' : 'duo'); localStorage.setItem('tafelrunde.seite', String(TS.seite)); } catch (e) { /* ohne Speicher */ }
     }
   };
-  const spielSeite = /\/spiele\/|\/wissen\.html$/.test(location.pathname);
-  // ?gedreht=1: Wissen-Seiten am Tisch zur anderen Seite drehen
-  if (spielSeite && ((TS.solo && TS.seite === 180) || (!TS.solo && /[?&]gedreht=1/.test(location.search)))) drehen();
+  const spielSeite = /\/spiele\//.test(location.pathname);
+  if (spielSeite && TS.solo && TS.seite === 180) drehen();
 
   // Ganze Spielseite um 180° drehen. Damit die Spiele weiterrechnen können wie gewohnt,
   // werden Fingerposition und Element-Lage in die gedrehte Sicht umgerechnet.

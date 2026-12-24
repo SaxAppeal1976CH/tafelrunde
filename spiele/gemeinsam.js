@@ -466,8 +466,6 @@ function zurSammlung() {
   document.body.classList.add('weg');
   // replace: Verlauf bleibt bei 1 Eintrag, damit «Beenden» das Fenster schliessen darf
   const TS = window.TafelSeite;
-  // Von der Wissen-Seite gekommen: dorthin zurück
-  if (/[?&]von=wissen/.test(location.search)) { setTimeout(() => location.replace('../wissen.html'), 380); return; }
   setTimeout(() => { if (NEON || !TS) location.replace(NEON ? '../zukunft.html' : '../index.html?state=menu'); else TS.hin('index.html?state=menu'); }, 380);
 }
 

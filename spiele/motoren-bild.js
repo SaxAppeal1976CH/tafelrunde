@@ -1,4 +1,4 @@
-// Wissen · Motoren: Formen bauen (drehen, ziehen, biegen) und als Metall zeichnen (WebGL 2). Masse in Millimetern.
+// 3D-Zeichner fürs Roboter-Labor: Formen bauen (drehen, ziehen, biegen) und als Metall zeichnen (WebGL 2). Masse in Millimetern.
 (function () {
 'use strict';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
