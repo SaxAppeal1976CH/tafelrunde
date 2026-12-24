@@ -277,10 +277,17 @@ window.ART = (() => {
   raetsel += C(65, 65, 11, 'f l') + P('M65 58.4A3.9 3.9 0 0 1 67.4 65.2L69 72H61L62.6 65.2A3.9 3.9 0 0 1 65 58.4Z', 'd l t');
   raetsel += P('M18 54V46H26ZM82 54V46H74ZM18 78V86H26ZM82 78V86H74Z', 'f l t') + P('M56 32L58 25.5L64.5 25.5L59.3 21.6', 'l t') + C(50, 39, 2.6, 'r');
 
+  // ---------- Mahjong-Paare: drei gestapelte Steine ----------
+  let mahjong = E(50, 92, 36, 3.2, 'sh');
+  const mStein = (x, y, c) => R(x + 4, y + 4, 34, 45, 5, 'd l') + R(x, y, 34, 45, 5, c);
+  mahjong += mStein(14, 40, 'c l') + mStein(50, 40, 'c l') + mStein(31, 12, 'c l');
+  mahjong += C(48, 34.5, 11, 'l') + C(48, 34.5, 5, 'r') + C(48, 20, 1.6, 'f') + C(48, 49, 1.6, 'f');
+  mahjong += P('M25 63V80M31 63V80M37 63V80', 'l') + P('M23 71.5H39', 'l t') + C(61, 66, 4.6, 'f l t') + C(73, 66, 4.6, 'f l t') + C(61, 78, 4.6, 'f l t') + C(73, 78, 4.6, 'f l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong
   };
 })();

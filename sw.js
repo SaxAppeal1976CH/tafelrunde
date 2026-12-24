@@ -1,5 +1,5 @@
 // Offline-Speicher der Tafelrunde: alle Dateien liegen nach dem ersten Start auf dem Gerät.
-const V = '85ffd9b925f1';
+const V = 'c2e3fe2106af';
 const DATEIEN = [
 "./",
 "app.js",
@@ -80,6 +80,11 @@ const DATEIEN = [
 "spiele/leitungen.js",
 "spiele/lichtstrahl.html",
 "spiele/lichtstrahl.js",
+"spiele/mahjong-regeln.js",
+"spiele/mahjong-steine.js",
+"spiele/mahjong.css",
+"spiele/mahjong.html",
+"spiele/mahjong.js",
 "spiele/mehrspieler.css",
 "spiele/mehrspieler.js",
 "spiele/minen.html",

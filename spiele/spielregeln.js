@@ -509,6 +509,29 @@ patience: {titel: 'Patience', kapitel: [
     `Im Menü ${knopf('⋯')}: Neu geben, Dasselbe Spiel von vorn, Spielregeln.`)}
 ]},
 
+mahjong: {titel: 'Mahjong-Paare', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Alle Steine liegen gestapelt auf dem Tuch. Nimm immer <b>zwei gleiche</b> weg, bis das Brett leer ist.',
+    'Allein zählt die <b>Zeit</b>. Zu zweit hat jeder das gleiche Brett – wer zuerst leer ist, gewinnt.')},
+  {t: 'Freie Steine', h: ul(
+    'Ein Stein ist <b>frei</b>, wenn nichts auf ihm liegt <b>und</b> links oder rechts kein Stein daneben liegt.',
+    'Oben und unten dürfen Steine anstossen, das stört nicht.',
+    'Blockierte Steine sind dunkler. Auf der Startkarte lässt sich das ausschalten.')},
+  {t: 'Die Steine', h: ul(
+    '<b>Kreise</b>, <b>Bambus</b> und <b>Fächer</b> von 1 bis 9, jeder vier Mal.',
+    'Die vier <b>Winde</b> N, O, S, W und die drei <b>Drachen</b> rot, grün und weiss (blauer Rahmen), jeder vier Mal.',
+    'Alle <b>Blumen</b> passen zueinander, auch wenn sie verschieden aussehen. Ebenso alle <b>Jahreszeiten</b>.')},
+  {t: 'Hilfe', h: ul(
+    `${knopf('Tipp')} zeigt ein Paar, mit dem das Brett noch aufgeht.`,
+    `${knopf('Zurück')} legt das letzte Paar wieder hin, so oft du willst.`,
+    `${knopf('Mischen')} verteilt die restlichen Steine neu. Sie gehen danach sicher auf, wenn du richtig wählst.`,
+    'Eine <b>Bestzeit</b> gibt es nur ohne Tipp und ohne Mischen. In die Rangliste kommen die Bretter mit 144 Steinen.')},
+  {t: 'Kniffe', h: ul(
+    'Zuerst die <b>hohen Stapel</b> und die <b>langen Reihen</b> abbauen.',
+    'Sind drei gleiche frei, überlege, welches Paar mehr neue Steine freilegt.',
+    'Sind alle vier gleichen frei, kannst du sie gefahrlos wegnehmen.')}
+]},
+
 raetsel: {titel: 'Rätselkiste', kapitel: [
   {t: 'Ziel', h: ul(
     'Vor dir steht eine verschlossene Holzkiste. Fünf <b>Riegel</b> halten sie zu – öffne einen nach dem anderen.',
