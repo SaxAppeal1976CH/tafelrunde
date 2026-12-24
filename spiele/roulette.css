@@ -68,5 +68,5 @@
 #ende .rang{list-style:none;margin:calc(var(--u)*1.4) 0 0;padding:0;display:grid;gap:6px}
 #ende .rang li{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.28);font-size:max(15px,calc(var(--u)*1.9))}
 #ende .rang li span{flex:1;text-align:left}
-#ende .rang li b{margin-left:auto;color:#ffe39a;font-variant-numeric:tabular-nums}
+#ende .rang li b{flex:none;margin-left:auto;color:#ffe39a;font-variant-numeric:tabular-nums}
 #ende .rang .pa{width:30px;height:30px;font-size:14px;flex:none}

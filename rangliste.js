@@ -8,7 +8,7 @@ const SPIELE = {
   minen: {n: 'Minensuche', r: 'zeit'}, zahlen: {n: 'Zahlenschieber', r: 'punkte'}, sudoku: {n: 'Sudoku', r: 'zeit'}, bildraetsel: {n: 'Bilderrätsel', r: 'zeit'},
   schalter: {n: 'Schalter-Rätsel', r: 'stufe'}, tictac: {n: 'Super-Tic-Tac-Toe'}, aufgaben: {n: 'Schach-Aufgaben', r: 'stufe'}, farbfolge: {n: 'Farbfolge', r: 'punkte'}, planeten: {n: 'Planeten-Duell'}, roboter: {n: 'Roboter-Labor', r: 'stufe'},
   vier: {n: 'Vier in einer Reihe'}, reversi: {n: 'Reversi'}, go: {n: 'Go'}, kalaha: {n: 'Kalaha'}, tafl: {n: 'Wikinger-Schach'}, domino: {n: 'Domino'},
-  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}, raetsel: {n: 'Rätselkiste', r: 'zeit'}, roulette: {n: 'Roulette', r: 'punkte'}
+  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}, raetsel: {n: 'Rätselkiste', r: 'zeit'}, roulette: {n: 'Roulette', r: 'punkte'}, handel: {n: 'Säumerpfade', r: 'punkte'}
 };
 const TIEF = {zeit: true, zuege: true, rest: true}; // weniger ist besser
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));

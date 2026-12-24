@@ -509,6 +509,35 @@ patience: {titel: 'Patience', kapitel: [
     `Im Menü ${knopf('⋯')}: Neu geben, Dasselbe Spiel von vorn, Spielregeln.`)}
 ]},
 
+handel: {titel: 'Säumerpfade', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Säumer trugen früher Waren mit Maultieren über die Alpen. Kaufe billig, reise über die Pässe, verkaufe teuer.',
+    'Nach der letzten Runde gewinnt, wer am meisten besitzt: <b>Gulden</b>, dazu Ware zum halben Grundpreis und 40 pro Kontor.')},
+  {t: 'Dein Zug', h: ul(
+    'Du hast <b>3 Reisetage</b>. Die Zahl auf dem Weg sagt, wie viele Tage er kostet.',
+    'Ort antippen: Du siehst seine Preise. Leuchtet er, geht es mit <b>Hinreisen</b> los.',
+    'Handeln darfst du an jedem Ort, an dem du gerade bist, vor und nach dem Reisen.',
+    `${knopf('Zurück')} macht den letzten Schritt rückgängig, ${knopf('Zug beenden')} gibt weiter. Jede Runde beginnt jemand anderes.`)},
+  {t: 'Markt', h: ul(
+    '<b>Zu kaufen</b> (grün) bietet der Ort an, <b>Gesucht</b> (rot) kauft er dir ab. Antippen = eine Last.',
+    'Jede gekaufte Last macht die nächste teurer, jede verkaufte drückt den Preis. Mit der Zeit erholt er sich.',
+    '▲ heisst gerade günstig für dich, ▼ ungünstig.',
+    'Das Bild im Ort auf der Karte zeigt, was es dort zu kaufen gibt.')},
+  {t: 'Aufträge', h: ul(
+    'Es hängen immer drei Aufträge aus, die Fahne zeigt den Ort. Wer zuerst liefert, bekommt den Lohn.',
+    'Der Lohn ist höher als der Marktpreis. Nach der angegebenen Runde verfällt der Auftrag.')},
+  {t: 'Ausbauen', h: ul(
+    '<b>Maultier</b>: trägt 2 Lasten mehr, bis höchstens 10. Jedes weitere kostet mehr.',
+    '<b>Kontor</b> für 60 Gulden, höchstens 3: Du kaufst dort 15 % billiger und verkaufst 15 % teurer. Handeln andere dort, bekommst du pro Last 1 Gulden.')},
+  {t: 'Ereignisse', h: ul(
+    'Jede Runde passiert etwas: <b>Neuschnee</b> macht einen Pass um einen Tag länger, eine <b>Lawine</b> sperrt ihn.',
+    'Ein <b>Jahrmarkt</b> oder eine gesuchte Ware bringt bessere Preise, eine gute Ernte macht Ware billiger.')},
+  {t: 'Kniffe', h: ul(
+    'Seide und Kristall bringen am meisten, brauchen aber Geld. Mit Käse, Wein und Salz kommst du auf Touren.',
+    'Nie leer reisen: Der Norden will Wein, Reis und Seide, der Süden Käse, Salz und Kristall.',
+    'Früh ein Maultier kaufen lohnt sich, in den letzten Runden nicht mehr.')}
+]},
+
 roulette: {titel: 'Roulette', kapitel: [
   {t: 'Ziel', h: ul(
     'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',

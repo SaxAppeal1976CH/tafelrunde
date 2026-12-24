@@ -289,10 +289,14 @@ window.ART = (() => {
   for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, b = a + Math.PI / 8, p = (r, w) => (50 + r * Math.cos(w)).toFixed(1) + ' ' + (50 + r * Math.sin(w)).toFixed(1); roulette += P(`M${p(22, a)}L${p(36, a)}A36 36 0 0 1 ${p(36, b)}L${p(22, b)}A22 22 0 0 0 ${p(22, a)}Z`, i % 2 ? 'r' : 'k') + P(`M${p(22, a)}L${p(36, a)}`, 'l t'); }
   roulette += C(50, 50, 22, 'f l') + P('M50 34V66M34 50H66', 'l') + C(50, 50, 6, 'c l') + C(50, 32, 2.6, 'l') + C(50, 68, 2.6, 'l') + C(32, 50, 2.6, 'l') + C(68, 50, 2.6, 'l') + C(73, 33, 4, 'c l');
 
+  // ---------- Säumerpfade: Berge, Weg und beladenes Maultier ----------
+  let handel = C(50, 50, 44, 'd l') + C(70, 26, 7, 'f l') + P('M12 62L34 24L46 43L56 30L88 62Z', 'c l') + P('M34 24L27 36L33 40L38 35L41 35Z M56 30L50 37.500L57 42L63 37Z'.replace('.500', '.5'), 'hi') + P('M8 62H92A44 44 0 0 1 8 62Z', 'f l') + P('M28 88C40 80 74 82 66 72C60 66 78 65 84 62', 'l t');
+  handel += P('M30 62C30 56 33 54 38 54H52L58 44L59 38L63 42L68 43L74 51L72 54L65 53L62 60V76H58L57 66H41L40 76H36L35 64L32 70L30 69Z', 'k') + R(37, 48, 14, 10, 2.5, 'g l') + P('M44 48V58', 'l t');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, handel
   };
 })();
