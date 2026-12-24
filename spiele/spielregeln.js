@@ -642,6 +642,11 @@ burgenbau: {titel: 'Burgenbau', kapitel: [
   {t: 'Fahnen', h: ul('Beim Legen darfst du eine Fahne auf eine Burg oder einen Wald des neuen Plättchens setzen, wenn dort noch keine steht.', 'Du hast vier Fahnen. Ist das Gebiet geschlossen, kommt die Fahne zurück.')},
   {t: 'Punkte', h: tab(['Gebiet', 'Punkte'], [['Burg', '2 je Plättchen (nur eines: 1)'], ['Krone in der Burg', '2 dazu'], ['Burg ab 5 Plättchen', '5 dazu'], ['Wald', '1 je Plättchen']])},
   {t: 'Geschlossen', h: ul('Ein Gebiet ist geschlossen, wenn keine seiner Kanten mehr an ein leeres Feld grenzt.', 'Stehen mehrere Fahnen darin, bekommt die Punkte, wer mehr hat. Bei Gleichstand bekommen alle Beteiligten die volle Zahl.')}]},
+kugelbahn: {titel: 'Kugelbahn', kapitel: [
+  {t: 'Ziel', h: ul('Die Kugel soll in den roten Becher fallen. Unterwegs gibt es drei Sterne zu sammeln.')},
+  {t: 'Bauen', h: ul('Schieb die Teile aus der Kiste an die Wand.', 'Am hellen Griff drehst du sie, ein Tipp auf das gewählte Teil dreht es um 15 Grad.', 'Zieh ein Teil aus der Wand, um es zurückzulegen.')},
+  {t: 'Teile', h: ul('<b>Federbrett</b>: wirft die Kugel weg.', '<b>Bogen</b>: fängt sie auf und lenkt sie um.', '<b>Wind</b> bläst in Richtung der Striche, ein <b>Tunnel</b> bringt die Kugel an den anderen Ort.')},
+  {t: 'Tipp', h: ul(`${knopf('Tipp')} zeigt, wo ein Teil hingehört.`)}]},
 roulette: {titel: 'Roulette', kapitel: [
   {t: 'Ziel', h: ul(
     'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',

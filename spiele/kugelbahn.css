@@ -28,3 +28,12 @@
 .geschafft h2{margin:0 0 .3em;font:600 max(23px,calc(var(--u)*4)) var(--serif);color:#f4da90}
 .geschafft svg{height:max(44px,calc(var(--u)*8));display:block;margin:0 auto max(12px,calc(var(--u)*2))}
 .geschafft .acts2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.kopf2{flex-direction:row}
+.kopf2 b{min-width:0;flex:0 1 auto;white-space:nowrap}
+.knf{align-items:center}
+.knf .kn{align-self:center}
+.knf .kn.mk{flex:0 0 auto;width:max(48px,calc(var(--u)*6));height:max(48px,calc(var(--u)*6));border-radius:50%}
+@media (min-width:900px) and (min-height:700px) and (orientation:landscape){.kiste .fach{width:46%;height:calc(var(--u)*12);flex:0 0 46%}}
+.knf .kn.mk{min-width:0}
+.kopf2 .pf{flex:none}
+.kopf2 b{letter-spacing:0;font-size:max(17px,calc(var(--u)*2.5))}

@@ -310,10 +310,11 @@ window.ART = (() => {
   let burg = E(50, 90, 36, 3.6, 'sh') + P('M22 86V38H16V24H24V30H31V24H39V30H46V24H54V30H61V24H69V30H76V24H84V38H78V86Z', 'd l') + P('M22 44H78', 'l t') + P('M40 86V66Q50 54 60 66V86Z', 'kf l t') + P('M50 24V8', 'l') + P('M50 8L68 13L50 19Z', 'r l t') + R(29, 50, 6, 9, 2, 'f l t') + R(65, 50, 6, 9, 2, 'f l t');
   let detektiv = E(50, 91, 32, 3.2, 'sh') + G('rotate(-45 42 42)', R(38.5, 64, 7, 28, 3, 'd l')) + C(42, 42, 26, 'f l') + C(42, 42, 20, 'c l t') + P('M42 30C35 30 32 35 32 41V47M42 36C38 36 37 39 37 43V51M42 42V54M42 30C49 30 52 35 52 41V47M42 36C46 36 47 39 47 43V51', 'k');
   let burgenbau = E(50, 92, 34, 3.2, 'sh') + P('M50 10L85 30V68L50 88L15 68V30Z', 'd l') + P('M50 10L85 30V68L50 49Z', 'g l t') + P('M15 68L50 49L85 68L50 88Z', 'f l t') + P('M26 46V28H31V33H36V28H41V46Z', 'c l t') + P('M58 42L64 28L70 42Z', 'g l t') + P('M50 72V52', 'l') + P('M50 52L66 57L50 63Z', 'r l t');
+  let kugelbahn = R(14, 12, 72, 76, 4, 'd l') + P('M22 32L52 42', 'l') + P('M80 46L46 60', 'l') + P('M22 62L40 74', 'l') + C(29, 27, 6, 'r l t') + P('M58 82L56 70H76L74 82Z', 'f l t') + poly(star(66, 27, 7, 3, 5), 'f l t');
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, schiffe, kaese, wort, gitter, quiz, malen, billard, burg, detektiv, burgenbau, handel, tschau, peter
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, schiffe, kaese, wort, gitter, quiz, malen, billard, burg, detektiv, burgenbau, kugelbahn, handel, tschau, peter
   };
 })();
