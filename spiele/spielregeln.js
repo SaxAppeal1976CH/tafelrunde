@@ -509,6 +509,27 @@ patience: {titel: 'Patience', kapitel: [
     `Im Menü ${knopf('⋯')}: Neu geben, Dasselbe Spiel von vorn, Spielregeln.`)}
 ]},
 
+raetsel: {titel: 'Rätselkiste', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Vor dir steht eine verschlossene Holzkiste. Fünf <b>Riegel</b> halten sie zu – öffne einen nach dem anderen.',
+    'Alles, was du brauchst, ist an oder in der Kiste. Schau dir <b>jede Seite</b> an, auch den Deckel.',
+    'Jede neue Kiste hat andere Lösungen. Auswendig lernen geht nicht.')},
+  {t: 'Bedienen', h: ul(
+    'Mit dem Finger neben den Teilen ziehen: Die Kiste <b>dreht sich</b>. Mit den grossen <b>Pfeilen</b> geht es Seite um Seite.',
+    'Eine Seite antippen: näher heran. Daneben tippen: wieder die ganze Kiste.',
+    'Knöpfe, Ringe und Rädchen kannst du <b>ziehen</b> oder <b>antippen</b>.',
+    'Gefundene Teile liegen unten in der Leiste. Teil antippen, dann die Stelle antippen, wo es hingehört.')},
+  {t: 'Die Mechaniken', h: ul(
+    '<b>Schieber:</b> Jeder läuft auf fünf Höhen. Irgendwo zeigt die Kiste, wie sie stehen müssen.',
+    '<b>Räderwerk:</b> Die Zähne müssen sauber ineinandergreifen, dann kommt die Kraft bis zum letzten Rad.',
+    '<b>Drehringe:</b> Wer einen Ring dreht, dreht vielleicht andere mit. Die Bahnen sollen ohne Bruch laufen.',
+    '<b>Zahlenräder:</b> Vier Zahlen, die du nicht rätst, sondern findest.')},
+  {t: 'Hilfe', h: ul(
+    `${knopf('Tipp')} gibt zuerst einen kleinen Hinweis, dann einen genaueren. Erst beim dritten Mal löst er den Schritt für dich.`,
+    'Die <b>Bestzeit</b> in der Rangliste zählt nur ohne Tipp.',
+    'Aufhören geht jederzeit: Die Kiste merkt sich ihren Stand, auf der Startkarte steht dann <b>Weiterspielen</b>.')}
+]},
+
 solitaer: {titel: 'Solitär', kapitel: [
   {t: 'Ziel', h: ul(
     'Auf dem runden Brett liegen Glaskugeln in Löchern. Am Ende soll nur noch <b>eine Kugel</b> übrig sein.',

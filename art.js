@@ -271,10 +271,16 @@ window.ART = (() => {
   patience += P('M50 64C48 61 40 57 40 51.5C40 48 42.5 46 45 46C47 46 49 47.3 50 49C51 47.3 53 46 55 46C57.5 46 60 48 60 51.5C60 57 52 61 50 64Z', 'r');
   patience += P('M35.5 37.5L38 31L40.5 37.5M36.4 35.4H39.6', 'l t');
 
+  // ---------- Rätselkiste: Holzkiste mit Beschlägen, Zahnrad und Schlüsselloch ----------
+  let raetsel = E(50, 90, 38, 3.4, 'sh') + P('M20 32L32 18H80L86 32Z', 'd l') + R(14, 32, 72, 14, 2.5, 'c l') + R(18, 46, 64, 40, 2, 'c2 l');
+  { const z = []; for (let i = 0; i < 10; i++) for (const [t, r] of [[-.27, 9.6], [-.13, 13], [.13, 13], [.27, 9.6]]) { const a = (i + t) / 10 * 2 * Math.PI; z.push((36 + r * Math.cos(a)).toFixed(2) + ' ' + (66 + r * Math.sin(a)).toFixed(2)); } raetsel += P('M' + z.join('L') + 'Z', 'f l') + C(36, 66, 3.6, 'd l t'); }
+  raetsel += C(65, 65, 11, 'f l') + P('M65 58.4A3.9 3.9 0 0 1 67.4 65.2L69 72H61L62.6 65.2A3.9 3.9 0 0 1 65 58.4Z', 'd l t');
+  raetsel += P('M18 54V46H26ZM82 54V46H74ZM18 78V86H26ZM82 78V86H74Z', 'f l t') + P('M56 32L58 25.5L64.5 25.5L59.3 21.6', 'l t') + C(50, 39, 2.6, 'r');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel
   };
 })();
