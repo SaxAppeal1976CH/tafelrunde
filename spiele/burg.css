@@ -1,0 +1,28 @@
+/* Burg verteidigen */
+#kt{position:absolute;touch-action:none;border-radius:calc(var(--u)*1);box-shadow:0 0 0 calc(var(--u)*.6) #5a3719,0 0 0 calc(var(--u)*.85) #d1a654,0 1.4vmin 4vmin calc(var(--u)*1) rgba(0,0,0,.5);display:block}
+.info{position:absolute;display:flex;align-items:center;justify-content:center;gap:max(12px,calc(var(--u)*2));color:#f7e6bb;font:600 max(17px,calc(var(--u)*2.7)) Jost,sans-serif;white-space:nowrap}
+.info span{display:flex;align-items:center;gap:.35em}
+.info svg{width:1.25em;height:1.25em}
+.bau{position:absolute;display:flex;gap:max(6px,calc(var(--u)*.8));align-items:stretch;justify-content:center}
+.bau button{position:relative;flex:1 1 0;max-width:max(108px,calc(var(--u)*15));min-width:0;border-radius:.8em;border:1.5px solid #c9a052;background:linear-gradient(180deg,#4a2d17,#2a170b);color:#f7e6bb;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 max(12px,calc(var(--u)*1.6))/1.1 Jost,sans-serif;overflow:hidden}
+.bau button canvas{width:max(34px,calc(var(--u)*5.2));height:max(34px,calc(var(--u)*5.2))}
+.bau button b{color:#ffd84a;font-size:1.1em}
+.bau button.an{box-shadow:0 0 0 3px #ffe07a}
+.bau button.arm{opacity:.42}
+.bau.eng button em{display:none}
+.bau em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.bau.hoch{flex-wrap:wrap;align-content:center}
+.bau.hoch button{flex:0 0 46%}
+.wkn{position:absolute;display:flex;gap:max(6px,calc(var(--u)*.8));align-items:stretch;justify-content:center;flex-wrap:nowrap}
+.wkn.hoch{flex-wrap:wrap;align-content:flex-end}
+.wkn .kn.gold{flex:1 1 auto;max-width:18em}
+.wkn.hoch .kn.gold{flex:1 1 100%}
+.tafel2{position:absolute;z-index:10;display:flex;gap:6px;transform:translate(-50%,0);background:rgba(24,12,5,.93);border:1.5px solid #d1a654;border-radius:12px;padding:7px;align-items:center;color:#f4e2b4;font:500 max(14px,calc(var(--u)*1.8))/1.15 Jost,sans-serif;white-space:nowrap}
+.tafel2 .kn{min-height:max(46px,calc(var(--u)*5.4));flex-direction:column;line-height:1.1}
+.tafel2 .kn small{display:block;color:#ffd84a;font-size:.86em}
+.tafel2 .kn.gold small{color:#4a2a08}
+.tafel2>span{padding:0 .5em}
+.tafel2>span small{display:block;opacity:.8}
+.bau.hoch button canvas{width:max(34px,calc(var(--u)*7));height:max(34px,calc(var(--u)*7))}
+.bau.hoch button{font-size:max(12px,calc(var(--u)*1.45))}
+@media (max-height:460px){.bau.hoch button{flex:0 0 30%}.bau.hoch button em{display:none}}

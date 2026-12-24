@@ -1,0 +1,24 @@
+/* Burgenbau: Insel aus Sechsecken */
+#insel{position:absolute}
+#insel svg{width:100%;height:100%;display:block;overflow:visible}
+#insel .frei{cursor:pointer}
+#insel .frei polygon{fill:rgba(255,240,180,.16);stroke:#ffe9a0;stroke-width:2;stroke-dasharray:6 5}
+#insel .neu{animation:bbNeu .35s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes bbNeu{from{transform:scale(1.35);opacity:0}}
+#insel .glanz{fill:rgba(255,236,140,.5);animation:bbGl 1.1s ease-in-out both}
+@keyframes bbGl{0%,100%{opacity:0}40%{opacity:1}}
+.feldl{position:absolute;display:flex;flex-direction:column;gap:max(6px,calc(var(--u)*1.1));justify-content:center}
+.feldl.o{transform:rotate(180deg)}
+.feldl.aus .markt,.feldl.aus .tun{opacity:.35;pointer-events:none}
+.feldl .leutl{display:grid;gap:max(5px,calc(var(--u)*.8));grid-template-columns:repeat(var(--sp),minmax(0,1fr))}
+.feldl .sp{min-width:0}
+.feldl .sp small svg{width:.95em;height:1.05em;vertical-align:-.12em}
+.markt{display:flex;gap:max(6px,calc(var(--u)*1));justify-content:center;flex:1 1 0;min-height:0;max-height:calc(var(--u)*26)}
+.markt button{flex:1 1 0;max-width:calc(var(--u)*22);min-width:0;background:rgba(20,10,4,.55);border:2px solid #8a6a2a;border-radius:.9em;padding:4px}
+.markt button svg{width:100%;height:100%;display:block}
+.markt button.an{border-color:#ffe07a;box-shadow:0 0 0 2px #ffe07a,0 0 18px rgba(255,220,110,.45)}
+.tun{display:flex;gap:max(6px,calc(var(--u)*.9));justify-content:center;align-items:stretch}
+.tun .kn{flex:1 1 auto;white-space:nowrap;min-height:max(48px,calc(var(--u)*6));padding:0 .7em}
+.tun .kn.mk{flex:0 0 auto}
+.tun .kn:disabled{opacity:.4}
+.rest{text-align:center;color:#d9c08a;font:500 max(13px,calc(var(--u)*1.7)) Jost,sans-serif}

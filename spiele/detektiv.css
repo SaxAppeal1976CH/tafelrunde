@@ -1,0 +1,47 @@
+/* Detektivfall */
+.teilf{position:absolute;overflow:hidden}
+.papier{background:linear-gradient(180deg,#f8eed4,#e9d9b0);border-radius:calc(var(--u)*1);box-shadow:0 .8vmin 2.4vmin rgba(0,0,0,.5);color:#33200f;border:1.5px solid #c9a052}
+#haus svg{width:100%;height:100%;display:block}
+#haus .raum{cursor:pointer}
+#haus .lupe{animation:dtL 1.6s ease-in-out infinite}
+@keyframes dtL{50%{opacity:.45}}
+.leute{position:absolute;display:flex;gap:max(4px,calc(var(--u)*.7));justify-content:center}
+.leute button{position:relative;flex:1 1 0;min-width:0;max-width:calc(var(--u)*17);background:linear-gradient(180deg,#4a2d17,#2a170b);border:1.5px solid #c9a052;border-radius:.7em;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#f7e6bb;font:600 max(11px,calc(var(--u)*1.5))/1.1 Jost,sans-serif;overflow:hidden}
+.leute button svg{flex:1 1 0;min-height:0;width:100%}
+.leute button u{position:absolute;right:4px;top:4px;width:1.6em;height:1.6em;border-radius:50%;background:#c1241a;color:#fff;text-decoration:none;display:grid;place-items:center;animation:dtL 1.6s ease-in-out infinite}
+.hinw{position:absolute;overflow-y:auto;padding:max(9px,calc(var(--u)*1.3));font:500 max(15px,calc(var(--u)*1.95))/1.24 Jost,sans-serif;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.hinw h3{margin:0 0 .3em;font:600 1.2em var(--serif);color:#7a1f17}
+.hinw .spur{background:#b3261e;color:#fff;border-radius:.5em;padding:.45em .7em;margin:.4em 0}
+.hinw p{margin:.3em 0}
+.hinw ul{list-style:none;margin:.3em 0 0;padding:0}
+.hinw li{display:flex;gap:.55em;align-items:flex-start;padding:.36em .2em;border-top:1px solid rgba(90,50,20,.22);cursor:pointer}
+.hinw li svg{width:1.7em;height:1.7em;flex:none}
+.hinw li.ab{opacity:.42;text-decoration:line-through}
+.hinw li.neu{animation:dtN 1.4s ease-out}
+@keyframes dtN{from{background:#ffd84a}}
+.hinw .regel{font-size:.9em;color:#7a1f17;font-weight:600}
+#buch{position:absolute;display:grid;place-items:center}
+#buch table{border-collapse:separate;border-spacing:2px;table-layout:fixed}
+#buch th{padding:0;font:600 .62em/1.05 Jost,sans-serif;color:#4a2c14;overflow:hidden}
+#buch th.ob{height:4.6em;vertical-align:bottom}
+#buch th.ob span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap}
+#buch th.li{text-align:right;padding-right:.4em;white-space:nowrap}
+#buch td{background:rgba(255,255,255,.6);border:1px solid rgba(90,50,20,.35);border-radius:.18em;padding:0;text-align:center;cursor:pointer;font:700 1em/1 Jost,sans-serif;width:var(--z);height:var(--z)}
+#buch td.lu{background:none;border:0;width:.35em;cursor:default}
+#buch td.j{background:#5f9a50;color:#fff}
+#buch td.n{color:#b3261e}
+#buch td.a{color:rgba(179,38,30,.4)}
+.dkn{position:absolute;display:flex;gap:max(6px,calc(var(--u)*.9));align-items:stretch;justify-content:center}
+.dkn .kn{white-space:nowrap;padding-left:.8em;padding-right:.8em}
+.reit{position:absolute;display:flex;gap:6px}
+.reit button{flex:1;border-radius:.6em;border:1.5px solid #c9a052;background:#2a170b;color:#f7e6bb;font:600 16px Jost,sans-serif}
+.reit button.an{background:linear-gradient(180deg,#ffe9a8,#c9933a);color:#3b250b}
+.klage{position:absolute;inset:0;z-index:30;background:rgba(10,5,2,.8);display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*2);padding:14px;text-align:center}
+.klage h2{margin:0;color:#f4da90;font:600 max(23px,calc(var(--u)*4)) var(--serif)}
+.klage .wer{display:grid;grid-template-columns:repeat(var(--sp),minmax(0,1fr));gap:max(8px,calc(var(--u)*1.2));width:min(94vw,calc(var(--u)*80))}
+.klage .wer button{background:linear-gradient(180deg,#4a2d17,#2a170b);border:2px solid #c9a052;border-radius:.8em;color:#f7e6bb;font:600 max(14px,calc(var(--u)*2)) Jost,sans-serif;padding:6px;display:flex;flex-direction:column;align-items:center}
+.klage .wer svg{height:max(64px,calc(var(--u)*13));width:100%}
+.klage .wer button[disabled]{opacity:.25}
+.leute.zwei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.leute.zwei button{max-width:none}
+#buch table+table{margin-top:-4px}

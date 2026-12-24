@@ -306,10 +306,14 @@ window.ART = (() => {
   let gitter = E(50, 92, 32, 3.2, 'sh') + R(18, 14, 64, 72, 4, 'd l') + P('M27 26L73 72', 'l').replace('class="l"', 'class="l" style="stroke-width:13;stroke-opacity:.4"') + [[27, 26, 'A'], [50, 26, 'K'], [73, 26, 'E'], [27, 49, 'S'], [50, 49, 'B'], [73, 49, 'M'], [27, 72, 'O'], [50, 72, 'R'], [73, 72, 'C']].map(([x, y, b]) => `<text x="${x}" y="${y + 5.5}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="16" fill="#f0d68c">${b}</text>`).join('');
   let quiz = E(50, 93, 26, 3, 'sh') + P('M50 8Q66 16 82 14V46Q82 74 50 90Q18 74 18 46V14Q34 16 50 8Z', 'r l') + P('M50 14Q64 20 77 19V46Q77 69 50 84Q23 69 23 46V19Q36 20 50 14Z', 'l t') + P('M43 26H57V39H70V53H57V66H43V53H30V39H43Z', 'c l t');
   let malen = E(50, 92, 32, 3.2, 'sh') + R(14, 18, 58, 62, 3, 'c l') + P('M24 64V46L38 34L52 46V64Z', 'k') + P('M34 64V54H42V64', 'k') + C(60, 31, 5, 'f l t') + P('M20 70H66', 'k') + G('rotate(38 74 52)', P('M68 20H80V68L74 82L68 68Z', 'f l') + P('M68 28H80', 'l') + P('M68 68H80', 'l t') + P('M72 77H76L74 82Z', 'kf'));
+  let billard = E(50, 90, 38, 3.4, 'sh') + R(10, 24, 80, 52, 6, 'd l') + R(17, 31, 66, 38, 2, 'g l t') + [[17, 31], [50, 30], [83, 31], [17, 69], [50, 70], [83, 69]].map(([x, y]) => C(x, y, 4, 'kf l t')).join('') + C(62, 50, 6, 'r l t') + C(74, 44, 6, 'f l t') + C(74, 57, 6, 'kf l t') + C(38, 50, 6, 'c l t') + P('M6 58L30 51.5', 'l');
+  let burg = E(50, 90, 36, 3.6, 'sh') + P('M22 86V38H16V24H24V30H31V24H39V30H46V24H54V30H61V24H69V30H76V24H84V38H78V86Z', 'd l') + P('M22 44H78', 'l t') + P('M40 86V66Q50 54 60 66V86Z', 'kf l t') + P('M50 24V8', 'l') + P('M50 8L68 13L50 19Z', 'r l t') + R(29, 50, 6, 9, 2, 'f l t') + R(65, 50, 6, 9, 2, 'f l t');
+  let detektiv = E(50, 91, 32, 3.2, 'sh') + G('rotate(-45 42 42)', R(38.5, 64, 7, 28, 3, 'd l')) + C(42, 42, 26, 'f l') + C(42, 42, 20, 'c l t') + P('M42 30C35 30 32 35 32 41V47M42 36C38 36 37 39 37 43V51M42 42V54M42 30C49 30 52 35 52 41V47M42 36C46 36 47 39 47 43V51', 'k');
+  let burgenbau = E(50, 92, 34, 3.2, 'sh') + P('M50 10L85 30V68L50 88L15 68V30Z', 'd l') + P('M50 10L85 30V68L50 49Z', 'g l t') + P('M15 68L50 49L85 68L50 88Z', 'f l t') + P('M26 46V28H31V33H36V28H41V46Z', 'c l t') + P('M58 42L64 28L70 42Z', 'g l t') + P('M50 72V52', 'l') + P('M50 52L66 57L50 63Z', 'r l t');
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, schiffe, kaese, wort, gitter, quiz, malen, handel, tschau, peter
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, schiffe, kaese, wort, gitter, quiz, malen, billard, burg, detektiv, burgenbau, handel, tschau, peter
   };
 })();

@@ -621,6 +621,27 @@ malen: {titel: 'Zeichnen und Raten', kapitel: [
   {t: 'Ablauf', h: ul('Nur wer zeichnet, sieht die drei Begriffe und wählt einen.', 'Die anderen rufen laut, was sie sehen.', 'Wer es zuerst weiss, dessen <b>Schild wird angetippt</b>.')},
   {t: 'Punkte', h: ul('Wer es errät: 2 Punkte und bis zu 3 für Tempo.', 'Wer gezeichnet hat: 3 Punkte.', 'Läuft die Zeit ab, bekommt niemand etwas.')},
   {t: 'Werkzeuge', h: ul(`${knopf('Zurück')} nimmt den letzten Strich weg und holt nach ${knopf('Leeren')} das Bild zurück.`, 'Buchstaben und Zahlen zeichnen gilt nicht.')}]},
+billard: {titel: 'Billard', kapitel: [
+  {t: 'Ziel', h: ul('Versenke alle Kugeln deiner Gruppe und danach die schwarze Acht.')},
+  {t: 'Stossen', h: ul('Ziele mit dem Finger auf dem Tisch: Die Linie zeigt, wohin die weisse Kugel rollt.', 'Zieh an der <b>Kraftleiste</b> und lass los. Ganz zurückgeschoben bricht den Stoss ab.', 'Auf der kleinen weissen Kugel wählst du, wo der Stock trifft: So bekommt die Kugel Drall.')},
+  {t: 'Gruppen', h: ul('Volle sind 1 bis 7, halbe 9 bis 15. Wer zuerst eine Kugel versenkt, bekommt diese Gruppe.', 'Wer eine eigene Kugel versenkt, spielt weiter.')},
+  {t: 'Foul', h: ul('Weisse versenkt, keine Kugel oder zuerst eine falsche getroffen: Die andere Seite darf die Weisse frei hinlegen.', 'Wer die <b>Acht zu früh</b> versenkt, verliert.')}]},
+burg: {titel: 'Burg verteidigen', kapitel: [
+  {t: 'Ziel', h: ul('Halte 20 Wellen auf. Kommt ein Räuber bis zur Burg, verlierst du Herzen.')},
+  {t: 'Bauen', h: ul('Zieh einen Turm auf die Wiese, oder tippe ihn an und dann das Feld.', 'Tippe auf einen Turm, um ihn <b>auszubauen</b> (bis Stufe 3) oder zu verkaufen.', 'Dann rufst du die nächste Welle. Bauen geht auch während der Welle.')},
+  {t: 'Türme', h: tab(['Turm', 'Stärke'], [['Bogenturm', 'schnell, trifft auch Raben'], ['Steinschleuder', 'trifft Gruppen am Boden'], ['Eisbrunnen', 'bremst alle ringsum'], ['Armbrust', 'weit, durchschlägt Schilde'], ['Glockenturm', 'Türme ringsum schiessen schneller']])},
+  {t: 'Räuber', h: ul('<b>Läufer</b> sind schnell, <b>Schildträger</b> und <b>Rammböcke</b> gut geschützt.', '<b>Raben</b> fliegen direkt zur Burg.', 'In Welle 10 und 20 kommt der <b>Räuberhauptmann</b>.')}]},
+detektiv: {titel: 'Detektivfall', kapitel: [
+  {t: 'Ziel', h: ul('Finde heraus, wer es war. Jede Person war in einem Raum und hatte einen Gegenstand dabei, alle verschieden.')},
+  {t: 'Ermitteln', h: ul('Tippe auf Räume mit Lupe und auf Leute mit Fragezeichen.', 'Die <b>rote Spur</b> sagt, woran man die gesuchte Person erkennt.', 'Einen erledigten Hinweis kannst du antippen und durchstreichen.')},
+  {t: 'Notizbuch', h: ul('Ein Tipp macht ein Kreuz, der zweite einen Haken. Ein Haken streicht den Rest der Reihe und Spalte.', `${knopf('Tipp')} trägt etwas ein oder zeigt einen Fehler, kostet aber Punkte.`)},
+  {t: 'Anklagen', h: ul('Du hast zwei Versuche.', 'Im schweren Fall <b>lügt</b>, wer es war. Alle anderen und die Funde stimmen.')}]},
+burgenbau: {titel: 'Burgenbau', kapitel: [
+  {t: 'Ziel', h: ul('Hole die meisten Punkte, bis alle 37 Felder der Insel belegt sind.')},
+  {t: 'Legen', h: ul('Wähle eines der drei Plättchen und tippe auf ein freies Feld neben den anderen.', `Nochmal antippen oder ${knopf('Drehen')} dreht es.`, 'Alles darf neben allem liegen. Jede <b>passende Kante</b> gibt 1 Punkt.')},
+  {t: 'Fahnen', h: ul('Beim Legen darfst du eine Fahne auf eine Burg oder einen Wald des neuen Plättchens setzen, wenn dort noch keine steht.', 'Du hast vier Fahnen. Ist das Gebiet geschlossen, kommt die Fahne zurück.')},
+  {t: 'Punkte', h: tab(['Gebiet', 'Punkte'], [['Burg', '2 je Plättchen (nur eines: 1)'], ['Krone in der Burg', '2 dazu'], ['Burg ab 5 Plättchen', '5 dazu'], ['Wald', '1 je Plättchen']])},
+  {t: 'Geschlossen', h: ul('Ein Gebiet ist geschlossen, wenn keine seiner Kanten mehr an ein leeres Feld grenzt.', 'Stehen mehrere Fahnen darin, bekommt die Punkte, wer mehr hat. Bei Gleichstand bekommen alle Beteiligten die volle Zahl.')}]},
 roulette: {titel: 'Roulette', kapitel: [
   {t: 'Ziel', h: ul(
     'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',

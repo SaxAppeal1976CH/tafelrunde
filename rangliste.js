@@ -14,6 +14,10 @@ const SPIELE = {
   gitter: {n: 'Buchstabengitter', r: 'punkte'},
   quiz: {n: 'Schweiz-Quiz', r: 'punkte'},
   malen: {n: 'Zeichnen und Raten'},
+  billard: {n: 'Billard'},
+  burg: {n: 'Burg verteidigen', r: 'punkte'},
+  detektiv: {n: 'Detektivfall', r: 'punkte'},
+  burgenbau: {n: 'Burgenbau', r: 'punkte'},
   leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}, raetsel: {n: 'Rätselkiste', r: 'zeit'}, roulette: {n: 'Roulette', r: 'punkte'}, handel: {n: 'Säumerpfade', r: 'punkte'}, poker: {n: 'Poker'}, tschau: {n: 'Tschau Sepp'}, peter: {n: 'Schwarzer Peter'}
 };
 const TIEF = {zeit: true, zuege: true, rest: true}; // weniger ist besser

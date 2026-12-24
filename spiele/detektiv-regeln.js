@@ -1,0 +1,45 @@
+// Detektivfall: baut lösbare Fälle. Jede Person war in einem Raum und hatte einen Gegenstand; genau eine Lösung passt zu allen Hinweisen.
+(function (W) {
+'use strict';
+const PERS = [['Frau Amsel', 'Frau Amsel'], ['Herr Dachs', 'Herrn Dachs'], ['Frau Fuchs', 'Frau Fuchs'], ['Herr Habicht', 'Herrn Habicht'], ['Frau Luchs', 'Frau Luchs'], ['Herr Marder', 'Herrn Marder']];
+const ORTE = [['Bibliothek', 'in der Bibliothek'], ['Schlafzimmer', 'im Schlafzimmer'], ['Musikzimmer', 'im Musikzimmer'], ['Küche', 'in der Küche'], ['Salon', 'im Salon'], ['Wintergarten', 'im Wintergarten']];
+const DING = [['Laterne', 'die Laterne', 'Auf dem Boden sind Tropfen von Lampenöl. Wer es war, hatte die Laterne dabei.'], ['Regenschirm', 'den Regenschirm', 'Eine kleine Pfütze und der Abdruck einer Schirmspitze. Wer es war, hatte den Regenschirm dabei.'], ['Schlüsselbund', 'den Schlüsselbund', 'Das Schloss ist nicht aufgebrochen, sondern aufgeschlossen. Wer es war, hatte den Schlüsselbund dabei.'], ['Taschenuhr', 'die Taschenuhr', 'Ein Glied einer feinen Kette liegt da. Wer es war, hatte die Taschenuhr dabei.'], ['Notizbuch', 'das Notizbuch', 'Eine ausgerissene Seite voller Zahlen. Wer es war, hatte das Notizbuch dabei.'], ['Halstuch', 'das Halstuch', 'Ein roter Faden hängt am Nagel. Wer es war, hatte das Halstuch dabei.']];
+const FALL = [['Die stille Kuckucksuhr', 'Aus der Uhr im Flur fehlt der Kuckuck. Um zehn rief er noch, um elf war es still.'], ['Der angebissene Kuchen', 'Die Geburtstagstorte stand unter der Glocke. Jetzt fehlt genau das Stück mit der Kirsche.'], ['Das leere Bild', 'Im Rahmen über dem Kamin hängt nur noch die Wand. Das Porträt der Urgrossmutter ist weg.'], ['Der verstummte Flügel', 'Jemand hat die tiefste Saite aus dem Flügel genommen, eine Stunde vor dem Konzert.'], ['Das Testament im Buch', 'Der Brief lag seit Jahren im dicken Atlas. Heute liegt dort nur noch ein Lesezeichen.'], ['Die blaue Orchidee', 'Sie blüht nur eine Nacht im Jahr. Am Morgen steht der Topf leer da.'], ['Der Schatz im Teekrug', 'Im alten Teekrug lagen sieben Goldmünzen. Nun klappert dort ein Kieselstein.'], ['Die Krone vom Theater', 'Die Krone für das Stück war nur aus Blech, aber trotzdem hat sie jemand mitgenommen.'], ['Das geheime Rezept', 'Seit hundert Jahren hängt das Lebkuchenrezept in der Speisekammer. Der Nagel ist noch da.'], ['Der Schachkönig', 'Mitten in der Partie ging das Licht aus. Als es wieder brannte, fehlte der weisse König.'], ['Die schwarze Perle', 'Beim Abendessen trug die Gastgeberin die Kette noch. Beim Dessert war sie weg.'], ['Der Brief ohne Siegel', 'Ein versiegelter Brief lag für den Notar bereit. Jemand hat ihn geöffnet und ist damit verschwunden.']];
+const perm = n => { const O = []; const g = (a, r) => { if (!r.length) O.push(a); r.forEach((x, i) => g(a.concat(x), r.filter((_, j) => j !== i))); }; g([], Array.from({length: n}, (_, i) => i)); return O; }, PM = {};
+const zu = n => Math.floor(Math.random() * n), wahl = a => a[zu(a.length)], misch = a => { for (let i = a.length - 1; i > 0; i--) { const j = zu(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Raumlage: 4 Räume = 2 × 2, sonst 3 × 2 (oben zuerst)
+const orte = n => n === 4 ? [0, 2, 3, 4] : [0, 1, 2, 3, 4, 5].slice(0, n), spalten = n => n === 4 ? 2 : 3, stock = (n, r) => r < spalten(n) ? 0 : 1;
+// Hinweis h: [Art, …]; o[p] = Raum der Person, d[p] = Gegenstand der Person
+function stimmt(n, h, o, d) {
+  const [a, x, y, z] = h, wer = g => d.indexOf(g), s = spalten(n); switch (a) {
+    case 'o': return o[x] === y; case 'no': return o[x] !== y; case 'd': return d[x] === y; case 'nd': return d[x] !== y; case 'l': return o[wer(x)] === y; case 'nl': return o[wer(x)] !== y; case 'oo': return o[x] === z || o[y] === z; case 'dd': return d[x] === y || d[x] === z;
+    case 's': return stock(n, o[x]) === y; case 'g': return stock(n, o[x]) === stock(n, o[y]); case 'ng': return stock(n, o[x]) !== stock(n, o[y]); case 'n': return stock(n, o[x]) === stock(n, o[y]) && Math.abs(o[x] - o[y]) === 1; case 'dn': { const w = wer(x); return w !== y && stock(n, o[w]) === stock(n, o[y]) && Math.abs(o[w] - o[y]) === 1; } case 'u': return o[x] + s === o[y]; } return true;
+}
+const gross = t => t[0].toUpperCase() + t.slice(1);
+function text(F, h, ich) { // ich: Aussage der Person selbst
+  const [a, x, y, z] = h, P = i => i === ich ? 'ich' : PERS[F.pers[i]][0], O = r => ORTE[F.orte[r]][1], D = g => DING[F.ding[g]][1], war = () => 'war', hatte = 'hatte', st = i => i ? 'im unteren Stock' : 'im oberen Stock', wir = x === ich || y === ich ? [`${PERS[F.pers[x === ich ? y : x]][0]} und ich`, ' ich'] : [`${P(x)} und ${P(y)}`, ''];
+  switch (a) {
+    case 'o': return gross(`${P(x)} ${war(x)} ${O(y)}.`); case 'no': return gross(`${P(x)} ${war(x)} nicht ${O(y)}.`); case 'd': return gross(`${P(x)} ${hatte} ${D(y)} dabei.`); case 'nd': return gross(`${P(x)} ${hatte} ${D(y)} nicht dabei.`); case 'l': return `Wer ${D(x)} dabeihatte, war ${O(y)}.`; case 'nl': return `Wer ${D(x)} dabeihatte, war nicht ${O(y)}.`;
+    case 'oo': return gross(`${P(x)} oder ${P(y)} war ${O(z)}.`); case 'dd': return gross(`${P(x)} ${hatte} ${D(y)} oder ${D(z)} dabei.`); case 's': return gross(`${P(x)} war ${st(y)}.`); case 'g': return `${wir[0]} waren auf demselben Stock.`; case 'ng': return `${wir[0]} waren nicht auf demselben Stock.`; case 'n': return `${wir[0]} waren in Räumen direkt nebeneinander.`; case 'dn': return `Wer ${D(x)} dabeihatte, war direkt neben ${y === ich ? 'mir' : PERS[F.pers[y]][1]}.`; case 'u': return gross(`${P(x)} war genau über ${y === ich ? 'mir' : PERS[F.pers[y]][1]}.`); } return '';
+}
+// Alle möglichen wahren (oder für den Lügner falschen) Hinweise
+function vorschlag(n, o, d, wahr, nur) {
+  const A = nur == null ? wahl(['no', 'no', 'nd', 'nd', 'l', 'l', 'nl', 'oo', 'dd', 's', 'g', 'ng', 'n', 'dn', 'u', 'o', 'd']) : wahl(['no', 'nd', 'l', 'nl', 'dd', 's', 'g', 'ng', 'n', 'dn', 'o', 'd']); for (let v = 0; v < 60; v++) { const p = nur != null && v % 2 ? nur : zu(n); let q = zu(n); while (q === p) q = zu(n); const r = zu(n), g = zu(n); let g2 = zu(n); while (g2 === g) g2 = zu(n); const h = {o: ['o', p, r], no: ['no', p, r], d: ['d', p, g], nd: ['nd', p, g], l: ['l', g, r], nl: ['nl', g, r], oo: ['oo', p, q, r], dd: ['dd', p, g, g2], s: ['s', p, zu(2)], g: ['g', p, q], ng: ['ng', p, q], n: ['n', p, q], dn: ['dn', g, q], u: ['u', p, q]}[A]; if (stimmt(n, h, o, d) === wahr) return h; } return null;
+}
+function filtern(n, L, H, F) { return L.filter(([o, d]) => H.every(h => stimmt(n, h.h, o, d) === (h.von == null || !F.luegt || taeter(F, o, d) !== h.von))); }
+const taeter = (F, o, d) => F.spur.art === 'd' ? d.indexOf(F.spur.i) : o.indexOf(F.spur.i);
+function baue(stufe) {
+  const n = [4, 5, 6][stufe], P = PM[n] || (PM[n] = perm(n)); for (let v = 0; v < 60; v++) {
+    const o = wahl(P), d = wahl(P), F = {n, stufe, luegt: stufe === 2, pers: misch([0, 1, 2, 3, 4, 5]).slice(0, n), orte: orte(n), ding: misch([0, 1, 2, 3, 4, 5]).slice(0, n), fall: zu(FALL.length), o, d, spur: {art: Math.random() < .6 ? 'd' : 'o', i: zu(n)}}; F.t = taeter(F, o, d);
+    // Kandidaten: volle Liste bei 4 und 5, bei 6 (518 400) nach den ersten Hinweisen gefiltert
+    const verrat = h => F.spur.art === 'd' ? h[0] === 'd' && h[2] === F.spur.i : h[0] === 'o' && h[2] === F.spur.i, H = [], gleich = h => H.some(x => x.h.join() === h.join()); let klar = 0;
+    for (let i = 0; i < n; i++) { let h = null; for (let k = 0; k < 40 && !h; k++) { h = vorschlag(n, o, d, !(F.luegt && i === F.t), i); if (h && (gleich(h) || verrat(h) || ((h[0] === 'o' || h[0] === 'd') && (klar > 0 || F.luegt && h[1] === i)))) h = null; } if (!h) break; if (h[0] === 'o' || h[0] === 'd') klar++; H.push({h, von: i}); } if (H.length < n) continue;
+    let L = []; for (const a of P) for (const b of P) { const c = taeter(F, a, b); let ok = true; for (const h of H) if (stimmt(n, h.h, a, b) !== (!F.luegt || c !== h.von)) { ok = false; break; } if (ok) L.push([a, b]); }
+    for (let k = 0; k < 400 && L.length > 1; k++) { let best = null; for (let q = 0; q < 5; q++) { const h = vorschlag(n, o, d, true); if (!h || gleich(h) || verrat(h) || ((h[0] === 'o' || h[0] === 'd') && klar > 1)) continue; const z = L.filter(([a, b]) => stimmt(n, h, a, b)); if (z.length < L.length && (!best || z.length < best.z.length)) best = {h, z}; } if (!best) continue; if (best.h[0] === 'o' || best.h[0] === 'd') klar++; H.push({h: best.h}); L = best.z; }
+    if (L.length !== 1) continue; const S = H.filter(h => h.von == null); if (S.length > n + 3 || S.length < 2) continue; // Funde auf die Räume verteilen
+    const raum = misch(Array.from({length: n}, (_, i) => i)); S.forEach((h, i) => { h.raum = raum[i % n]; }); F.H = H; F.H.forEach((h, i) => { h.id = i; h.da = false; }); return F;
+  } return null;
+}
+const spurText = F => F.spur.art === 'd' ? DING[F.ding[F.spur.i]][2] : `Eine Tür stand offen und führt nur an einen Ort. Wer es war, war vorher ${ORTE[F.orte[F.spur.i]][1]}.`;
+W.Detektiv = {PERS, ORTE, DING, FALL, baue, text, stimmt, spurText, spalten, stock, perm, taeter};
+})(window);
