@@ -300,10 +300,16 @@ window.ART = (() => {
   // ---------- Schwarzer Peter: Kater mit Zylinder ----------
   let peter = E(50, 92, 28, 3.4, 'sh') + P('M24 90Q18 60 30 50L28 30L41 41H59L72 30L70 50Q82 60 76 90Z', 'd l') + C(41, 56, 5.4, 'f l t') + C(60, 56, 5.4, 'f l t') + P('M41 52V60M60 52V60', 'k') + P('M47 65H54L50.5 69Z', 'r l t') + P('M50.5 69Q46 75 41 71M50.5 69Q55 75 60 71M31 64L18 61M31 68L18 70M70 64L83 61M70 68L83 70', 'l t') + G('rotate(-7 50 24)', P('M31 34H69', 'l') + P('M37 34V9H63V34Z', 'd l') + P('M37 27H63V34H37Z', 'r l t'));
 
+  let schiffe = E(50, 90, 36, 3.6, 'sh') + P('M14 62H86L76 82Q50 88 24 82Z', 'd l') + P('M20 69H80', 'l t') + P('M36 62V48H64V62', 'f l t') + P('M43 48V30H54V48', 'r l') + P('M43 36H54', 'l t') + C(31, 74, 2.4, 'f l t') + C(43, 75.5, 2.4, 'f l t') + C(56, 75.5, 2.4, 'f l t') + C(68, 74, 2.4, 'f l t') + P('M54 24Q62 18 70 22T86 18', 'l t') + P('M10 90Q16 85 22 90T34 90T46 90T58 90T70 90T82 90T92 90', 'l');
+  let kaese = E(50, 90, 32, 3.4, 'sh') + R(20, 18, 60, 60, 3, 'd l') + R(22, 48, 28, 28, 2, 'f l') + C(31, 58, 4, 'kf') + C(42, 66, 5, 'kf') + C(32, 70, 2.4, 'kf') + P('M50 20V76M22 48H78', 'l t') + P('M50 48H80', 'l') + [20, 50, 80].map(x => [18, 48, 78].map(y => C(x, y, 4.4, 'r l t')).join('')).join('');
+  let wort = E(50, 93, 26, 3, 'sh') + P('M50 8C28 8 18 24 20 38C22 52 38 60 43 70H57C62 60 78 52 80 38C82 24 72 8 50 8Z', 'd l') + P('M50 8C40 18 40 46 47 70H53C60 46 60 18 50 8Z', 'r l t') + P('M20 40Q50 52 80 40', 'l t') + P('M43 70L45 78M57 70L55 78', 'l t') + R(42, 78, 16, 11, 2, 'f l') + P('M46.5 87L50 80L53.5 87M47.8 84.6H52.2', 'k');
+  let gitter = E(50, 92, 32, 3.2, 'sh') + R(18, 14, 64, 72, 4, 'd l') + P('M27 26L73 72', 'l').replace('class="l"', 'class="l" style="stroke-width:13;stroke-opacity:.4"') + [[27, 26, 'A'], [50, 26, 'K'], [73, 26, 'E'], [27, 49, 'S'], [50, 49, 'B'], [73, 49, 'M'], [27, 72, 'O'], [50, 72, 'R'], [73, 72, 'C']].map(([x, y, b]) => `<text x="${x}" y="${y + 5.5}" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="16" fill="#f0d68c">${b}</text>`).join('');
+  let quiz = E(50, 93, 26, 3, 'sh') + P('M50 8Q66 16 82 14V46Q82 74 50 90Q18 74 18 46V14Q34 16 50 8Z', 'r l') + P('M50 14Q64 20 77 19V46Q77 69 50 84Q23 69 23 46V19Q36 20 50 14Z', 'l t') + P('M43 26H57V39H70V53H57V66H43V53H30V39H43Z', 'c l t');
+  let malen = E(50, 92, 32, 3.2, 'sh') + R(14, 18, 58, 62, 3, 'c l') + P('M24 64V46L38 34L52 46V64Z', 'k') + P('M34 64V54H42V64', 'k') + C(60, 31, 5, 'f l t') + P('M20 70H66', 'k') + G('rotate(38 74 52)', P('M68 20H80V68L74 82L68 68Z', 'f l') + P('M68 28H80', 'l') + P('M68 68H80', 'l t') + P('M72 77H76L74 82Z', 'kf'));
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, handel, tschau, peter
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, schiffe, kaese, wort, gitter, quiz, malen, handel, tschau, peter
   };
 })();

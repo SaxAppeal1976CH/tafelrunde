@@ -594,6 +594,33 @@ poker: {titel: 'Poker', kapitel: [
     'Hohe Paare und zwei hohe Karten sind stark, vor allem gegen wenige Gegner.')}
 ]},
 
+schiffe: {titel: 'Schiffe versenken', kapitel: [
+  {t: 'Ziel', h: ul('Finde alle fünf Schiffe der anderen Flotte, bevor deine gefunden sind.')},
+  {t: 'Aufstellen', h: ul('Schiffe mit dem Finger ziehen, antippen dreht sie.', `${knopf('Zufällig')} stellt alle neu auf.`, 'Schiffe dürfen sich nicht berühren, auch nicht an den Ecken.')},
+  {t: 'Schiessen', h: ul('Tippe auf ein Feld im anderen See.', '<b>Stern</b> = Treffer, <b>Ring</b> = Wasser.', 'Nach einem Treffer schiesst du nochmal (auf der Startkarte abschaltbar).', 'Ist ein Schiff versenkt, wird das Wasser rundherum aufgedeckt: Dort kann keines mehr liegen.')},
+  {t: 'Flotte', h: tab(['Schiff', 'Felder'], [['Dampfschiff', '5'], ['Fähre', '4'], ['Nauen', '3'], ['Segelschiff', '3'], ['Ruderboot', '2']])},
+  {t: 'Zu zweit', h: ul('Deine Flotte bleibt verdeckt. Halte sie gedrückt, um sie kurz zu sehen.')}]},
+kaese: {titel: 'Käsekästchen', kapitel: [
+  {t: 'Ziel', h: ul('Schliesse mehr Kästchen als die anderen.')},
+  {t: 'Ziehen', h: ul('Tippe auf eine Linie zwischen zwei Punkten. Du kannst den Finger noch verschieben, bevor du loslässt.', 'Wer die <b>vierte Seite</b> zieht, bekommt das Kästchen mit Käse und zieht <b>nochmal</b>.')},
+  {t: 'Tipp', h: ul('Zieh möglichst nie die dritte Seite: Sonst schenkst du das Kästchen dem Nächsten.', 'Am Schluss zählt, wer die langen Reihen öffnen muss.')}]},
+wort: {titel: 'Wort retten', kapitel: [
+  {t: 'Ziel', h: ul('Errate das gesuchte Wort Buchstabe für Buchstabe.')},
+  {t: 'Raten', h: ul('Tippe auf einen Buchstaben. Stimmt er, gibt es <b>1 Punkt</b> für jedes Vorkommen, und du rätst weiter.', 'Stimmt er nicht, reisst ein <b>Seil</b>, und der Nächste ist dran.', 'Wer das Wort fertig macht, bekommt <b>3 Punkte</b> dazu.', 'Nach acht Fehlern fliegt der Ballon davon.')},
+  {t: 'Eigene Wörter', h: ul('Mit «selbst ausdenken» gibt reihum jemand ein Wort ein, die anderen raten.', 'Fliegt der Ballon weg, bekommt 3 Punkte, wer das Wort ausgedacht hat.')}]},
+gitter: {titel: 'Buchstabengitter', kapitel: [
+  {t: 'Ziel', h: ul('Finde alle Wörter der Liste im Gitter.')},
+  {t: 'Markieren', h: ul('Fahre mit dem Finger vom ersten zum letzten Buchstaben.', 'Klein: waagrecht und senkrecht. Mittel: auch schräg. Gross: auch rückwärts.', `${knopf('Tipp')} zeigt den ersten Buchstaben eines Wortes, kostet aber Punkte.`)},
+  {t: 'Mit mehreren', h: ul('Reihum hat jeder 30 Sekunden, um ein Wort zu finden. Lange Wörter geben mehr Punkte.', 'Zu zweit am Tisch sucht jeder gleichzeitig in seinem Gitter. Die Wörter sind gleich – wer eines zuerst findet, bekommt es.')}]},
+quiz: {titel: 'Schweiz-Quiz', kapitel: [
+  {t: 'Ziel', h: ul('Beantworte die Fragen richtig und möglichst schnell.')},
+  {t: 'Antworten', h: ul('Vier Antworten, eine stimmt. Du hast 20 Sekunden.', 'Richtig gibt 50 Punkte, dazu bis zu <b>50 Punkte für Tempo</b>.', 'Falsch oder zu spät gibt nichts.', 'Nach der Auflösung geht es mit einem Tipp auf die Karte sofort weiter.')},
+  {t: 'Mit mehreren', h: ul('Am Tisch gegenüber antworten beide gleichzeitig, jeder auf seiner Seite.', 'Sitzen mehrere auf einer Seite, bekommt jeder reihum seine eigene Frage.')}]},
+malen: {titel: 'Zeichnen und Raten', kapitel: [
+  {t: 'Ziel', h: ul('Zeichne so, dass die anderen deinen Begriff schnell erraten.')},
+  {t: 'Ablauf', h: ul('Nur wer zeichnet, sieht die drei Begriffe und wählt einen.', 'Die anderen rufen laut, was sie sehen.', 'Wer es zuerst weiss, dessen <b>Schild wird angetippt</b>.')},
+  {t: 'Punkte', h: ul('Wer es errät: 2 Punkte und bis zu 3 für Tempo.', 'Wer gezeichnet hat: 3 Punkte.', 'Läuft die Zeit ab, bekommt niemand etwas.')},
+  {t: 'Werkzeuge', h: ul(`${knopf('Zurück')} nimmt den letzten Strich weg und holt nach ${knopf('Leeren')} das Bild zurück.`, 'Buchstaben und Zahlen zeichnen gilt nicht.')}]},
 roulette: {titel: 'Roulette', kapitel: [
   {t: 'Ziel', h: ul(
     'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',

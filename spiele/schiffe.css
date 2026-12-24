@@ -1,0 +1,27 @@
+/* Schiffe versenken: See von oben */
+.see{position:absolute;touch-action:none}
+.see svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1vmin 2vmin rgba(0,0,0,.5))}
+.see.ziel{cursor:crosshair}
+.see text{font-family:Jost,Arial,sans-serif;font-weight:600;fill:#f0dfae;text-anchor:middle;dominant-baseline:central;font-size:4.4px}
+.see .li{stroke:rgba(255,255,255,.2);stroke-width:.22}
+.see .sch{transition:opacity .3s}
+.see .sch.tot{opacity:.62}
+.see .zeig{fill:#fff3b8;opacity:.4}
+.see .neu{animation:srNeu .55s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes srNeu{from{opacity:0;transform:scale(2.6)}}
+.see .welle{fill:none;stroke:#fff;stroke-width:.7;animation:srWelle .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes srWelle{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+.see.matt{filter:brightness(.72)}
+.titel{position:absolute;display:flex;align-items:center;justify-content:center;gap:.6em;color:#f4e2b4;font:600 max(15px,calc(var(--u)*2.5))/1.1 var(--serif);white-space:nowrap}
+.rest{display:flex;gap:max(5px,calc(var(--u)*.7));align-items:center}
+.rest i{height:max(8px,calc(var(--u)*1.1));border-radius:99px;background:linear-gradient(180deg,#ffe9a8,#c9933a);display:block}
+.rest i.tot{background:rgba(255,255,255,.16)}
+.zeil{position:absolute;display:flex;gap:calc(var(--u)*1);align-items:stretch;justify-content:center}
+.zeil .sp{flex:1 1 0;max-width:calc(var(--u)*42)}
+.haelf{position:absolute;left:0;right:0;height:50%}
+.haelf.dreh{transform:rotate(180deg)}
+.haelf.u{top:50%}.haelf.o{top:0}
+.setzt .fall{fill:rgba(255,255,255,.0)}
+.sfl{cursor:grab}
+.sfl.zieh{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.sfl.schlecht{filter:sepia(1) saturate(6) hue-rotate(-40deg)}

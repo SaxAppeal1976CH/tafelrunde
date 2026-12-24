@@ -1,0 +1,28 @@
+/* Wort retten: Ballon an Seilen */
+.szene{position:absolute}
+.szene svg{width:100%;height:100%;display:block;overflow:visible}
+.szene .bal{transition:transform 1.1s cubic-bezier(.3,.7,.3,1)}
+.szene .weg{transition:transform 1.8s cubic-bezier(.5,0,.8,.4)}
+.szene .rs{transition:opacity .4s}
+.haelf{position:absolute;left:0;right:0}
+.haelf.dreh{transform:rotate(180deg)}
+.wortz{position:absolute;display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:.18em}
+.wortz b{min-width:.92em;height:1.3em;border-bottom:.08em solid #e8c670;text-align:center;font:600 1em/1.25 Jost,sans-serif;color:#fff4d6}
+.wortz b.neu{animation:wzNeu .5s cubic-bezier(.2,1.5,.4,1) both;color:#ffe07a}
+.wortz b.fehlt{color:#ff8d7a}
+@keyframes wzNeu{from{transform:translateY(-.5em) scale(1.5);opacity:0}}
+.tipp{position:absolute;text-align:center;color:#ecd9ab;font-size:max(15px,calc(var(--u)*2.9));line-height:1.25;display:flex;align-items:center;justify-content:center}
+.tasten{position:absolute;display:grid;gap:max(4px,calc(var(--u)*.6))}
+.tasten button{border:1px solid rgba(232,198,112,.5);border-radius:.35em;background:linear-gradient(180deg,#4a2d17,#2a170b);color:#f7e6bb;font:600 1em Jost,sans-serif;padding:0;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.tasten button:active{transform:scale(.94)}
+.tasten button.ja{background:linear-gradient(180deg,#5f9a50,#33632b);color:#fff}
+.tasten button.nein{opacity:.28}
+.tasten.aus button:not(.ja):not(.nein){opacity:.6}
+.zeil{position:absolute;display:flex;gap:calc(var(--u)*1);align-items:stretch;justify-content:center}
+.zeil .sp{flex:1 1 0;max-width:calc(var(--u)*36);min-width:0}
+.eigen{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*1.6);background:rgba(16,8,3,.94);z-index:30;padding:14px;text-align:center}
+.eigen h2{font:600 max(21px,calc(var(--u)*3.4))/1.2 var(--serif);color:#f4da90;margin:0}
+.eigen .ein{font:600 max(24px,calc(var(--u)*4))/1.3 Jost,sans-serif;color:#fff;min-height:1.3em;border-bottom:2px solid #e8c670;min-width:min(70vw,12em);letter-spacing:.06em}
+.eigen .tasten{position:static}
+.eigen .kn{min-height:48px}
+.eigen.dreh{transform:rotate(180deg)}

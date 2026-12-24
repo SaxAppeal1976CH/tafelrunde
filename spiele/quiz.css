@@ -1,0 +1,22 @@
+/* Schweiz-Quiz */
+.haelf{position:absolute;left:0;right:0;height:50%}
+.haelf.dreh{transform:rotate(180deg)}
+.haelf.u{top:50%}.haelf.o{top:0}
+.fkarte{position:absolute;border-radius:calc(var(--u)*1.6);background:linear-gradient(180deg,#fbf3df,#ecdcb6);border:2px solid #d1a654;box-shadow:0 1.2vmin 3vmin rgba(0,0,0,.5);color:#33200f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.fkarte .kopfz{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:.45em 1em;font:600 max(14px,calc(var(--u)*1.8)) Jost,sans-serif;color:#fff;background:#b3261e}
+.fkarte .kopfz svg{height:1.5em;width:1.5em}
+.fkarte .fr{font:600 1em/1.22 Jost,sans-serif;padding:0 1em;margin-top:max(24px,calc(var(--u)*2.8));text-wrap:balance}
+.fkarte .er{font:400 .62em/1.3 Jost,sans-serif;color:#6a4a24;margin:.6em 1.6em 0;text-wrap:balance}
+.balk{position:absolute;left:0;bottom:0;height:max(7px,calc(var(--u)*.9));background:linear-gradient(90deg,#c9933a,#f3d27a);transform-origin:left;width:100%}
+.antw{position:absolute;display:grid;gap:max(8px,calc(var(--u)*1.1))}
+.antw button{position:relative;border-radius:calc(var(--u)*1.3);border:1.5px solid #c9a052;background:linear-gradient(180deg,#5a3719,#331b0c);color:#fdf0cf;font:600 1em/1.15 Jost,sans-serif;padding:0 .8em 0 2.6em;text-align:left;box-shadow:0 .5vmin 1.4vmin rgba(0,0,0,.45)}
+.antw button>i{position:absolute;left:.7em;top:50%;transform:translateY(-50%);font:700 .9em var(--serif);color:#f0d68c}
+.antw button:active{transform:scale(.98)}
+.antw button.wahl{border-color:#fff2c0;box-shadow:0 0 0 3px #f0d68c}
+.antw button.ja{background:linear-gradient(180deg,#4f9a4a,#2b6229);border-color:#c8f0b0}
+.antw button.nein{background:linear-gradient(180deg,#a83a30,#6e1d16);border-color:#f0b0a0}
+.antw button.blass{opacity:.42}
+.antw .wer{position:absolute;right:.4em;top:50%;transform:translateY(-50%);display:flex;font-size:.75em}
+.antw .wer .pa{margin-left:-.4em;position:static;transform:none}
+.zeil{position:absolute;display:flex;gap:calc(var(--u)*1);align-items:stretch;justify-content:center}
+.zeil .sp{flex:1 1 0;max-width:calc(var(--u)*36);min-width:0}

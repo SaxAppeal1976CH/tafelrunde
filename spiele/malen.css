@@ -1,0 +1,20 @@
+/* Zeichnen und Raten */
+#blatt{position:absolute;background:#fffdf6;border-radius:calc(var(--u)*1);box-shadow:0 0 0 calc(var(--u)*.7) #5a3719,0 0 0 calc(var(--u)*.95) #d1a654,0 1.4vmin 4vmin calc(var(--u)*1) rgba(0,0,0,.5);touch-action:none;cursor:crosshair}
+.werk{position:absolute;display:flex;flex-wrap:wrap;gap:max(6px,calc(var(--u)*.8));align-items:center;justify-content:center;align-content:center}
+.werk .fb{width:var(--wk);height:var(--wk);border-radius:50%;border:3px solid rgba(255,255,255,.35);padding:0}
+.werk .fb.an{border-color:#ffe9a0;box-shadow:0 0 0 3px #c9933a}
+.werk .st{width:var(--wk);height:var(--wk);border-radius:.4em;border:1px solid #c9a052;background:#3a2010;padding:0;display:grid;place-items:center}
+.werk .st.an{background:#7a4a20;box-shadow:0 0 0 2px #f0d68c}
+.werk .st i{border-radius:50%;background:#f7e6bb;display:block}
+.werk .kn{min-height:var(--wk);padding:0 .9em}
+.kopfl{position:absolute;display:flex;align-items:center;justify-content:center;gap:.8em;color:#f4e2b4;font:600 max(17px,calc(var(--u)*2.9)) var(--serif);white-space:nowrap}
+.kopfl .uhr{font:600 1.25em Jost,sans-serif;color:#ffe07a;min-width:2em;text-align:center}
+.kopfl .uhr.knapp{color:#ff8d7a}
+.dreh{transform:rotate(180deg)}
+.zeil{position:absolute;display:flex;gap:calc(var(--u)*1);align-items:stretch;justify-content:center}
+.zeil .sp{flex:1 1 0;max-width:calc(var(--u)*30);min-width:0}
+.zeil .sp.rat{cursor:pointer;border-color:#f0d68c;box-shadow:0 0 0 2px rgba(240,214,140,.55)}
+.wort2{position:absolute;inset:0;z-index:40;background:rgba(14,7,3,.95);display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*2);text-align:center;padding:16px}
+.wort2 h2{font:600 max(20px,calc(var(--u)*3)) var(--serif);color:#f4da90;margin:0}
+.wort2 .drei{display:grid;gap:max(10px,calc(var(--u)*1.4));width:min(86vw,440px)}
+.wort2 .drei .kn{font-size:max(21px,calc(var(--u)*3));min-height:max(58px,calc(var(--u)*7))}
