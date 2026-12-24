@@ -284,10 +284,15 @@ window.ART = (() => {
   mahjong += C(48, 34.5, 11, 'l') + C(48, 34.5, 5, 'r') + C(48, 20, 1.6, 'f') + C(48, 49, 1.6, 'f');
   mahjong += P('M25 63V80M31 63V80M37 63V80', 'l') + P('M23 71.5H39', 'l t') + C(61, 66, 4.6, 'f l t') + C(73, 66, 4.6, 'f l t') + C(61, 78, 4.6, 'f l t') + C(73, 78, 4.6, 'f l t');
 
+  // ---------- Roulette: Kessel von oben ----------
+  let roulette = E(50, 95, 34, 3, 'sh') + C(50, 50, 43, 'd l') + C(50, 50, 36, 'c l');
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, b = a + Math.PI / 8, p = (r, w) => (50 + r * Math.cos(w)).toFixed(1) + ' ' + (50 + r * Math.sin(w)).toFixed(1); roulette += P(`M${p(22, a)}L${p(36, a)}A36 36 0 0 1 ${p(36, b)}L${p(22, b)}A22 22 0 0 0 ${p(22, a)}Z`, i % 2 ? 'r' : 'k') + P(`M${p(22, a)}L${p(36, a)}`, 'l t'); }
+  roulette += C(50, 50, 22, 'f l') + P('M50 34V66M34 50H66', 'l') + C(50, 50, 6, 'c l') + C(50, 32, 2.6, 'l') + C(50, 68, 2.6, 'l') + C(32, 50, 2.6, 'l') + C(68, 50, 2.6, 'l') + C(73, 33, 4, 'c l');
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette
   };
 })();

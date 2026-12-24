@@ -509,6 +509,30 @@ patience: {titel: 'Patience', kapitel: [
     `Im Menü ${knopf('⋯')}: Neu geben, Dasselbe Spiel von vorn, Spielregeln.`)}
 ]},
 
+roulette: {titel: 'Roulette', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',
+    'Wer nach der letzten Drehung am meisten Taler hat, gewinnt.')},
+  {t: 'Setzen', h: ul(
+    'Jeton wählen (10, 50, 100, 500) und aufs Tuch tippen oder hinziehen. So oft und so viele Felder du willst.',
+    'Halte den Finger gedrückt: Die Zahlen, die du triffst, leuchten auf. Beim Loslassen liegt der Jeton.',
+    'Auf einem <b>Strich</b> gilt der Jeton für beide Zahlen, auf einer <b>Ecke</b> für alle vier.',
+    `${knopf('Zurück')} nimmt den letzten Jeton weg, ${knopf('Wie vorher')} setzt gleich wie letztes Mal.`,
+    `Zu mehreren drückt jeder ${knopf('Fertig')}, dann dreht der Kessel. Sitzen mehrere auf einer Seite: Name antippen, dann setzen.`)},
+  {t: 'Gewinne', h: ul(
+    'Eine Zahl: <b>35 zu 1</b>. Zwei Zahlen (Strich): <b>17 zu 1</b>. Dreierreihe: <b>11 zu 1</b>.',
+    'Vier Zahlen (Ecke): <b>8 zu 1</b>. Sechs Zahlen: <b>5 zu 1</b>.',
+    'Dutzend oder Kolonne («2 zu 1»): <b>2 zu 1</b>.',
+    'Rot, Schwarz, Gerade, Ungerade, 1–18, 19–36: <b>1 zu 1</b>.',
+    'Bei einem Treffer bekommst du den Einsatz auch zurück.')},
+  {t: 'Die Null', h: ul(
+    'Bei <b>0</b> gewinnt nur, wer die Null selbst mit dabei hat. Rot, Schwarz, Gerade und so weiter verlieren.')},
+  {t: 'Gut zu wissen', h: ul(
+    'Jede Drehung ist neu: Alle 37 Zahlen sind immer gleich wahrscheinlich, egal was vorher kam.',
+    'Wegen der Null gewinnt die Bank auf Dauer: von 100 gesetzten Talern bleiben ihr im Schnitt 2,70. Es gibt kein System, das das ändert.',
+    'Darum hier nur mit Spielgeld. Ein <b>Rekord</b> zählt nach genau 10 Drehungen.')}
+]},
+
 mahjong: {titel: 'Mahjong-Paare', kapitel: [
   {t: 'Ziel', h: ul(
     'Alle Steine liegen gestapelt auf dem Tuch. Nimm immer <b>zwei gleiche</b> weg, bis das Brett leer ist.',

@@ -1,0 +1,72 @@
+/* Roulette mit Spielgeld: Kessel, grünes Tuch, Pult mit Jetons */
+#radBox{position:absolute}
+#rad{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;box-shadow:0 2vmin 5vmin rgba(0,0,0,.6),0 0 0 1px rgba(230,190,110,.25)}
+#zahl{position:absolute;left:50%;top:50%;width:27%;height:27%;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .25s;
+  font:700 calc(var(--rad)*.135)/1 var(--serif);color:#fff8e2;border:max(2px,calc(var(--rad)*.008)) solid #f0cc78;box-shadow:0 6px 24px rgba(0,0,0,.6),inset 0 0 18px rgba(0,0,0,.45)}
+#zahl.an{opacity:1;transform:translate(-50%,-50%)}
+#zahl.dreh{transform:translate(-50%,-50%) rotate(180deg)}
+#zahl.r,.verlauf i.r{background:#b81f26}#zahl.s,.verlauf i.s{background:#17171c}#zahl.g,.verlauf i.g{background:#167a48}
+.tisch{position:absolute}.tisch.dreh{transform:rotate(180deg)}
+.tisch .tuch{position:absolute;inset:0;border-radius:calc(var(--u)*1.6);background:radial-gradient(ellipse at 45% 30%,#1c7148,#0f4a2d 62%,#08301c);border:max(4px,calc(var(--u)*.7)) solid #4a2a14;outline:1px solid rgba(230,190,110,.4);box-shadow:inset 0 0 5vmin rgba(0,0,0,.5),0 1.4vmin 3.6vmin rgba(0,0,0,.5)}
+.plan{position:absolute;touch-action:none;cursor:pointer}
+.plan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.plan b{position:absolute;width:0;height:0;pointer-events:none}
+.plan .f{stroke:#e8cf93;stroke-width:2.4}
+.plan text{fill:#fff4d6;font-family:Jost,Arial,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.plan .hell{fill:#ffe27a;opacity:0;transition:opacity .12s;pointer-events:none}
+.plan .hell.an{opacity:.42}.plan .hell.sieg{opacity:.6;animation:rlSieg .7s ease-in-out infinite alternate}
+@keyframes rlSieg{to{opacity:.2}}
+.jet{transition:opacity .5s,transform .5s}
+.jet.aus{opacity:0}
+.verlauf{position:absolute;display:flex;gap:calc(var(--u)*.7);align-items:center;overflow:hidden}
+.verlauf i{flex:none;width:max(24px,calc(var(--u)*3.8));height:max(24px,calc(var(--u)*3.8));border-radius:50%;display:grid;place-items:center;font:600 max(12px,calc(var(--u)*1.9))/1 Jost,sans-serif;color:#fff;border:1px solid rgba(240,204,120,.55);opacity:.78}
+.verlauf i:first-of-type{opacity:1;box-shadow:0 0 0 2px #f0cc78}
+.verlauf span{flex:none;color:#d8bf86;font-size:max(13px,calc(var(--u)*1.7));margin-right:calc(var(--u)*.6)}
+/* Pult */
+.pult{position:absolute;display:grid;gap:calc(var(--u)*1)}
+.pult.dreh{transform:rotate(180deg)}
+.pult.zeile{display:flex}
+.pult .leiste,.pult .griff{position:static;display:flex;gap:calc(var(--u)*1);min-width:0;height:var(--ph);width:auto;transform:none}
+.pult.zeile .leiste{flex:1 1 0}
+.pult.zeile .griff{flex:none}
+.pult .griff{justify-content:center;align-items:center}
+.pult .sp{flex:1 1 0;min-width:0;height:100%;text-align:left;font:inherit;color:inherit}
+.pult .sp.dran{transform:none;animation:none}
+.pult .sp:not(.dran){opacity:.72}
+.pult .sp.pleite{opacity:.35}
+.pult .sp.bereit .pa{box-shadow:0 0 0 3px #46d08a}
+.sp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.sp small.plus{color:#7be0a4;font-weight:600}
+.pkt{font-variant-numeric:tabular-nums}
+.pult.voll .sp .nm small{display:none}
+.pult.voll .sp .pkt{font-size:max(14px,calc(var(--u)*2.2))}
+.pult.eng.voll .sp .nm{display:none}
+.jeton{flex:none;padding:0;border:0;background:none;width:var(--jg);height:var(--jg);border-radius:50%;touch-action:none;transition:transform .15s,filter .15s;filter:brightness(.72)}
+.jeton svg{display:block;width:100%;height:100%;pointer-events:none}
+.jeton.an{transform:translateY(-6%) scale(1.1);filter:drop-shadow(0 0 7px rgba(255,220,130,.85))}
+.jeton:disabled{opacity:.25}
+.wz{flex:none;height:100%;display:flex;align-items:center;gap:calc(var(--u)*.8);padding:0 calc(var(--u)*1.9);border-radius:calc(var(--u)*1.6);border:1px solid rgba(230,190,110,.45);background:linear-gradient(180deg,rgba(80,48,20,.55),rgba(20,10,4,.65));color:#f2dfae;font:600 max(14px,calc(var(--u)*1.9))/1 var(--sans,Jost,sans-serif);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.wz svg{width:max(20px,calc(var(--u)*2.8));height:max(20px,calc(var(--u)*2.8));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wz:disabled{opacity:.38}
+.pult.eng .wz span{display:none}
+.pult.eng .wz{padding:0;width:44px;justify-content:center}
+.pult .los{flex:none;height:100%;min-width:calc(var(--u)*17);padding:0 calc(var(--u)*2.2);font-size:max(16px,calc(var(--u)*2.3));border-radius:calc(var(--u)*1.6)}
+.pult.eng .los{min-width:92px;padding:0 10px}
+.pult .los:disabled{filter:saturate(.3) brightness(.7)}
+.pult .los.wartet{filter:saturate(.45) brightness(.85)}
+.pult .menueK{flex:none;align-self:center;width:max(40px,calc(var(--u)*5.6));height:max(40px,calc(var(--u)*5.6))}
+#zieh{position:fixed;z-index:9800;pointer-events:none;transform:translate(-50%,-115%)}
+#start .hinweis{margin:12px 0 0;text-align:center;color:#d8bf86;font-size:clamp(13px,calc(var(--u)*1.7),17px)}
+@media (max-width:480px){#start .kopf .emb{display:none}#start .kopf{padding-left:46px}}
+#meldung{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:9600;
+  padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);background:rgba(24,12,5,.93);border:1px solid rgba(230,190,110,.6);color:#ffeec4;font:600 max(16px,calc(var(--u)*2.6))/1.25 var(--serif);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#meldung.an{opacity:1;transform:translate(-50%,-50%)}
+#meldung.oben{transform:translate(-50%,-50%) rotate(180deg)}
+#meldung small{display:block;font:500 max(13px,calc(var(--u)*1.7))/1.3 var(--sans,Jost,sans-serif);color:#d8bf86}
+#ende{z-index:9700}
+#ende .rek{margin-top:calc(var(--u)*1.2);color:#e9d3a0;font-size:max(13px,calc(var(--u)*1.6))}
+#ende .rang{list-style:none;margin:calc(var(--u)*1.4) 0 0;padding:0;display:grid;gap:6px}
+#ende .rang li{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.28);font-size:max(15px,calc(var(--u)*1.9))}
+#ende .rang li span{flex:1;text-align:left}
+#ende .rang li b{margin-left:auto;color:#ffe39a;font-variant-numeric:tabular-nums}
+#ende .rang .pa{width:30px;height:30px;font-size:14px;flex:none}
