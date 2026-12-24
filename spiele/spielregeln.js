@@ -538,6 +538,62 @@ handel: {titel: 'Säumerpfade', kapitel: [
     'Früh ein Maultier kaufen lohnt sich, in den letzten Runden nicht mehr.')}
 ]},
 
+tschau: {titel: 'Tschau Sepp', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Jeder bekommt 7 Karten. Wer zuerst keine mehr hat, gewinnt die Runde.',
+    'Die anderen schreiben die Karten in ihrer Hand als Strafpunkte auf. Nach der letzten Runde gewinnt, wer am wenigsten hat.')},
+  {t: 'Dein Zug', h: ul(
+    'Lege eine Karte mit gleicher <b>Farbe</b> oder gleichem <b>Bild</b>. Was passt, leuchtet.',
+    `Passt nichts: ${knopf('Ziehen')} oder den Stapel antippen. Die gezogene Karte darfst du gleich legen, wenn sie passt.`)},
+  {t: 'Besondere Karten', h: tab(['Karte', 'Wirkung'], [
+    ['7', 'Der Nächste nimmt 2 Karten – oder legt auch eine 7, dann sind es 4, 6 …'],
+    ['8', 'Der Nächste setzt aus.'],
+    ['Under / Bube', 'Passt fast immer. Du wünschst eine Farbe.'],
+    ['Ass', 'Du bist gleich nochmal dran.']])},
+  {t: 'Tschau!', h: ul(
+    `Hast du nur noch eine Karte, drücke ${knopf('Tschau!')} – schon beim Legen der zweitletzten oder gleich danach.`,
+    'Vergessen? Dann nimmst du 2 Karten.')},
+  {t: 'Strafpunkte', h: ul(
+    'Under/Bube 20 · Ass 11 · Banner/Zehn 10 · König 4 · Ober/Dame 3 · sonst die Zahl auf der Karte.',
+    'Den Under also nicht bis zum Schluss behalten!')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Spielen mehrere Menschen, sind die Karten verdeckt, bis du drankommst und sie aufdeckst.',
+    'Auf der Startkarte wählst du Schweizer oder französische Karten.')}
+]},
+
+peter: {titel: 'Schwarzer Peter', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Alle Karten gibt es doppelt, nur den schwarzen Kater nicht. Wer ihn am Schluss hat, verliert.')},
+  {t: 'So geht es', h: ul(
+    'Zuerst fliegen alle Paare weg.',
+    'Dann ziehst du reihum beim nächsten Nachbarn eine verdeckte Karte. Gibt sie ein Paar, ist es gleich weg.',
+    'Wer keine Karten mehr hat, ist fertig und in Sicherheit.')},
+  {t: 'Kniffe', h: ul(
+    `Hast du den Peter? ${knopf('Mischen')}, damit niemand weiss, wo er steckt.`,
+    'Tippe eine deiner Karten an, dann steht sie etwas vor. Der Computer lässt sich davon oft verführen.')}
+]},
+
+poker: {titel: 'Poker', kapitel: [
+  {t: 'Ziel', h: ul(
+    'Jeder startet mit <b>1000 Talern</b> Spielgeld. Echtes Geld gibt es hier nicht.',
+    'Du bekommst zwei eigene Karten, dazu liegen am Ende fünf in der Mitte. Die besten fünf aus sieben zählen.')},
+  {t: 'Ablauf', h: ul(
+    'Zwei Spieler zahlen den Pflichteinsatz. Dann wird viermal gesetzt: am Anfang, nach drei, nach vier und nach fünf Karten in der Mitte.',
+    `${knopf('Passen')} = aussteigen · ${knopf('Schieben')} = nichts setzen · ${knopf('Mitgehen')} = gleich viel setzen · ${knopf('Erhöhen')} = mehr setzen.`,
+    'Steigen alle anderen aus, gewinnst du den Topf ohne Zeigen.',
+    'Das <b>D</b> wandert reihum, die zwei nach ihm zahlen den Pflichteinsatz. Er steigt mit der Zeit.')},
+  {t: 'Was gewinnt?', h: tab(['Blatt', 'Beispiel'], [
+    ['Straight Flush', '5 6 7 8 9 in einer Farbe'], ['Vierling', '9 9 9 9'], ['Full House', 'K K K 4 4'], ['Flush', 'fünf in einer Farbe'], ['Strasse', '5 6 7 8 9 gemischt'],
+    ['Drilling', '7 7 7'], ['Zwei Paare', 'D D 5 5'], ['Paar', 'A A'], ['Höchste Karte', 'wenn sonst nichts']]) + ul('Oben schlägt unten. Bei Gleichstand zählt die höhere Karte, sonst wird geteilt.')},
+  {t: 'Alles setzen', h: ul(
+    'Wer weniger Taler hat, darf mit allem mitgehen. Er kann dann nur den Teil gewinnen, den er mitbezahlt hat.')},
+  {t: 'So geht’s am Tisch', h: ul(
+    'Spielen mehrere Menschen, liegen die Karten verdeckt. <b>Gedrückt halten</b> zeigt sie, solange der Finger drauf ist. Mit der anderen Hand abschirmen.')},
+  {t: 'Kniffe', h: ul(
+    'Mit zwei schwachen Karten früh passen kostet fast nichts.',
+    'Hohe Paare und zwei hohe Karten sind stark, vor allem gegen wenige Gegner.')}
+]},
+
 roulette: {titel: 'Roulette', kapitel: [
   {t: 'Ziel', h: ul(
     'Rate, wo die Kugel liegen bleibt. Jeder startet mit <b>1000 Talern</b> Spielgeld.',

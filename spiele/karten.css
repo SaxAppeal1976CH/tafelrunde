@@ -1,0 +1,20 @@
+/* Karten auf dem Filztuch (karten.js, kartentisch.js) */
+#tuch{position:absolute;border-radius:min(24vmin,220px);background:radial-gradient(ellipse at 45% 35%,#2f7049,#1d4c30 60%,#103020);border:max(6px,calc(var(--u)*1.2)) solid #4a2a14;outline:1px solid rgba(230,190,110,.4);box-shadow:inset 0 0 6vmin rgba(0,0,0,.55),0 1.6vmin 4vmin rgba(0,0,0,.5)}
+.kt{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.075);transform:translate(-50%,-50%) rotate(var(--r,0deg));
+  transition:left .38s cubic-bezier(.3,.7,.3,1),top .38s cubic-bezier(.3,.7,.3,1),width .38s,height .38s,transform .38s,opacity .3s;filter:drop-shadow(0 calc(var(--cw)*.025) calc(var(--cw)*.03) rgba(0,0,0,.45))}
+.kt svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kt .vo{display:none}.kt.offen .vo{display:block}.kt.offen .hi{display:none}
+.kt.darf{cursor:pointer}
+.kt.darf::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 max(2px,calc(var(--cw)*.03)) rgba(255,214,120,.9),0 0 calc(var(--cw)*.18) rgba(255,200,90,.55)}
+.kt.matt{filter:brightness(.62) saturate(.7)}
+.kt.wahl::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 max(3px,calc(var(--cw)*.045)) #7be0a4,0 0 calc(var(--cw)*.2) rgba(90,230,150,.7)}
+.kt.wackel{animation:ktWackel .34s ease}
+@keyframes ktWackel{25%{margin-left:-8px}75%{margin-left:8px}}
+.kleiste,.kschild{position:absolute;display:flex;gap:calc(var(--u)*1);align-items:stretch}
+.kleiste .sp{flex:1 1 0;max-width:calc(var(--u)*46)}
+.kleiste{justify-content:center}
+.kschild .sp{flex:1}
+.fz{width:1.25em;height:1.25em;vertical-align:-.25em}
+.blase{position:absolute;transform:translate(-50%,-50%);padding:.35em .9em;border-radius:99px;background:#fff3d0;color:#3a1e08;font:700 max(15px,calc(var(--u)*2.1))/1.1 var(--sans);box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3000;animation:blAuf 1.5s ease both;pointer-events:none;white-space:nowrap}
+.blase.dreh{transform:translate(-50%,-50%) rotate(180deg)}
+@keyframes blAuf{0%{opacity:0;scale:.6}14%{opacity:1;scale:1.08}22%{scale:1}82%{opacity:1}100%{opacity:0}}

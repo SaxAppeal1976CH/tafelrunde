@@ -301,3 +301,15 @@ body.zurzukunft{transition:filter .5s ease,opacity .5s ease;filter:hue-rotate(16
 #teiler::before{content:"";position:absolute;left:3%;right:3%;top:50%;height:max(3px,calc(var(--u)*.32));transform:translateY(-50%);border-radius:2px;
   background:linear-gradient(90deg,rgba(232,198,112,0),#c99a40 10%,#fff0b8 50%,#c99a40 90%,rgba(232,198,112,0));box-shadow:0 0 calc(var(--u)*1.2) rgba(255,214,130,.35),0 1px 2px rgba(0,0,0,.8)}
 #teiler::after{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);box-shadow:0 0 0 2px rgba(40,20,6,.85),0 0 calc(var(--u)*1.4) rgba(255,214,130,.5)}
+
+/* Blättern in der Sammlung */
+.blatt{position:absolute;border-radius:50%;border:0;padding:0;background:var(--brass);display:grid;place-items:center;opacity:0;transition:opacity .4s,transform .12s;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.5);z-index:2}
+.blatt svg{width:56%;height:56%;fill:none;stroke:#3b250b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.blatt:active{transform:scale(.92)}
+.blatt.oben{transform:rotate(180deg)}
+.blatt.oben:active{transform:rotate(180deg) scale(.92)}
+#grid.live .blatt,#grid.live .punkte{opacity:1}
+.punkte{position:absolute;display:flex;gap:10px;align-items:center;justify-content:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.punkte i{width:11px;height:11px;border-radius:50%;background:rgba(240,214,140,.3);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.punkte i.an{background:#f0d68c}
+.blatt[hidden],.punkte[hidden]{display:none}

@@ -1,0 +1,4 @@
+/* Schwarzer Peter: Karten kommen von karten.css */
+.hinw{position:absolute;transform:translate(-50%,-50%);color:#f4e6bd;font:600 max(16px,calc(var(--u)*2.3))/1.2 var(--serif);text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6);width:max-content;max-width:90vw}
+.hinw.dreh{transform:translate(-50%,-50%) rotate(180deg)}
+.sp.raus{opacity:.55}

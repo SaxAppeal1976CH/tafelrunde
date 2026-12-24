@@ -293,10 +293,17 @@ window.ART = (() => {
   let handel = C(50, 50, 44, 'd l') + C(70, 26, 7, 'f l') + P('M12 62L34 24L46 43L56 30L88 62Z', 'c l') + P('M34 24L27 36L33 40L38 35L41 35Z M56 30L50 37.500L57 42L63 37Z'.replace('.500', '.5'), 'hi') + P('M8 62H92A44 44 0 0 1 8 62Z', 'f l') + P('M28 88C40 80 74 82 66 72C60 66 78 65 84 62', 'l t');
   handel += P('M30 62C30 56 33 54 38 54H52L58 44L59 38L63 42L68 43L74 51L72 54L65 53L62 60V76H58L57 66H41L40 76H36L35 64L32 70L30 69Z', 'k') + R(37, 48, 14, 10, 2.5, 'g l') + P('M44 48V58', 'l t');
 
+  // ---------- Tschau Sepp: Kartenfächer mit Eichel, letzte Karte fliegt ----------
+  const KART = (x, y, r, s) => G(`translate(${x} ${y}) rotate(${r})`, R(-13, -19, 26, 38, 3, 'c l') + s);
+  let tschau = E(50, 92, 30, 3.4, 'sh') + KART(33, 62, -20, R(-9, -15, 18, 30, 2, 'l t')) + KART(50, 57, 0, R(-9, -15, 18, 30, 2, 'l t')) + KART(68, 60, 18, R(-9, -15, 18, 30, 2, 'l t'));
+  tschau += G('translate(50 30) rotate(12)', R(-15, -21, 30, 42, 3, 'd l') + P('M-7.5 1Q-7.5 11 0 15Q7.5 11 7.5 1Z', 'f l t') + P('M-9.5 1.500Q-9.500-8 0-8Q9.500-8 9.500 1.500Q0 4 -9.500 1.500Z'.replace(/500/g, '5'), 'g l t') + P('M0 -8V-13', 'l'));
+  // ---------- Schwarzer Peter: Kater mit Zylinder ----------
+  let peter = E(50, 92, 28, 3.4, 'sh') + P('M24 90Q18 60 30 50L28 30L41 41H59L72 30L70 50Q82 60 76 90Z', 'd l') + C(41, 56, 5.4, 'f l t') + C(60, 56, 5.4, 'f l t') + P('M41 52V60M60 52V60', 'k') + P('M47 65H54L50.5 69Z', 'r l t') + P('M50.5 69Q46 75 41 71M50.5 69Q55 75 60 71M31 64L18 61M31 68L18 70M70 64L83 61M70 68L83 70', 'l t') + G('rotate(-7 50 24)', P('M31 34H69', 'l') + P('M37 34V9H63V34Z', 'd l') + P('M37 27H63V34H37Z', 'r l t'));
+
   // optisch kleinere Embleme etwas grösser, damit alle gleich gewichtet sind
   const big = (s, k, cx, cy) => `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${s}</g>`;
   return {
     schach: big(schach, 1.1, 50, 56), muehle, dame: big(dame, 1.13, 46, 52), backgammon: bg, eile, halma, carrom,
-    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, handel
+    wuerfel: big(wuerfel, 1.14, 52, 54), paare, puzzle, jass, poker, vier, reversi, go, kalaha, tafl, domino, leiter, solitaer, patience, raetsel, mahjong, roulette, handel, tschau, peter
   };
 })();

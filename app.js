@@ -45,8 +45,10 @@ const GAMES = [
   {id: 'raetsel', n: 'Rätselkiste', c: 'geschick', p: '1', m: '15–40', d: 'Eine verschlossene Holzkiste zum Drehen: Schieber, Zahnräder, Drehringe und ein Geheimfach. Öffne alle fünf Riegel und finde den Schatz – jede Kiste ist anders.'},
   {id: 'solitaer', n: 'Solitär', c: 'klassiker', p: '1', m: '5–20', d: 'Rundes Holzbrett mit Glaskugeln: überspringen, bis nur noch eine übrig ist – am besten im goldenen Loch in der Mitte.'},
   {id: 'patience', n: 'Patience', c: 'karten', p: '1', m: '5–15', d: 'Die klassische Patience: alle Karten nach Farbe von Ass bis König ablegen. Antippen genügt, Zurück und Tipp helfen.'},
-  {id: 'jass', n: 'Jass', c: 'karten', p: '2–4', m: '30–60', d: 'Schieber und Differenzler. Stich und Punkte auf dem Tisch, die eigenen Karten auf dem Handy.'},
-  {id: 'poker', n: 'Poker', c: 'karten', p: '2–6', m: '30–90', d: 'Texas Hold’em mit Chips auf dem Tisch, die Karten bleiben verdeckt auf dem Handy.'}
+  {id: 'poker', n: 'Poker', c: 'karten', p: '2–6', m: '15–60', d: 'Texas Hold’em nur mit Spielgeld: zwei eigene Karten, fünf in der Mitte. Gegen den Computer oder am Tisch – Karten gedrückt halten, und nur du siehst sie.'},
+  {id: 'tschau', n: 'Tschau Sepp', c: 'karten', p: '2–5', m: '5–20', d: 'Gleiche Farbe oder gleiches Bild ablegen, mit Siebnern ärgern, beim Under eine Farbe wünschen – und bei der letzten Karte «Tschau!» rufen.'},
+  {id: 'peter', n: 'Schwarzer Peter', c: 'karten', p: '2–6', m: '5–10', d: 'Paare ablegen und beim Nachbarn eine Karte ziehen. Wer am Schluss auf dem schwarzen Kater sitzen bleibt, hat verloren.'},
+  {id: 'jass', n: 'Jass', c: 'karten', p: '2–4', m: '30–60', d: 'Schieber und Differenzler. Stich und Punkte auf dem Tisch, die eigenen Karten auf dem Handy.'}
 ];
 
 // ---------- Hilfen ----------
@@ -234,7 +236,7 @@ fit.innerHTML = ['tl', 'tr', 'br', 'bl'].map(k => `<i class="cn ${k}">${cornerSV
 // ---------- Plättchen ----------
 const SPK = '<svg class="spk" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0 -10L1.5 -1.5L10 0L1.5 1.5L0 10L-1.5 1.5L-10 0L-1.5 -1.5Z" fill="#fff6d8"/><circle r="2.2" fill="#fff"/></svg>';
 const gem = id => `<svg class="gem" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.3" fill="url(#gBrass)"/><circle cx="10" cy="10" r="6.5" fill="url(#${id})"/><ellipse cx="8" cy="7.3" rx="2.3" ry="1.4" fill="#fff" opacity=".6"/></svg>`;
-const FERTIG = {schach: 'spiele/schach.html', muehle: 'spiele/muehle.html', wuerfel: 'spiele/wuerfel.html', paare: 'spiele/paare.html', eile: 'spiele/eile.html', dame: 'spiele/dame.html', puzzle: 'spiele/puzzle.html', backgammon: 'spiele/backgammon.html', halma: 'spiele/halma.html', carrom: 'spiele/carrom.html', vier: 'spiele/vier.html', reversi: 'spiele/reversi.html', go: 'spiele/go.html', kalaha: 'spiele/kalaha.html', tafl: 'spiele/tafl.html', domino: 'spiele/domino.html', leiter: 'spiele/leiter.html', solitaer: 'spiele/solitaer.html', patience: 'spiele/patience.html', raetsel: 'spiele/raetsel.html', mahjong: 'spiele/mahjong.html', roulette: 'spiele/roulette.html', handel: 'spiele/handel.html'};
+const FERTIG = {schach: 'spiele/schach.html', muehle: 'spiele/muehle.html', wuerfel: 'spiele/wuerfel.html', paare: 'spiele/paare.html', eile: 'spiele/eile.html', dame: 'spiele/dame.html', puzzle: 'spiele/puzzle.html', backgammon: 'spiele/backgammon.html', halma: 'spiele/halma.html', carrom: 'spiele/carrom.html', vier: 'spiele/vier.html', reversi: 'spiele/reversi.html', go: 'spiele/go.html', kalaha: 'spiele/kalaha.html', tafl: 'spiele/tafl.html', domino: 'spiele/domino.html', leiter: 'spiele/leiter.html', solitaer: 'spiele/solitaer.html', patience: 'spiele/patience.html', raetsel: 'spiele/raetsel.html', mahjong: 'spiele/mahjong.html', roulette: 'spiele/roulette.html', handel: 'spiele/handel.html', poker: 'spiele/poker.html', tschau: 'spiele/tschau.html', peter: 'spiele/peter.html'};
 const tileHTML = (g, i, oben) =>
   `<button class="tile${oben ? ' oben' : ''}${FERTIG[g.id] ? '' : ' bald'}" data-i="${i}" style="--bp:${Math.round(rnd(i + 40) * 100)}% ${Math.round(rnd(i + 60) * 100)}%;--acc:url(#${CATS[g.c].g});--tint:${rnd(i + 80) < .5 ? `rgba(0,0,0,${(.04 + rnd(i + 90) * .1).toFixed(3)})` : `rgba(255,170,90,${(.02 + rnd(i + 90) * .05).toFixed(3)})`}" aria-label="${g.n}, ${CATS[g.c].n}, ${g.p} Spieler">` +
   gem(CATS[g.c].g) + SPK + `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true">${window.ART[g.id]}</svg>` +
@@ -242,6 +244,16 @@ const tileHTML = (g, i, oben) =>
   (FERTIG[g.id] ? '' : '<span class="tag">bald</span>') + '</button>';
 grid.innerHTML = '<i id="teiler"></i>' + GAMES.map((g, i) => tileHTML(g, i, false)).join('') + GAMES.map((g, i) => tileHTML(g, i, true)).join('');
 const tiles = [...grid.querySelectorAll('.tile')], NG = GAMES.length;
+// Blättern: grosse Pfeile, Punkte, Wischen; S.bl = aufgeschlagene Seite unten / oben
+S.bl = (() => { try { const b = JSON.parse(sessionStorage.getItem('tafelrunde.blatt')); return Array.isArray(b) && b.length === 2 ? b.map(Number) : [0, 0]; } catch (e) { return [0, 0]; } })();
+grid.insertAdjacentHTML('beforeend', [0, 1].map(o => ['M15 4L7 12L15 20', 'M9 4L17 12L9 20'].map((d, i) => `<button class="blatt${o ? ' oben' : ''}" data-d="${i ? 1 : -1}" data-o="${o}" aria-label="${i ? 'Weitere Spiele' : 'Vorherige Spiele'}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join('') + `<div class="punkte${o ? ' oben' : ''}" data-o="${o}"></div>`).join(''));
+const blaetter = [...grid.querySelectorAll('.blatt,.punkte')];
+function punkte() { grid.querySelectorAll('.punkte').forEach(p => { p.innerHTML = Array.from({length: S.seiten}, (_, i) => `<i class="${i === S.bl[+p.dataset.o] ? 'an' : ''}"></i>`).join(''); }); }
+function blaettern(o, d) {
+  if (S.seiten < 2) return; S.bl[o] = (S.bl[o] + d + S.seiten) % S.seiten; try { sessionStorage.setItem('tafelrunde.blatt', JSON.stringify(S.bl)); } catch (e) { /* ohne Speicher */ } sfx.knock(); layout();
+  tiles.forEach((el, i) => { if (el.style.display !== 'none' && (i >= NG ? 1 : 0) === o) { const r = o ? 'rotate(180deg) ' : ''; el.animate([{opacity: 0, transform: `${r}translateX(${d * 46}px)`}, {opacity: 1, transform: r + 'none'.replace('none', 'translateX(0)')}], {duration: 260, delay: (S.L.tiles[i].k + S.L.tiles[i].r) * 14, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards'}); } });
+}
+window.__blatt = i => { while (S.bl[0] !== Math.floor(i / S.pro)) blaettern(0, 1); };
 
 // ---------- Drehknöpfe an den Kanten ----------
 edges.innerHTML = [0, 90, 180, 270].map(r =>
@@ -273,28 +285,42 @@ function layout() {
   // Schloss-/Tonknopf ragen auf kleinen Bildschirmen in den Samt: dort unten Platz freihalten
   const kn = clamp(u * 5.8, 44, 64), kb = Math.max(f * .5, kn / 2 - m + 6), padB = Math.max(pad, kb + kn / 2 - f + gap * .6);
   const mid = gap * 1.8, gTop = S.duo ? ih / 2 + mid / 2 : top;
-  const gw = iw - 2 * pad, gh = (S.duo ? ih : ih - top) - (S.duo ? gTop : 0) - padB, N = NG, tall = port ? 1.62 : 1.42;
-  let best = null;
-  for (let cols = 1; cols <= N; cols++) {
-    const rows = Math.ceil(N / cols);
-    const cw = (gw - (cols - 1) * gap) / cols, ch = (gh - (rows - 1) * gap) / rows;
-    if (cw <= 0 || ch <= 0) continue;
-    const tw = Math.min(cw, ch / 1.08), th = Math.min(ch, tw * tall);
-    const score = tw * th * (1 - .07 * (rows * cols - N));
-    if (!best || score > best.score) best = {cols, rows, tw, th, score};
+  const gh0 = (S.duo ? ih : ih - top) - (S.duo ? gTop : 0) - padB, tall = port ? 1.62 : 1.42, minTw = Math.max(port ? 84 : 92, Math.min(uw, uh) * (S.duo ? .125 : .135));
+  // So viele Seiten, bis die Kacheln gross genug sind; Pfeile links und rechts (hochkant: darunter)
+  const pf = clamp(u * 7, 48, 76), raster = (N, gw, gh) => {
+    let best = null;
+    for (let cols = 1; cols <= N; cols++) {
+      const rows = Math.ceil(N / cols);
+      const cw = (gw - (cols - 1) * gap) / cols, ch = (gh - (rows - 1) * gap) / rows;
+      if (cw <= 0 || ch <= 0) continue;
+      const tw = Math.min(cw, ch / 1.08), th = Math.min(ch, tw * tall);
+      const score = tw * th * (1 - .07 * (rows * cols - N));
+      if (!best || score > best.score) best = {cols, rows, tw, th, score};
+    }
+    return best;
+  };
+  let gw = iw - 2 * pad, gh = gh0, N = NG, best = null, seiten = 1;
+  for (; seiten <= 8; seiten++) {
+    const m1 = seiten > 1; N = Math.ceil(NG / seiten); gw = iw - 2 * pad - (m1 && !port ? 2 * (pf + gap - pad * .6) : 0); gh = gh0 - (m1 && port ? pf + gap * .6 : 0);
+    best = raster(N, gw, gh); if (best && best.tw >= minTw) { N = Math.min(NG, best.cols * best.rows); seiten = Math.ceil(NG / N); break; }
   }
   const {cols, tw, th, rows} = best;
   const totW = cols * tw + (cols - 1) * gap, totH = rows * th + (rows - 1) * gap;
-  const ox = pad + (gw - totW) / 2, oy = gTop + (gh - totH) / 2;
-  const T1 = GAMES.map((g, i) => {
-    const r = Math.floor(i / cols), k = i % cols, inRow = Math.min(cols, N - r * cols);
+  const ox = (iw - totW) / 2, oy = gTop + (gh - totH) / 2;
+  const T1 = GAMES.map((g, q) => {
+    const bl = Math.floor(q / N), i = q % N, r = Math.floor(i / cols), k = i % cols, inRow = Math.min(cols, Math.min(N, NG - bl * N) - r * cols);
     const x = ox + (cols - inRow) * (tw + gap) / 2 + k * (tw + gap), y = oy + r * (th + gap);
-    return {x, y, w: tw, h: th, ax: m + f + x, ay: m + f + y, r, k};
+    return {x, y, w: tw, h: th, ax: m + f + x, ay: m + f + y, r, k, bl};
+  });
+  S.pro = N; S.seiten = seiten; S.bl = S.bl.map(b => Math.min(b, seiten - 1));
+  blaetter.forEach((b, i) => { // Pfeile und Punkte: je Tischseite ein Satz
+    const o = i > 2, art = i % 3, w = art === 2 ? pf * 2.4 : pf, h = pf; let x = port ? (art === 0 ? iw / 2 - pf * 2.4 - gap : art === 1 ? iw / 2 + pf * 1.4 + gap : iw / 2 - w / 2) : art === 0 ? pad * .4 : art === 1 ? iw - pf - pad * .4 : iw / 2 - w / 2, y = port ? gTop + gh + gap * .5 : gTop + gh / 2 - h / 2; if (art === 2 && !port) y = gTop + gh - h * .28;
+    if (o) { x = iw - x - w; y = ih - y - h; } b.hidden = seiten < 2 || (o && !S.duo); Object.assign(b.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'});
   });
   // oberer Satz: Punktspiegelung, damit das Gegenüber dieselbe Anordnung sieht
   const T = T1.concat(T1.map(a => { const x = iw - a.x - tw, y = ih - a.y - th; return {...a, x, y, ax: m + f + x, ay: m + f + y, oben: true}; }));
   tiles.forEach((el, i) => {
-    el.style.display = i >= NG && !S.duo ? 'none' : '';
+    el.style.display = (i >= NG && !S.duo) || T[i].bl !== S.bl[i >= NG ? 1 : 0] ? 'none' : '';
     el.style.left = T[i].x + 'px'; el.style.top = T[i].y + 'px';
     el.style.width = tw + 'px'; el.style.height = th + 'px';
   });
@@ -337,6 +363,7 @@ function layout() {
   set('--ox', f + iw / 2); set('--oy', oyl); set('--osz', Ro * 2 * 1.75); set('--spz', ml * .2 * 5.2); set('--rd', Math.max(bw, bh) * 1.3);
   S.L = {W, H, uw, uh, u, m, f, bw, bh, iw, ih, s0: .76, tiles: T, cw, ch, Ro, oyl};
   orbSize(); fxoSize(); ORB.on = true;
+  punkte();
   S.dirty = true;
   render(S.t, S.clock);
 }
@@ -956,9 +983,15 @@ document.addEventListener('pointerdown', e => {
     S.mode = 'opening'; S.speed = 1.15; sfx.knock();
   }
 }, {passive: true});
-grid.addEventListener('pointerdown', e => { const b = e.target.closest('.tile'); if (b) b.classList.add('press'); });
+grid.addEventListener('pointerdown', e => { const b = e.target.closest('.tile'); if (b) b.classList.add('press'); S.wisch = {x: e.clientX, y: e.clientY}; S.gewischt = false; });
+addEventListener('pointerup', e => {
+  const w = S.wisch; S.wisch = null; if (!w || S.mode !== 'menu' || S.det >= 0) return; const a = S.ang * Math.PI / 180, dx = e.clientX - w.x, dy = e.clientY - w.y, q = dx * Math.cos(a) + dy * Math.sin(a), l = -dx * Math.sin(a) + dy * Math.cos(a); if (Math.abs(q) < 60 || Math.abs(q) < Math.abs(l) * 1.4) return;
+  const ly = -(w.x - innerWidth / 2) * Math.sin(a) + (w.y - innerHeight / 2) * Math.cos(a), o = S.duo && ly < 0 ? 1 : 0; S.gewischt = true; setTimeout(() => { S.gewischt = false; }, 60); blaettern(o, (q < 0 ? 1 : -1) * (o ? -1 : 1));
+});
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => grid.addEventListener(ev, () => tiles.forEach(t => t.classList.remove('press'))));
 grid.addEventListener('click', e => {
+  const pfeil = e.target.closest('.blatt'); if (pfeil) { if (S.mode === 'menu' && S.det < 0 && !S.gewischt) blaettern(+pfeil.dataset.o, +pfeil.dataset.d); return; }
+  if (S.gewischt) return;
   const b = e.target.closest('.tile');
   if (!b || S.mode !== 'menu' || S.det >= 0) return;
   // direkt zur Startkarte des Spiels (ohne Zwischenkarte); nicht spielbare wackeln nur kurz

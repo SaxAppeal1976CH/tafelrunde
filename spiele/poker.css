@@ -1,0 +1,28 @@
+/* Poker mit Spielgeld */
+.kleiste{flex-wrap:nowrap}
+.kleiste.zwei{flex-wrap:wrap;align-content:space-between}
+.kleiste.zwei .sp{flex:1 1 60%;max-width:none;height:46%}
+.kleiste.zwei .kn{height:46%;min-height:0}
+.kleiste.zwei .tun{flex:1 1 100%;height:46%}
+.tun{display:flex;gap:calc(var(--u)*1)}
+.tun .kn{flex:1 1 0;white-space:nowrap}
+.kleiste:not(.zwei) .tun .kn{min-width:calc(var(--u)*15)}
+.kleiste.zwei .tun .kn{height:100%;padding:0 4px}
+.topf{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.5em;color:#fff1c4;font:700 max(18px,calc(var(--u)*2.9))/1 var(--serif);text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap}
+.topf.dreh{transform:translate(-50%,-50%) rotate(180deg)}
+.jet{width:1.35em;height:1.35em;flex:none}
+.bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.35em;padding:.22em .7em .22em .3em;border-radius:99px;background:rgba(8,24,14,.72);border:1px solid rgba(230,210,150,.3);color:#ffefc0;font:600 max(14px,calc(var(--u)*1.7))/1 var(--sans);white-space:nowrap;z-index:60}
+.bet.dreh{transform:translate(-50%,-50%) rotate(180deg)}
+.platzk{position:absolute;transform:translate(-50%,-50%);border-radius:6%/4.5%;border:2px solid rgba(230,210,150,.25);background:rgba(0,0,0,.1)}
+.db{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff6dc;color:#3a1e08;font:700 .8em/1 var(--sans);margin-left:.4em;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sp.raus{opacity:.5}
+.peek{touch-action:none}
+.setzen{position:absolute;z-index:4000;transform:translate(-50%,-100%);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.9);padding:calc(var(--u)*1.4);border-radius:calc(var(--u)*2);background:rgba(24,12,5,.97);border:1px solid rgba(230,190,110,.6);box-shadow:0 14px 40px rgba(0,0,0,.6);width:min(94vw,max(320px,calc(var(--u)*52)))}
+.setzen.dreh{transform:translate(-50%,0) rotate(180deg)}
+.setzen .zahl{display:grid;place-items:center;font:700 max(24px,calc(var(--u)*4))/1 var(--serif);color:var(--gold)}
+.setzen .pm{font-size:max(26px,calc(var(--u)*3.6))}
+.setzen .kn.gold{grid-column:1/-1}
+.kt.zaehlt::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 max(3px,calc(var(--cw)*.04)) #ffd75e,0 0 calc(var(--cw)*.25) rgba(255,205,80,.8)}
+.sp small .chp{display:inline;font:600 1.15em/1 var(--sans);color:var(--gold);margin-right:.4em}
+.kschild .sp{padding-left:calc(var(--u)*1);padding-right:calc(var(--u)*1)}
+.kleiste:not(.zwei) .tun .kn{padding:0 calc(var(--u)*1.2)}
