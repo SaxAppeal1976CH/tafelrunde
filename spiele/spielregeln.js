@@ -538,6 +538,45 @@ handel: {titel: 'Säumerpfade', kapitel: [
     'Früh ein Maultier kaufen lohnt sich, in den letzten Runden nicht mehr.')}
 ]},
 
+jass: {titel: 'Jass', kapitel: [
+  {t: 'Ziel', h: ul(
+    '36 Karten, jeder bekommt 9. In jeder Runde gibt es <b>157 Punkte</b> zu holen.',
+    '<b>Schieber:</b> Platz 1 und 3 spielen zusammen gegen Platz 2 und 4. Welches Team zuerst das Ziel erreicht (500, 1000 oder 2500), gewinnt – auch mitten in einer Runde.',
+    '<b>Differenzler:</b> Jeder spielt für sich und sagt vorher an, wie viele Punkte er macht. Die Abweichung wird aufgeschrieben. Wer am Schluss am wenigsten hat, gewinnt.')},
+  {t: 'Trumpf ansagen', h: ul(
+    'Im Schieber wählt die Vorhand: eine der vier Farben als Trumpf, <b>Obenabe</b> (Ass ist die höchste Karte, kein Trumpf) oder <b>Undenufe</b> (Sechs ist die höchste, kein Trumpf).',
+    `Mit ${knopf('Schieben')} gibst du die Wahl an deinen Partner weiter. Er muss dann ansagen.`,
+    'Die Vorhand spielt immer die erste Karte aus. In der nächsten Runde ist der Nächste Vorhand.',
+    'Im Differenzler bestimmt der Zufall die Trumpffarbe.')},
+  {t: 'Stechen', h: ul(
+    'Gespielt wird reihum gegen den Uhrzeiger: Nach dir kommt der Spieler rechts.',
+    '<b>Farbe angeben:</b> Wer die ausgespielte Farbe hat, muss sie spielen – oder mit Trumpf stechen. Was erlaubt ist, leuchtet.',
+    'Wer die Farbe nicht hat, darf jede Karte spielen.',
+    '<b>Untertrumpfen</b> ist verboten: Liegt schon ein Trumpf, darfst du keinen tieferen dazulegen – ausser du hast nur noch Trumpf.',
+    'Wird Trumpf ausgespielt, muss Trumpf angegeben werden. Einzige Ausnahme: Der Trumpf-Under (Bauer) muss nie gespielt werden.',
+    'Die höchste Karte der ausgespielten Farbe gewinnt den Stich – ausser es liegt Trumpf, dann der höchste Trumpf. Wer sticht, spielt als Nächster aus.')},
+  {t: 'Kartenwerte', h: tab(['Karte', 'Punkte', 'als Trumpf'], [
+    ['Ass', '11', '11'], ['König', '4', '4'], ['Ober / Dame', '3', '3'], ['Under / Bauer', '2', '<b>20</b> (höchster Trumpf)'], ['Banner / Zehn', '10', '10'], ['Neun', '0', '<b>14</b> (zweithöchster, «Nell»)'], ['Acht', '0', '0'], ['Sieben, Sechs', '0', '0']]) + ul(
+    'Obenabe und Undenufe: Die Acht zählt 8. Bei Undenufe zählt die Sechs 11 und das Ass 0.',
+    'Der letzte Stich gibt 5 Punkte dazu.',
+    '<b>Match:</b> Macht ein Team alle neun Stiche, gibt es 100 Punkte obendrauf.')},
+  {t: 'Weis und Stöck', h: ul(
+    'Der Weis wird beim ersten Stich von selbst gemeldet. Nur das Team mit dem <b>besten</b> Weis schreibt – dafür alle seine Weise.',
+    'Bei gleichem Wert gewinnt der Weis mit mehr Karten, dann die höhere Karte, dann Trumpf, dann wer früher dran ist.') + tab(['Weis', 'Punkte'], [
+    ['Drei Karten in Folge, gleiche Farbe', '20'], ['Vier in Folge', '50'], ['Fünf in Folge', '100'], ['jede weitere Karte', '+50'], ['Vier Gleiche (Ass, König, Ober, Banner)', '100'], ['Vier Neuner', '150'], ['Vier Under / Bauern', '200']]) + ul(
+    '<b>Stöck:</b> König und Ober (Dame) von Trumpf in derselben Hand geben 20 Punkte, sobald beide gespielt sind.',
+    'Weisen lässt sich auf der Startkarte abschalten.')},
+  {t: 'Zählung', h: ul(
+    '<b>Einfach:</b> Alles zählt einmal.',
+    '<b>Mehrfach:</b> Schellen und Schilten (französisch: Schaufel und Kreuz) zählen doppelt, Obenabe und Undenufe dreifach – auch Weis, Stöck und Match. Dazu passt das Ziel 2500.')},
+  {t: 'Differenzler', h: ul(
+    'Zuerst sagt jeder mit dem Zahlenfeld an, wie viele der 157 Punkte er holen will. Die Ansagen der anderen bleiben bis zum Ende der Runde verdeckt.',
+    'Es gibt keine Teams, keinen Weis und kein Match.',
+    'Nach der Runde zählt der Unterschied zwischen Ansage und gemachten Punkten. Gespielt werden 4, 8 oder 12 Runden.')},
+  {t: 'Am Tisch', h: ul(
+    'Im Menü ⋯ findest du den <b>letzten Stich</b> und den Punktestand.',
+    `Zu zweit am Tisch gegenüber bleiben die Karten verdeckt, bis du ${knopf('Karten zeigen')} antippst. Nach deinem Zug decken sie sich wieder zu.`,
+    'Sitzt ihr auf Platz 1 und 3, spielt ihr zusammen gegen die zwei Computer. Auf Platz 1 und 2 spielt ihr gegeneinander, jeder mit einem Computer als Partner.')}]},
 tschau: {titel: 'Tschau Sepp', kapitel: [
   {t: 'Ziel', h: ul(
     'Jeder bekommt 7 Karten. Wer zuerst keine mehr hat, gewinnt die Runde.',

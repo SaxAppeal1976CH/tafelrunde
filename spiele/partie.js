@@ -75,12 +75,12 @@ window.Partie = function (cfg) {
 
   // ---------- Schluss ----------
   // V: [{s, punkte, text}] in Spielerreihenfolge; sieger: Liste der Spieler (leer = niemand); titel/unter Text oder Funktion je Seite
-  P.schluss = ({V, sieger, titel, unter = '', wert, tief = false, verbergen = false, warte = 700, keineWertung = false}) => {
+  P.schluss = ({V, sieger, titel, unter = '', wert, tief = false, verbergen = false, warte = 700, keineWertung = false, team = false}) => {
     const g = P.G; g.fertig = true; P.vergessen(); const L = V.slice().sort((a, b) => (sieger.includes(b.s) - sieger.includes(a.s)) || (tief ? a.punkte - b.punkte : b.punkte - a.punkte)), MP = V.filter(v => v.s.p && v.s.cpu == null); let diff = null, neu = false;
     if (!keineWertung) {
       if (V.length === 2 && V.every(v => v.s.p)) diff = T.verbuchen(cfg.id, {p: V[0].s.p}, {p: V[1].s.p}, sieger.length !== 1 ? .5 : sieger[0] === V[0].s ? 1 : 0);
       MP.forEach(v => { const p = T.profile.hol(v.s.p.id); if (!p) return; p.partien = p.partien || {}; p.siege = p.siege || {}; p.rekord = p.rekord || {};
-        if (!diff) { p.partien[cfg.id] = (p.partien[cfg.id] || 0) + 1; if (sieger.length === 1 && sieger[0] === v.s) p.siege[cfg.id] = (p.siege[cfg.id] || 0) + 1; }
+        if (!diff) { p.partien[cfg.id] = (p.partien[cfg.id] || 0) + 1; if ((team || sieger.length === 1) && sieger.includes(v.s)) p.siege[cfg.id] = (p.siege[cfg.id] || 0) + 1; }
         const w = wert ? wert(v) : null; if (w != null) { const r = p.rekord[cfg.id]; if (r == null || (cfg.rekord === 'tief' ? w < r : w > r)) { p.rekord[cfg.id] = w; neu = true; } } p.zuletzt = Date.now(); T.profile.aendern(p); });
     }
     const T1 = titel || (sieger.length === 1 ? sieger[0].name + ' gewinnt!' : 'Unentschieden!');

@@ -15,7 +15,7 @@ window.KartenTisch = function (P, opt = {}) {
   // Plätze berechnen
   K.layout = (G, W, H, u) => {
     const pad = Math.max(6, u * 1.2), lh = Math.max(48, u * 7) * (opt.zeilen ? opt.zeilen(W, H) : 1), hoch = H > W, eng = Math.min(W, H) < 500;
-    const andere = G.sp.map((s, i) => i).filter(i => !K.gross(G, i)), v = G.sicht || 0; if (!G.duo) andere.sort((a, b) => ((a - v + G.sp.length) % G.sp.length) - ((b - v + G.sp.length) % G.sp.length));
+    const andere = G.sp.map((s, i) => i).filter(i => !K.gross(G, i)), v = G.sicht || 0; if (!G.duo) andere.sort((a, b) => ((a - v + G.sp.length) % G.sp.length) - ((b - v + G.sp.length) % G.sp.length)); if (opt.gegen && !G.duo) andere.reverse();
     const cg = Math.min(W * (hoch ? .17 : .12), H * (G.duo ? .1 : hoch ? .125 : .2)), hh = cg * 1.4 * (opt.reihen && eng && hoch ? 1.62 : 1.12), Z = K.Z = {W, H, u, pad, cg, sp: [], lh};
     const proReihe = hoch && andere.length > 3 ? 3 : Math.max(1, andere.length), reihen = Math.ceil(andere.length / proReihe) || 0, km = opt.km ? opt.km(W, H, u) : Math.min(u * 5.4, 44) * (eng ? .9 : 1), mh = opt.andereKarten === false ? 0 : km * 1.4 * .62, sh = Math.max(42, u * 6.2), ph = sh + mh * 1.45 + pad * .8;
     const oy = G.duo ? pad + lh + hh + pad * 2.4 : pad;
@@ -30,7 +30,7 @@ window.KartenTisch = function (P, opt = {}) {
   K.setz = (id, x, y, o = {}) => { const e = K.el.get(id); e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--cw', (o.cw || K.Z.cw) + 'px'); e.style.setProperty('--r', (o.r || 0) + 'deg'); e.style.zIndex = o.z || 1; e.className = 'kt' + (o.offen ? ' offen' : '') + (o.k ? ' ' + o.k : ''); e.style.opacity = o.weg ? 0 : 1; e.style.pointerEvents = o.fest === false ? 'auto' : 'none'; };
   // Fächer: o = {offen, klasse(id), hoch(id), tipp}
   K.faecher = (i, ids, o = {}) => {
-    const z = K.Z.sp[i], n = ids.length, cw = z.cw; if (!n) return; const zwei = z.gross && opt.reihen && n > 1 && (z.b - cw) / (n - 1) < Math.min(cw * .42, 34) && z.hh > cw * 2.1, je = zwei ? Math.ceil(n / 2) : n;
+    const z = K.Z.sp[i], n = ids.length, cw = z.cw; if (!n) return; const zwei = z.gross && opt.reihen && n > 1 && (z.b - cw) / (n - 1) < Math.min(cw * (opt.zweiEng || .42), opt.zweiPx || 34) && z.hh > cw * 2.1, je = zwei ? Math.ceil(n / 2) : n;
     ids.forEach((id, k) => {
       const r = Math.floor(k / je), inR = r ? n - je : Math.min(je, n), q = k % je, mitte = (inR - 1) / 2, st = inR > 1 ? Math.min(cw * (z.gross ? (o.eng || .92) : .42), (z.b - cw) / (inR - 1)) : 0; let dx = (q - mitte) * st, rot = z.gross ? (q - mitte) * Math.min(2.4, 16 / inR) : (q - mitte) * Math.min(5, 30 / inR), dy = (z.gross ? .016 : .03) * cw * (q - mitte) * (q - mitte) * Math.min(1, 6 / inR) * (z.gross ? .5 : 1);
       if (zwei) dy += (r - .5) * cw * .78; if (o.hoch && o.hoch(id)) dy -= cw * .16; let x = z.x + dx, y = z.y + dy; if (z.o) { x = K.Z.W - x; y = K.Z.H - y; }

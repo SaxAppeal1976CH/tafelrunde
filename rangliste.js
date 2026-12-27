@@ -19,7 +19,7 @@ const SPIELE = {
   detektiv: {n: 'Detektivfall', r: 'punkte'},
   burgenbau: {n: 'Burgenbau', r: 'punkte'},
   kugelbahn: {n: 'Kugelbahn', r: 'punkte'},
-  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}, raetsel: {n: 'Rätselkiste', r: 'zeit'}, roulette: {n: 'Roulette', r: 'punkte'}, handel: {n: 'Säumerpfade', r: 'punkte'}, poker: {n: 'Poker'}, tschau: {n: 'Tschau Sepp'}, peter: {n: 'Schwarzer Peter'}
+  leiter: {n: 'Leiterspiel'}, solitaer: {n: 'Solitär', r: 'rest'}, patience: {n: 'Patience', r: 'zeit'}, mahjong: {n: 'Mahjong-Paare', r: 'zeit'}, raetsel: {n: 'Rätselkiste', r: 'zeit'}, roulette: {n: 'Roulette', r: 'punkte'}, handel: {n: 'Säumerpfade', r: 'punkte'}, poker: {n: 'Poker'}, jass: {n: 'Jass'}, tschau: {n: 'Tschau Sepp'}, peter: {n: 'Schwarzer Peter'}
 };
 const TIEF = {zeit: true, zuege: true, rest: true}; // weniger ist besser
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
