@@ -25,4 +25,6 @@
 .kt.zaehlt::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 max(3px,calc(var(--cw)*.04)) #ffd75e,0 0 calc(var(--cw)*.25) rgba(255,205,80,.8)}
 .sp small .chp{display:inline;font:600 1.15em/1 var(--sans);color:var(--gold);margin-right:.4em}
 .kschild .sp{padding-left:calc(var(--u)*1);padding-right:calc(var(--u)*1)}
-.kleiste:not(.zwei) .tun .kn{padding:0 calc(var(--u)*1.2)}
+.kleiste:not(.zwei) .tun .kn{padding:0 calc(var(--u)*1.2);flex:1 0 auto}
+.kleiste:not(.zwei) .tun{flex:none}
+.kleiste:not(.zwei) .sp{min-width:0;flex-shrink:1}
